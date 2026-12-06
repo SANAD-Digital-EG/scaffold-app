@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>منظومة الشدة المعدنية — حسن القاضي | v7.0.0</title>
+<title>منظومة الشدة المعدنية — حسن القاضي | v9.0.0</title>
 <!-- PWA -->
 <meta name="application-name" content="منظومة الشدة">
 <meta name="description" content="منظومة إدارة الشدة المعدنية والسقالات — حسن شريف القاضي">
@@ -813,7 +813,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
     </div>
     <button class="login-btn" onclick="doLogin()">دخول إلى المنظومة</button>
     <div class="login-err" id="li-err"></div>
-    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v7.0.0</span></div>
+    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v9.0.0</span></div>
   </div>
 </div>
 
@@ -822,7 +822,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
   <div class="splash-icon">🏗️</div>
   <div class="splash-title">منظومة الشدة المعدنية</div>
   <div class="splash-sub">حسن شريف القاضي</div>
-  <div class="splash-ver">الإصدار v7.0.0</div>
+  <div class="splash-ver">الإصدار v9.0.0</div>
   <div class="splash-bar-wrap"><div class="splash-bar" id="splash-bar"></div></div>
   <div class="splash-info" id="splash-info">جارِ التحميل...</div>
 </div>
@@ -843,7 +843,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div class="tb-info-sep"></div>
       <div class="tb-info-item">
         <span class="tb-info-label">الإصدار</span>
-        <span class="tb-info-value" style="color:var(--amber)">v7.0.0</span>
+        <span class="tb-info-value" style="color:var(--amber)">v9.0.0</span>
       </div>
       <div class="tb-info-sep"></div>
       <div class="tb-info-item">
@@ -880,7 +880,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div style="width:1px;height:24px;background:var(--border2);opacity:.4;"></div>
       <div class="mob-strip-item">
         <span class="mob-strip-label">الإصدار</span>
-        <span class="mob-strip-ver">v7.0.0</span>
+        <span class="mob-strip-ver">v9.0.0</span>
       </div>
     </div>
     <div class="mob-theme-row">
@@ -1614,8 +1614,8 @@ tr:hover td{background:rgba(255,255,255,.02);}
     <div class="footer-copy">
       فكرة وإشراف: <strong>حسن القاضي</strong> &nbsp;|&nbsp; تنفيذ: <strong>سند الرقمية</strong>
     </div>
-    <a class="footer-wa" href="https://wa.me/+201287835280" target="_blank">
-      <span>💬</span> سند الرقمية — 01287835280
+    <a class="footer-wa" href="https://wa.me/+201055114026" target="_blank">
+      <span>💬</span> سند الرقمية
     </a>
   </div>
 </div>
@@ -1625,9 +1625,9 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
 <script>
 // ══════════════ CONFIG ══════════════
-const SB = 'https://blmrtbtrrvhvmkyehzgt.supabase.co';
-const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsbXJ0YnRycnZodm1reWVoemd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUzNTksImV4cCI6MjExMjA0MTM1OX0.TUpHJWNmlkYoG6nZeGKuU0kjuE3eyEBioQ7wwAx0j6c';
-const APP_VER = 'v7.0.0';
+const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
+const APP_VER = 'v9.0.0';
 
 let TOKEN=null, UID=null, ROLE='admin', SITE_ID=null;
 let SITES=[], ITEMS=[], CONS=[];
@@ -1709,6 +1709,34 @@ const DEL=p=>api('DELETE',p);
 
 // ══════════════ AUTH (independent - no Supabase Auth) ══════════════
 // Simple hash for password storage check (SHA-256 via subtle crypto)
+// ══════════════ SECURITY HELPERS ══════════════
+const MAX_ATTEMPTS=5, LOCK_MS=15*60*1000;
+function _lockKey(email){return 'sc_lock_'+btoa(email).slice(0,16);}
+function checkLock(email){
+  try{
+    const d=JSON.parse(localStorage.getItem(_lockKey(email))||'null');
+    if(!d)return null;
+    if(Date.now()>d.until){localStorage.removeItem(_lockKey(email));return null;}
+    return Math.ceil((d.until-Date.now())/60000);
+  }catch(e){return null;}
+}
+function recordFail(email){
+  try{
+    const k=_lockKey(email);
+    const d=JSON.parse(localStorage.getItem(k)||'{"count":0,"until":0}');
+    d.count=(d.count||0)+1;
+    if(d.count>=MAX_ATTEMPTS) d.until=Date.now()+LOCK_MS;
+    localStorage.setItem(k,JSON.stringify(d));
+    return MAX_ATTEMPTS-d.count;
+  }catch(e){return 0;}
+}
+function clearFail(email){
+  try{localStorage.removeItem(_lockKey(email));}catch(e){}
+}
+function getFingerprint(){
+  return btoa([navigator.language,screen.colorDepth,screen.width+'x'+screen.height,Intl.DateTimeFormat().resolvedOptions().timeZone].join('|')).slice(0,32);
+}
+
 async function hashPass(pass){
   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pass));
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -1717,20 +1745,27 @@ async function hashPass(pass){
 async function doLogin(){
   const raw=document.getElementById('li-user').value.trim();
   const pass=document.getElementById('li-pass').value;
-  if(!raw||!pass){showLoginErr('أدخل الإيميل وكلمة السر');return;}
+  if(!raw||!pass){showLoginErr('أدخل اسم المستخدم وكلمة السر');return;}
   const email=raw.includes('@')?raw:raw+'@app.com';
+  // Check lockout
+  const locked=checkLock(email);
+  if(locked){showLoginErr(`الحساب مقفل مؤقتاً — حاول بعد ${locked} دقيقة`);return;}
   try{
-    // Use anon key to query user_profiles directly
     const h={'apikey':KEY,'Content-Type':'application/json','Authorization':'Bearer '+KEY};
     const r=await fetch(SB+`/rest/v1/user_profiles?email=eq.${encodeURIComponent(email)}&select=*`,{headers:h});
     const users=await r.json();
-    if(!users||!users.length)throw new Error('بيانات الدخول غير صحيحة');
+    if(!users||!users.length){recordFail(email);throw new Error('بيانات الدخول غير صحيحة');}
     const u=users[0];
     const hashed=await hashPass(pass);
-    if(u.password_hash!==hashed)throw new Error('بيانات الدخول غير صحيحة');
-    // Login success
+    if(u.password_hash!==hashed){
+      const rem=recordFail(email);
+      if(rem<=0) throw new Error('تم قفل الحساب 15 دقيقة بسبب كثرة المحاولات');
+      throw new Error(`بيانات الدخول غير صحيحة — تبقى ${rem} محاولة`);
+    }
+    clearFail(email);
     UID=u.id;ROLE=u.role||'supervisor';SITE_ID=u.site_id||null;
-    const session={uid:u.id,role:u.role,site_id:u.site_id,name:u.full_name,email:u.email,exp:Date.now()+8*3600000};
+    const fp=getFingerprint();
+    const session={uid:u.id,role:u.role,site_id:u.site_id,name:u.full_name,email:u.email,exp:Date.now()+8*3600000,fp};
     localStorage.setItem('sc_session',JSON.stringify(session));
     await boot(u);
   }catch(e){
@@ -1746,24 +1781,35 @@ function showLoginErr(msg){
 document.getElementById('li-pass').onkeydown=e=>{if(e.key==='Enter')doLogin();};
 
 function doLogout(){
-  UID=null;ROLE='admin';SITE_ID=null;
+  UID=null;ROLE='admin';SITE_ID=null;TOKEN=null;
   localStorage.removeItem('sc_session');
+  sessionStorage.clear();
   document.getElementById('app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('li-err').style.display='none';
+  document.getElementById('li-user').value='';
+  document.getElementById('li-pass').value='';
 }
 
 async function checkSession(){
-  // hide login until splash done; show it if no valid session
   document.getElementById('login-screen').style.display='none';
   try{
     const s=JSON.parse(localStorage.getItem('sc_session')||'null');
     if(s&&s.exp>Date.now()){
+      // fingerprint check (soft — doesn't block but refreshes)
+      const fp=getFingerprint();
+      if(s.fp&&s.fp!==fp){
+        // different device/browser — require fresh login
+        localStorage.removeItem('sc_session');
+        document.getElementById('login-screen').style.display='flex';
+        return;
+      }
       UID=s.uid;ROLE=s.role||'admin';SITE_ID=s.site_id||null;
       await boot({id:s.uid,role:s.role,site_id:s.site_id,full_name:s.name,email:s.email});
       return;
     }
   }catch(e){}
+  localStorage.removeItem('sc_session');
   document.getElementById('login-screen').style.display='flex';
 }
 
@@ -3879,7 +3925,7 @@ function shareReportWhatsApp(){
 🗓️ ${printDate}`;
 
   const encoded = encodeURIComponent(msg);
-  const url = `https://wa.me/?text=${encoded}`;
+  const url = `https://wa.me/+201055114026?text=${encoded}`;
   window.open(url, '_blank');
   toast('فتح واتساب… ✅','ok');
 }
