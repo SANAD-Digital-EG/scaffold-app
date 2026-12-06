@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>منظومة الشدة المعدنية — حسن القاضي | v9.0.0</title>
+<title>منظومة الشدة المعدنية — حسن القاضي | v9.0.1</title>
 <!-- PWA -->
 <meta name="application-name" content="منظومة الشدة">
 <meta name="description" content="منظومة إدارة الشدة المعدنية والسقالات — حسن شريف القاضي">
@@ -813,7 +813,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
     </div>
     <button class="login-btn" onclick="doLogin()">دخول إلى المنظومة</button>
     <div class="login-err" id="li-err"></div>
-    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v9.0.0</span></div>
+    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v9.0.1</span></div>
   </div>
 </div>
 
@@ -822,7 +822,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
   <div class="splash-icon">🏗️</div>
   <div class="splash-title">منظومة الشدة المعدنية</div>
   <div class="splash-sub">حسن شريف القاضي</div>
-  <div class="splash-ver">الإصدار v9.0.0</div>
+  <div class="splash-ver">الإصدار v9.0.1</div>
   <div class="splash-bar-wrap"><div class="splash-bar" id="splash-bar"></div></div>
   <div class="splash-info" id="splash-info">جارِ التحميل...</div>
 </div>
@@ -843,7 +843,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div class="tb-info-sep"></div>
       <div class="tb-info-item">
         <span class="tb-info-label">الإصدار</span>
-        <span class="tb-info-value" style="color:var(--amber)">v9.0.0</span>
+        <span class="tb-info-value" style="color:var(--amber)">v9.0.1</span>
       </div>
       <div class="tb-info-sep"></div>
       <div class="tb-info-item">
@@ -880,7 +880,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div style="width:1px;height:24px;background:var(--border2);opacity:.4;"></div>
       <div class="mob-strip-item">
         <span class="mob-strip-label">الإصدار</span>
-        <span class="mob-strip-ver">v9.0.0</span>
+        <span class="mob-strip-ver">v9.0.1</span>
       </div>
     </div>
     <div class="mob-theme-row">
@@ -1627,7 +1627,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.0.0';
+const APP_VER = 'v9.0.1';
 
 let TOKEN=null, UID=null, ROLE='admin', SITE_ID=null;
 let SITES=[], ITEMS=[], CONS=[];
@@ -2177,7 +2177,7 @@ async function saveMvMain(){
       direction:'رئيسي',
       attachment_url:attUrl||null
     }]);
-    toast(`تم حفظ حركة ${type} بنجاح ✅`,'ok');
+    toastSound(`تم حفظ حركة ${type} بنجاح ✅`,'ok');
     resetForm('mm');
     resetMmDest();
     document.getElementById('mm-dest-wrap').style.display='none';
@@ -2202,7 +2202,7 @@ async function saveMvInternal(){
       direction:'داخلي',contractor_id:conId,
       attachment_url:attUrl||null
     }]);
-    toast(`تم تسجيل ${type} داخلي للمقاول ✅`,'ok');
+    toastSound(`تم تسجيل ${type} داخلي للمقاول ✅`,'ok');
     resetForm('mi');
     showContractorBalance(conId);
     loadDash();
@@ -2226,7 +2226,7 @@ async function saveMvTransfer(){
       {site_id:fromId,item_id:itemId,movement_type:'صادر',quantity:qty,movement_date:date,note:`تحويل إلى ${toName} — ${note}`,direction:'تحويل',from_site_id:fromId,to_site_id:toId,attachment_url:attUrl||null},
       {site_id:toId,item_id:itemId,movement_type:'وارد',quantity:qty,movement_date:date,note:`تحويل من ${fromName} — ${note}`,direction:'تحويل',from_site_id:fromId,to_site_id:toId,attachment_url:attUrl||null}
     ]);
-    toast('تم التحويل بنجاح ✅','ok');
+    toastSound('تم التحويل بنجاح ✅','ok');
     ['mt-item','mt-from','mt-to'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('mt-qty').value='';
     document.getElementById('mt-note').value='';
@@ -2477,7 +2477,7 @@ async function saveBalEdit(){
       note:note||'تعديل رصيد من الأدمن',
       direction:'رئيسي'
     }]);
-    toast('تم تعديل الرصيد ✅','ok');
+    toastSound('تم تعديل الرصيد ✅','ok');
     closeEbModal();
     loadInventory();
   }catch(e){toast('خطأ: '+e.message,'err');}
@@ -2522,7 +2522,7 @@ async function saveOpeningBalances(){
   if(!records.length){toast('لا توجد أرصدة لحفظها','ok');document.getElementById('sites-ob-wrap').innerHTML='';return;}
   try{
     await POST('/rest/v1/movements',records);
-    toast(`تم حفظ ${records.length} رصيد افتتاحي ✅`,'ok');
+    toastSound(`تم حفظ ${records.length} رصيد افتتاحي ✅`,'ok');
     document.getElementById('sites-ob-wrap').innerHTML='';
   }catch(e){toast('خطأ: '+e.message,'err');}
 }
@@ -3023,6 +3023,38 @@ function toast(msg,type='ok'){
   setTimeout(()=>el.remove(),3500);
 }
 
+// ══════════════ SOUND NOTIFICATIONS ══════════════
+function playSound(type){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    if(type==='ok'){
+      // دبل بيب صاعد - نجاح
+      o.frequency.setValueAtTime(440,ctx.currentTime);
+      o.frequency.setValueAtTime(660,ctx.currentTime+0.12);
+      g.gain.setValueAtTime(0.25,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.35);
+      o.start(ctx.currentTime);
+      o.stop(ctx.currentTime+0.35);
+    } else {
+      // بيب هابط - خطأ
+      o.frequency.setValueAtTime(400,ctx.currentTime);
+      o.frequency.setValueAtTime(220,ctx.currentTime+0.15);
+      g.gain.setValueAtTime(0.25,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);
+      o.start(ctx.currentTime);
+      o.stop(ctx.currentTime+0.4);
+    }
+  }catch(e){}
+}
+
+function toastSound(msg,type='ok'){
+  toast(msg,type);
+  playSound(type);
+}
+
 // ══════════════ UTILS ══════════════
 function resetForm(prefix){
   ['date','site','item','type','contractor','qty','note'].forEach(f=>{
@@ -3283,7 +3315,7 @@ async function saveDeductionMemo(){
       }
     }
 
-    toast('تم حفظ مذكرة الخصم ✅','ok');
+    toastSound('تم حفظ مذكرة الخصم ✅','ok');
     ['dd-site','dd-contractor','dd-item','dd-dest'].forEach(id=>document.getElementById(id).value='');
     ['dd-qty','dd-amount'].forEach(id=>document.getElementById(id).value='');
     ['dd-reason','dd-maint-notes'].forEach(id=>document.getElementById(id).value='');
@@ -3469,7 +3501,7 @@ async function saveMaintenanceEntry(){
       site_id:siteId,item_id:itemId,quantity:qty,
       entry_date:date,status:status,note:note||null
     }]);
-    toast('تم الحفظ في مخزن الصيانات ✅','ok');
+    toastSound('تم الحفظ في مخزن الصيانات ✅','ok');
     ['ms-site','ms-item','ms-status'].forEach(id=>document.getElementById(id).value='');
     ['ms-qty'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('ms-note').value='';
