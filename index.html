@@ -791,7 +791,9 @@ tr:hover td{background:rgba(255,255,255,.02);}
 .ss-opt.hidden{display:none;}
 </style>
 
-
+<!-- pdfmake: PDF حقيقي يدعم العربية -->
+<script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.min.js"></script>
 
 </head>
 <body>
@@ -1781,7 +1783,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.6.7';
+const APP_VER = 'v9.6.8';
 async function forceUpdate(){
   const btn=document.getElementById('update-btn');
   if(btn){btn.textContent='⏳';btn.disabled=true;}
@@ -5318,43 +5320,44 @@ function showReportPreview(tableEl, filename, title, metaText, waText){
     pw.document.open();pw.document.write(h);pw.document.close();
   };
 
-  // إرسال واتساب — shareReportPdf ذكية
+  // إرسال واتساب — PDF حقيقي من pdfmake
   window.rptPreviewSendWA=async function(btn){
-    if(btn){ btn.disabled=true; btn.textContent='⏳ جاري...'; }
+    if(btn){ btn.disabled=true; btn.textContent='⏳ جاري تجهيز PDF...'; }
 
-    const htmlBlob=new Blob([html],{type:'text/html;charset=utf-8'});
-    const pdfFile=new File([htmlBlob], filename.replace(/\.html$/,'.pdf'), {type:'application/pdf'});
+    try{
+      // ولّد PDF blob حقيقي
+      const pdfBlob = await buildRealPdfBlob(tableEl, title, metaText);
+      const pdfFile = new File([pdfBlob], filename.replace(/\.html$/,'.pdf'), {type:'application/pdf'});
 
-    // موبايل: Web Share API بملف PDF
-    if(isMobile && navigator.canShare && navigator.canShare({files:[pdfFile]})){
-      try{
-        await navigator.share({files:[pdfFile], title, text:waText});
+      const result = await shareReportPdf(pdfBlob, filename.replace(/\.html$/,'.pdf'), title, waText);
+
+      if(result==='ok'){
         document.getElementById('rpt-preview-modal')?.remove();
-        return;
-      }catch(e){
-        if(e?.name==='AbortError'){
-          if(btn){btn.disabled=false;btn.textContent='📲 إرسال واتساب';}
-          return;
+      } else if(result==='cancel'){
+        if(btn){btn.disabled=false;btn.textContent='📲 إرسال واتساب';}
+      } else if(result==='gesture'){
+        // محتاج ضغطة من المستخدم مباشرة
+        if(btn){
+          btn.disabled=false;
+          btn.textContent='📲 ابعته دلوقتي ←';
+          btn.style.background='#128C7E';
+          btn.onclick=async function(){
+            try{
+              await navigator.share({files:[pdfFile], title, text:waText});
+              document.getElementById('rpt-preview-modal')?.remove();
+            }catch(e){ if(e?.name!=='AbortError') _fallbackWA(); }
+          };
         }
-        if(e?.name==='NotAllowedError'){
-          // محتاج gesture — اعرض زر "ابعته دلوقتي"
-          if(btn){
-            btn.disabled=false;
-            btn.textContent='📲 ابعته دلوقتي';
-            btn.onclick=async function(){
-              try{
-                await navigator.share({files:[pdfFile], title, text:waText});
-                document.getElementById('rpt-preview-modal')?.remove();
-              }catch(e2){ if(e2?.name!=='AbortError') _fallbackWA(); }
-            };
-          }
-          return;
-        }
+      } else {
+        // downloaded — على الكمبيوتر نزّل + واتساب ويب
+        document.getElementById('rpt-preview-modal')?.remove();
+        toast('✅ تم تنزيل PDF — ارفقه في واتساب','ok');
       }
+    } catch(err){
+      console.warn('pdfmake error:', err);
+      if(btn){btn.disabled=false;btn.textContent='📲 إرسال واتساب';}
+      _fallbackWA();
     }
-
-    // Fallback: print dialog ثم واتساب
-    _fallbackWA();
 
     function _fallbackWA(){
       document.getElementById('rpt-preview-modal')?.remove();
@@ -5362,14 +5365,10 @@ function showReportPreview(tableEl, filename, title, metaText, waText){
         ? 'https://wa.me/?text='+encodeURIComponent(waText)
         : 'https://web.whatsapp.com/send?text='+encodeURIComponent(waText);
       const h=html.replace('</body>',
-        `<script>
-          if(document.fonts){document.fonts.ready.then(()=>{setTimeout(()=>window.print(),400)});}
-          else{setTimeout(()=>window.print(),800);}
-          window.onafterprint=function(){window.close();if(window.opener)window.opener.open('${waUrl}','_blank');};
-        <\/script></body>`);
+        `<script>if(document.fonts){document.fonts.ready.then(()=>{setTimeout(()=>window.print(),400)});}else{setTimeout(()=>window.print(),800);}window.onafterprint=function(){window.close();if(window.opener)window.opener.open('${waUrl}','_blank');};<\/script></body>`);
       const pw=window.open('','_blank','width=960,height=740');
-      if(!pw){ toast('السماح بالنوافذ المنبثقة مطلوب','err'); return; }
-      pw.document.open(); pw.document.write(h); pw.document.close();
+      if(!pw){toast('السماح بالنوافذ المنبثقة مطلوب','err');return;}
+      pw.document.open();pw.document.write(h);pw.document.close();
     }
   };
 
@@ -5413,16 +5412,94 @@ async function shareReportPdf(blob, filename, title, text){
   return "downloaded";
 }
 
-// توليد PDF blob حقيقي من HTML عبر iframe مخفي
-function buildPdfBlobFromHtml(html){
-  return new Promise((resolve)=>{
-    // افتح نافذة print — المستخدم يحفظ كـ PDF
-    // على Chrome/Android بيدينا blob مباشرة via printToPDF لو متاح
-    // وإلا نرجع null ونستخدم print dialog
-    if(window.chrome && window.chrome.tabs){
-      resolve(null); return; // extension context — مش مدعوم
-    }
-    resolve(null); // المتصفح لا يسمح بـ PDF blob بدون سيرفر
+// ══ توليد PDF حقيقي بـ pdfmake ══
+function buildRealPdfBlob(tableEl, title, metaText){
+  return new Promise((resolve, reject)=>{
+    if(!window.pdfMake){ reject(new Error('pdfmake not loaded')); return; }
+
+    const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+
+    // ألوان حسب نوع الحركة
+    const TYPE_FILL={
+      'وارد':'#e6f9ee','صادر':'#fff0f0','مرتجع':'#eff6ff',
+      'تسوية':'#fffbeb','تحويل':'#f5f3ff','افتتاحي':'#fefce8','خصم':'#fff7ed'
+    };
+    const TYPE_COLOR={
+      'وارد':'#166534','صادر':'#991b1b','مرتجع':'#1e40af',
+      'تسوية':'#92400e','تحويل':'#6b21a8','افتتاحي':'#854d0e','خصم':'#9a3412'
+    };
+
+    // استخرج صفوف الجدول
+    const rows=[...tableEl.querySelectorAll('tr')];
+    const headerRow=rows.find(r=>r.querySelector('th'));
+    const headers=headerRow?[...headerRow.querySelectorAll('th')].map(c=>c.innerText.trim()):[];
+    const dataRows=rows.filter(r=>r.querySelector('td'));
+
+    // بناء header الجدول
+    const headerCells=headers.map(h=>({
+      text:h, bold:true, fillColor:'#1a3c6e', color:'#ffffff',
+      alignment:'right', fontSize:9, margin:[3,5,3,5]
+    }));
+
+    // بناء صفوف البيانات
+    const bodyRows=dataRows.map(tr=>{
+      const cells=[...tr.querySelectorAll('td')].map(c=>c.innerText.trim());
+      const rowText=cells.join('|');
+      let fill=null, typeColor='#111';
+      for(const [t,f] of Object.entries(TYPE_FILL)){
+        if(rowText.includes(t)){ fill=f; typeColor=TYPE_COLOR[t]||'#111'; break; }
+      }
+      return cells.map((txt,i)=>{
+        const isType=Object.keys(TYPE_FILL).includes(txt);
+        return {
+          text:txt,
+          alignment:'right',
+          fontSize:9,
+          bold: isType,
+          color: isType ? typeColor : '#111',
+          fillColor: fill||undefined,
+          margin:[3,4,3,4]
+        };
+      });
+    });
+
+    const docDef={
+      pageSize:'A4',
+      pageOrientation:'portrait',
+      pageMargins:[15,20,15,20],
+      defaultStyle:{ font:'Roboto', fontSize:9 },
+      content:[
+        // هيدر
+        { text:title, style:'header', alignment:'center' },
+        { text:metaText+'  |  '+today, style:'meta', alignment:'center' },
+        // الجدول
+        {
+          table:{
+            headerRows:1,
+            widths: headers.map(()=>'*'),
+            body:[ headerCells, ...bodyRows ]
+          },
+          layout:{
+            hLineWidth:(i)=>i===0||i===1?1.5:0.5,
+            vLineWidth:()=>0.5,
+            hLineColor:()=>'#ccc',
+            vLineColor:()=>'#ddd',
+          }
+        },
+        // فوتر
+        { text:'منظومة الشدة المعدنية — حسن القاضي / GIECO',
+          alignment:'center', fontSize:8, color:'#999', margin:[0,10,0,0] }
+      ],
+      styles:{
+        header:{ fontSize:14, bold:true, color:'#ffffff', fillColor:'#1a3c6e',
+                 margin:[0,0,0,0], background:'#1a3c6e' },
+        meta:{ fontSize:9, color:'#1a3c6e', bold:true, margin:[0,4,0,10] }
+      }
+    };
+
+    try{
+      pdfMake.createPdf(docDef).getBlob(blob=>resolve(blob));
+    }catch(e){ reject(e); }
   });
 }
 
