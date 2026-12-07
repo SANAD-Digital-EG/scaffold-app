@@ -1427,13 +1427,35 @@ tr:hover td{background:rgba(255,255,255,.02);}
             <label>إلى:</label><input type="date" id="cb-to" onchange="loadContractorsBal()">
             <button class="dfb-clear" onclick="clearDateFilter('cb','loadContractorsBal')">↺ كل الوقت</button>
           </div>
-          <div class="filter-bar">
+          <div class="filter-bar" style="flex-wrap:wrap;gap:8px">
           <select id="cb-site" onchange="loadContractorsBal()"><option value="">كل المواقع</option></select>
           <select id="cb-con" onchange="loadContractorsBal()"><option value="">كل المقاولين</option></select>
+          <select id="cb-item" onchange="loadContractorsBal()"><option value="">كل الأصناف</option></select>
+        </div>
+        <div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="showContractorBalDetail()" style="background:#1a3c6e;color:#fff;font-size:12px">📊 تفصيل بالصنف</button>
+          <button class="btn btn-sm" onclick="downloadContractorBalPdf()" style="background:#25D366;color:#fff;font-size:12px">📤 معاينة وطباعة</button>
         </div>
         <!-- رصيد إجمالي للمقاولين -->
         <div id="cb-summary-wrap" style="margin-bottom:12px"></div>
         <div class="card"><div id="cb-wrap"><div class="loading"><div class="spinner"></div></div></div></div>
+        <!-- مودال تفصيل الرصيد بالصنف -->
+        <div id="cb-detail-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.7);overflow-y:auto;padding:16px">
+          <div style="background:#fff;border-radius:12px;max-width:900px;margin:0 auto;overflow:hidden">
+            <div style="background:#1a3c6e;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+              <span style="font-weight:900;font-size:15px">📊 رصيد المقاولين — تفصيل بالصنف</span>
+              <button onclick="document.getElementById('cb-detail-modal').style.display='none'" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:14px">✖ إغلاق</button>
+            </div>
+            <div style="padding:14px">
+              <div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap">
+                <select id="cbd-con" onchange="renderCbDetail()" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;font-family:inherit"><option value="">كل المقاولين</option></select>
+                <select id="cbd-item" onchange="renderCbDetail()" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;font-family:inherit"><option value="">كل الأصناف</option></select>
+                <button onclick="downloadCbDetailPdf()" style="background:#25D366;color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font-family:inherit;font-size:12px">📤 طباعة / PDF</button>
+              </div>
+              <div id="cb-detail-wrap" style="overflow-x:auto"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- ══ SITES MANAGEMENT ══ -->
@@ -1783,7 +1805,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.6.8';
+const APP_VER = 'v9.7.0';
 async function forceUpdate(){
   const btn=document.getElementById('update-btn');
   if(btn){btn.textContent='⏳';btn.disabled=true;}
@@ -2072,7 +2094,7 @@ function fillSelects(){
   });
   // Items
   const iids=['mm-item','mi-item','mt-item','fl-item','cb-con'];
-  ['mm-item','mi-item','mt-item','fl-item'].forEach(id=>{
+  ['mm-item','mi-item','mt-item','fl-item','cb-item'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     const v=el.value,f=el.options[0]?.outerHTML||'';
     el.innerHTML=f;
@@ -2870,22 +2892,28 @@ async function saveOpeningBalances(){
 function filterInvBySite(){filterInv();}
 
 // ══════════════ CONTRACTORS BALANCE ══════════════
+// بيانات الحركات للتفصيل (تُحفظ للمودال)
+let _cbRawRows=[];
+
 async function loadContractorsBal(){
   document.getElementById('cb-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
   const summWrap=document.getElementById('cb-summary-wrap');
   if(summWrap)summWrap.innerHTML='';
   try{
-    let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&direction=eq.داخلي';
+    let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,movement_date,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&direction=eq.داخلي';
     const cbFromD=document.getElementById('cb-from')?.value;
     const cbToD=document.getElementById('cb-to')?.value;
     if(cbFromD)p+=`&movement_date=gte.${cbFromD}`;
     if(cbToD)p+=`&movement_date=lte.${cbToD}`;
     const site=document.getElementById('cb-site').value;
     const con=document.getElementById('cb-con').value;
+    const cbItem=document.getElementById('cb-item')?.value||'';
     if(site)p+=`&site_id=eq.${site}`;
     else if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
     if(con)p+=`&contractor_id=eq.${con}`;
+    if(cbItem)p+=`&item_id=eq.${cbItem}`;
     const rows=await GET(p)||[];
+    _cbRawRows=rows; // حفظ للمودال التفصيلي
     const bal={};
     rows.forEach(r=>{
       if(!r.contractor_id)return;
@@ -2959,12 +2987,119 @@ async function loadContractorsBal(){
 }
 
 function filterCbByCon(name){
-  // Find contractor by name and set dropdown
   const sel=document.getElementById('cb-con');
   for(let i=0;i<sel.options.length;i++){
     if(sel.options[i].text===name){sel.value=sel.options[i].value;break;}
   }
   loadContractorsBal();
+}
+
+// ══ تفصيل أرصدة المقاولين بالصنف ══
+function showContractorBalDetail(){
+  if(!_cbRawRows||!_cbRawRows.length){toast('لا توجد بيانات','err');return;}
+  const modal=document.getElementById('cb-detail-modal');
+  if(!modal)return;
+  // ملء فلاتر المودال
+  const conSel=document.getElementById('cbd-con');
+  const itemSel=document.getElementById('cbd-item');
+  const cons={};const items={};
+  _cbRawRows.forEach(r=>{
+    if(r.contractor_id&&r.contractor?.name)cons[r.contractor_id]=r.contractor.name;
+    if(r.item_id&&r.item?.name)items[r.item_id]=r.item.name;
+  });
+  conSel.innerHTML='<option value="">كل المقاولين</option>';
+  Object.entries(cons).sort((a,b)=>a[1].localeCompare(b[1],'ar')).forEach(([id,name])=>{
+    conSel.innerHTML+=`<option value="${id}">${name}</option>`;
+  });
+  itemSel.innerHTML='<option value="">كل الأصناف</option>';
+  Object.entries(items).sort((a,b)=>a[1].localeCompare(b[1],'ar')).forEach(([id,name])=>{
+    itemSel.innerHTML+=`<option value="${id}">${name}</option>`;
+  });
+  modal.style.display='block';
+  renderCbDetail();
+}
+
+function renderCbDetail(){
+  const conFilter=document.getElementById('cbd-con')?.value||'';
+  const itemFilter=document.getElementById('cbd-item')?.value||'';
+  const rows=(_cbRawRows||[]).filter(r=>{
+    if(conFilter&&r.contractor_id!==conFilter)return false;
+    if(itemFilter&&r.item_id!==itemFilter)return false;
+    return true;
+  });
+  // بناء جدول: مقاول × صنف → مسحوبات / مرتجع / رصيد
+  const bal={}; // key = "con|item"
+  rows.forEach(r=>{
+    if(!r.contractor_id)return;
+    const k=`${r.contractor_id}|${r.item_id}`;
+    if(!bal[k])bal[k]={con:r.contractor?.name||'—',item:r.item?.name||'—',mashoubat:0,mortagaat:0};
+    if(r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].mashoubat+=(r.quantity||0);
+    else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].mortagaat+=(r.quantity||0);
+  });
+  const data=Object.values(bal).map(r=>({...r,rased:r.mashoubat-r.mortagaat}));
+  data.sort((a,b)=>a.con.localeCompare(b.con,'ar')||a.item.localeCompare(b.item,'ar'));
+  const wrap=document.getElementById('cb-detail-wrap');
+  if(!data.length){wrap.innerHTML='<div class="empty"><p>لا توجد بيانات</p></div>';return;}
+  // إجماليات
+  const totM=data.reduce((a,r)=>a+r.mashoubat,0);
+  const totR=data.reduce((a,r)=>a+r.mortagaat,0);
+  const totN=data.reduce((a,r)=>a+r.rased,0);
+  let html=`<table id="cb-detail-table" style="width:100%;border-collapse:collapse;font-size:12px;direction:rtl">
+  <thead>
+    <tr style="background:#1a3c6e;color:#fff">
+      <th style="padding:8px;text-align:right;border:1px solid #0f2a52">المقاول</th>
+      <th style="padding:8px;text-align:right;border:1px solid #0f2a52">الصنف</th>
+      <th style="padding:8px;text-align:center;border:1px solid #0f2a52">مسحوبات</th>
+      <th style="padding:8px;text-align:center;border:1px solid #0f2a52">مرتجع</th>
+      <th style="padding:8px;text-align:center;border:1px solid #0f2a52;font-weight:900">الرصيد</th>
+    </tr>
+  </thead><tbody>`;
+  let lastCon='';
+  data.forEach((r,i)=>{
+    const isNewCon=r.con!==lastCon;
+    lastCon=r.con;
+    const bg=i%2===0?'#f8fafc':'#fff';
+    const rasBg=r.rased>0?'#fff0f0':r.rased<0?'#e6f9ee':'#f8fafc';
+    const rasColor=r.rased>0?'#991b1b':r.rased<0?'#166534':'#666';
+    html+=`<tr style="background:${bg}">
+      <td style="padding:7px 8px;border:1px solid #e5e7eb;font-weight:${isNewCon?'900':'400'};color:${isNewCon?'#1a3c6e':'#555'}">${isNewCon?r.con:''}</td>
+      <td style="padding:7px 8px;border:1px solid #e5e7eb">${r.item}</td>
+      <td style="padding:7px 8px;border:1px solid #e5e7eb;text-align:center;color:#1a3c6e;font-weight:600">${r.mashoubat.toLocaleString('ar')}</td>
+      <td style="padding:7px 8px;border:1px solid #e5e7eb;text-align:center;color:#166534;font-weight:600">${r.mortagaat.toLocaleString('ar')}</td>
+      <td style="padding:7px 8px;border:1px solid #e5e7eb;text-align:center;background:${rasBg};color:${rasColor};font-weight:900">${r.rased>0?'+':''}${r.rased.toLocaleString('ar')}</td>
+    </tr>`;
+  });
+  html+=`<tr style="background:#e8edf8;font-weight:900">
+    <td colspan="2" style="padding:8px;border:1px solid #ccc">📊 الإجمالي</td>
+    <td style="padding:8px;border:1px solid #ccc;text-align:center;color:#1a3c6e">${totM.toLocaleString('ar')}</td>
+    <td style="padding:8px;border:1px solid #ccc;text-align:center;color:#166534">${totR.toLocaleString('ar')}</td>
+    <td style="padding:8px;border:1px solid #ccc;text-align:center;color:${totN>0?'#991b1b':'#166534'};font-size:14px">${totN>0?'+':''}${totN.toLocaleString('ar')}</td>
+  </tr></tbody></table>`;
+  wrap.innerHTML=html;
+}
+
+function downloadCbDetailPdf(){
+  const tbl=document.getElementById('cb-detail-table');
+  if(!tbl){toast('اضغط تفصيل بالصنف الأول','err');return;}
+  const conF=document.getElementById('cbd-con');
+  const itemF=document.getElementById('cbd-item');
+  const conName=conF?.options[conF.selectedIndex]?.text||'كل المقاولين';
+  const itemName=itemF?.options[itemF.selectedIndex]?.text||'كل الأصناف';
+  const title='رصيد المقاولين — تفصيل بالصنف';
+  const meta=`${conName} | ${itemName}`;
+  showReportPreview(tbl,`رصيد_المقاولين_${conName}.pdf`,title,meta,`${title}
+${meta}`);
+}
+
+function downloadContractorBalPdf(){
+  const tbl=document.querySelector('#cb-wrap table');
+  if(!tbl){toast('لا توجد بيانات للطباعة','err');return;}
+  const site=document.getElementById('cb-site');
+  const con=document.getElementById('cb-con');
+  const siteName=site?.options[site.selectedIndex]?.text||'كل المواقع';
+  const conName=con?.options[con.selectedIndex]?.text||'كل المقاولين';
+  showReportPreview(tbl,`أرصدة_المقاولين_${conName}.pdf`,'أرصدة المقاولين',`${siteName} | ${conName}`,`أرصدة المقاولين
+${siteName} | ${conName}`);
 }
 
 // ══════════════ SITES ══════════════
