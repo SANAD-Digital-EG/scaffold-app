@@ -1780,7 +1780,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.6.3';
+const APP_VER = 'v9.6.4';
 // تحديث رقم النسخة في كل مكان تلقائياً
 document.addEventListener('DOMContentLoaded',()=>{
   ['splash-ver-txt','topbar-ver','mob-ver'].forEach(id=>{
@@ -5222,113 +5222,68 @@ function showReportPreview(tableEl, filename, title, metaText, waText){
   if(!tableEl){toast('لا توجد بيانات','err');return;}
   const isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
   const html = buildReportHtml(tableEl, title, metaText);
-  const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
 
-  // أزل أي preview قديم
   document.getElementById('rpt-preview-modal')?.remove();
 
   const modal=document.createElement('div');
   modal.id='rpt-preview-modal';
   modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px;overflow-y:auto';
 
-  // بناء preview HTML جوا iframe
-  const isMob=isMobile;
   modal.innerHTML=`
   <div style="background:#fff;border-radius:12px;width:100%;max-width:860px;overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,.5);display:flex;flex-direction:column">
-    <!-- شريط العنوان -->
     <div style="background:#1a3c6e;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center">
       <span style="font-weight:900;font-size:14px">👁️ معاينة التقرير</span>
       <button onclick="document.getElementById('rpt-preview-modal').remove()"
         style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:13px">✖️ إغلاق</button>
     </div>
-    <!-- iframe للمعاينة -->
     <div style="height:60vh;overflow:hidden">
       <iframe id="rpt-preview-iframe" style="width:100%;height:100%;border:none" srcdoc=""></iframe>
     </div>
-    <!-- أزرار الإجراء -->
     <div class="no-print" style="display:flex;gap:10px;padding:14px 18px;background:#f8faff;border-top:1px solid #dde;flex-wrap:wrap;justify-content:center">
-      ${isMob ? `
-      <div style="width:100%;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:10px 14px;margin-bottom:4px;font-size:12px;color:#5d4037;font-family:Cairo,sans-serif;text-align:center;line-height:1.7">
-        <strong>كيفية الإرسال على واتساب:</strong><br>
-        1️⃣ اضغط <strong>حفظ PDF</strong> ← اختار <strong>حفظ في الملفات</strong><br>
-        2️⃣ اضغط <strong>فتح واتساب</strong> ← 📎 مرفق ← الملفات ← اختار الـ PDF
-      </div>
-      <button onclick="rptPreviewPrintThenWA()" style="background:#1a3c6e;color:#fff;border:none;border-radius:8px;padding:12px 26px;font-size:14px;font-weight:900;cursor:pointer;font-family:Cairo,sans-serif">
-        💾 حفظ PDF
-      </button>
-      <button onclick="rptPreviewShareWA()" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:12px 26px;font-size:14px;font-weight:900;cursor:pointer;font-family:Cairo,sans-serif">
-        📲 فتح واتساب
-      </button>
-      ` : `
-      <button onclick="rptPreviewPrint()" style="background:#1a3c6e;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
+      <button onclick="rptPreviewPrint()" style="background:#1a3c6e;color:#fff;border:none;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
         🖨️ طباعة / حفظ PDF
       </button>
-      <button onclick="rptPreviewShare()" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
-        📲 واتساب ويب
+      <button onclick="rptPreviewSendWA()" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
+        📲 إرسال واتساب
       </button>
-      `}
       <button onclick="document.getElementById('rpt-preview-modal').remove()"
-        style="background:#eee;color:#333;border:none;border-radius:8px;padding:10px 18px;font-size:13px;cursor:pointer;font-family:Cairo,sans-serif">
+        style="background:#eee;color:#333;border:none;border-radius:8px;padding:11px 18px;font-size:13px;cursor:pointer;font-family:Cairo,sans-serif">
         إلغاء
       </button>
     </div>
   </div>`;
 
   document.body.appendChild(modal);
+  document.getElementById('rpt-preview-iframe').srcdoc=html;
 
-  // حقن HTML في iframe
-  const iframe=document.getElementById('rpt-preview-iframe');
-  iframe.srcdoc=html;
-
-  // دوال الأزرار
+  // طباعة / حفظ PDF — نافذة منفصلة
   window.rptPreviewPrint=function(){
-    // افتح نافذة طباعة منفصلة بـ print dialog
-    const htmlWithPrint=html.replace('</body>',
-      `<script>if(document.fonts){document.fonts.ready.then(()=>{setTimeout(()=>window.print(),350)});}else{setTimeout(()=>window.print(),700);}window.onafterprint=()=>window.close();<\/script></body>`
-    );
     const pw=window.open('','_blank','width=960,height=740');
     if(!pw){toast('السماح بالنوافذ المنبثقة مطلوب','err');return;}
-    pw.document.open(); pw.document.write(htmlWithPrint); pw.document.close();
+    const h=html.replace('</body>',
+      `<script>if(document.fonts){document.fonts.ready.then(()=>{setTimeout(()=>window.print(),350)});}else{setTimeout(()=>window.print(),700);}window.onafterprint=()=>window.close();<\/script></body>`);
+    pw.document.open();pw.document.write(h);pw.document.close();
   };
 
-  // موبايل: حفظ PDF (print dialog) ثم يفتح واتساب لما المستخدم يرجع
-  window.rptPreviewPrintThenWA=function(){
-    const htmlWithPrint=html.replace('</body>',
-      `<script>if(document.fonts){document.fonts.ready.then(()=>{setTimeout(()=>window.print(),350)});}else{setTimeout(()=>window.print(),700);}window.onafterprint=()=>window.close();<\/script></body>`
-    );
-    const pw=window.open('','_blank');
-    if(!pw){
-      // fallback: iframe print
-      const pf=document.createElement('iframe');
-      pf.style.cssText='position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;';
-      pf.srcdoc=htmlWithPrint;
-      document.body.appendChild(pf);
-      pf.onload=()=>{ pf.contentWindow.print(); setTimeout(()=>pf.remove(),3000); };
-      return;
-    }
-    pw.document.open(); pw.document.write(htmlWithPrint); pw.document.close();
-  };
-
-  // موبايل: فتح واتساب فقط (بعد حفظ PDF يدوياً)
-  window.rptPreviewShareWA=function(){
-    window.open('https://wa.me/?text='+encodeURIComponent(waText),'_blank');
+  // إرسال واتساب — موبايل: Web Share بالملف | ديسكتوب: واتساب ويب
+  window.rptPreviewSendWA=async function(){
     document.getElementById('rpt-preview-modal')?.remove();
-  };
-
-  window.rptPreviewShare=async function(){
     if(isMobile){
+      const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+      const file=new File([blob],filename,{type:'text/html'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file],title,text:waText}); return; }
+        catch(e){ if(e?.name==='AbortError')return; }
+      }
       window.open('https://wa.me/?text='+encodeURIComponent(waText),'_blank');
     } else {
-      // ديسكتوب: افتح واتساب ويب + toast
       window.open('https://web.whatsapp.com/send?text='+encodeURIComponent(waText),'_blank','noopener');
-      toast('📎 احفظ التقرير PDF ثم ارفقه في واتساب','ok');
     }
-    document.getElementById('rpt-preview-modal')?.remove();
   };
 
-  // إغلاق بالضغط خارج الكارت
-  modal.addEventListener('click',e=>{ if(e.target===modal) modal.remove(); });
+  modal.addEventListener('click',e=>{ if(e.target===modal)modal.remove(); });
 }
+
 
 // alias للتوافق
 function smartShareReport(tableEl, filename, title, metaText, waText){
