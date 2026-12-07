@@ -1722,7 +1722,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.2.0';
+const APP_VER = 'v9.3.0';
 
 let TOKEN=null, UID=null, ROLE='admin', SITE_ID=null;
 let SITES=[], ITEMS=[], CONS=[];
@@ -2289,37 +2289,83 @@ async function loadMvDaftary(){
   inner.innerHTML='<div class="loading"><div class="spinner"></div></div>';
   try{
     const rows=await GET(`/rest/v1/movements?select=movement_date,movement_type,quantity,note&direction=eq.داخلي&site_id=eq.${siteId}&contractor_id=eq.${conId}&item_id=eq.${itemId}&order=movement_date.asc,created_at.asc`)||[];
-    // Build running balance
-    let running=0;
-    let table=`<div class="desk-table"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الكمية</th><th>أخد حتى الآن</th><th>باقي (دين)</th></tr></thead><tbody>`;
+    if(!rows.length){
+      inner.innerHTML='<div class="empty"><div class="e-icon">📒</div><p>لا توجد حركات سابقة لهذا المقاول على هذا الصنف في هذا الموقع</p></div>';
+      return;
+    }
+    // صادر = المقاول أخد مني (دين عليه يزيد) → running +
+    // وارد/مرتجع = المقاول رجّع لي (دين يقل) → running -
+    let totalAkhadSoFar=0; // إجمالي ما أخد تراكمياً
+    let debtBalance=0;     // الرصيد/الدين المتبقي
+    let table=`<div class="desk-table" style="overflow-x:auto"><table>
+      <thead><tr>
+        <th>التاريخ</th>
+        <th>النوع</th>
+        <th>الكمية</th>
+        <th style="color:var(--amber)">📤 صادر (أخد)</th>
+        <th style="color:var(--green2)">📥 وارد (رجّع)</th>
+        <th style="color:var(--red2)">⚖️ الدين بعد الحركة</th>
+      </tr></thead><tbody>`;
     let mob='<div class="mob-card-list">';
     rows.forEach(r=>{
       const qty=r.quantity||0;
       const isSadar=(r.movement_type==='صادر'||r.movement_type==='خصم');
-      if(isSadar)running+=qty; else running-=qty;
-      const c=running>0?'var(--red2)':running<0?'var(--green2)':'var(--text3)';
+      const isRajaa=(r.movement_type==='وارد'||r.movement_type==='مرتجع');
+      if(isSadar){ debtBalance+=qty; totalAkhadSoFar+=qty; }
+      else if(isRajaa){ debtBalance-=qty; }
+      const dC=debtBalance>0?'var(--red2)':debtBalance===0?'var(--green2)':'var(--amber)';
+      const dLbl=debtBalance>0?'دين عليه':debtBalance===0?'✅ متصفي':'⚠️ له فضل';
       table+=`<tr>
         <td>${r.movement_date||'—'}</td>
-        <td><span class="badge badge-${r.movement_type}" style="font-size:11px">${r.movement_type}</span></td>
-        <td><strong>${qty.toLocaleString('ar')}</strong></td>
-        <td style="color:var(--amber);font-weight:800">${isSadar?(running>0?running.toLocaleString('ar'):'0'):'—'}</td>
-        <td style="color:${c};font-weight:900">${running.toLocaleString('ar')}</td>
+        <td><span class="badge badge-${r.movement_type}" style="font-size:11px">${r.movement_type==='صادر'?'صادر للمقاول':r.movement_type==='وارد'?'وارد من المقاول':r.movement_type}</span></td>
+        <td><strong>${qty.toLocaleString('ar-EG')}</strong></td>
+        <td style="color:var(--amber);font-weight:800;text-align:center">${isSadar?qty.toLocaleString('ar-EG'):'—'}</td>
+        <td style="color:var(--green2);font-weight:800;text-align:center">${isRajaa?qty.toLocaleString('ar-EG'):'—'}</td>
+        <td style="color:${dC};font-weight:900;font-size:14px;text-align:center">
+          ${Math.abs(debtBalance).toLocaleString('ar-EG')}
+          <div style="font-size:10px;opacity:.7">${dLbl}</div>
+        </td>
       </tr>`;
-      mob+=`<div class="mob-card-item"><div class="mob-card-header"><div><div class="mob-card-title">${r.movement_date||'—'}</div><div class="mob-card-sub">${r.movement_type}</div></div><div style="text-align:left"><div style="font-size:11px;color:var(--text3)">الدين الحالي</div><div style="font-size:18px;font-weight:900;color:${c}">${running.toLocaleString('ar')}</div></div></div></div>`;
+      mob+=`<div class="mob-card-item">
+        <div class="mob-card-header">
+          <div>
+            <div class="mob-card-title">${r.movement_date||'—'}</div>
+            <div class="mob-card-sub">${isSadar?'📤 صادر للمقاول':'📥 وارد من المقاول'}</div>
+          </div>
+          <div style="text-align:left">
+            <div style="font-size:11px;color:var(--text3)">الكمية</div>
+            <div style="font-size:18px;font-weight:900;color:${isSadar?'var(--amber)':'var(--green2)'}">${qty.toLocaleString('ar-EG')}</div>
+          </div>
+        </div>
+        <div class="mob-card-row">
+          <span class="mob-card-label">⚖️ الدين بعد الحركة</span>
+          <span style="color:${dC};font-weight:900;font-size:16px">${Math.abs(debtBalance).toLocaleString('ar-EG')} — ${dLbl}</span>
+        </div>
+      </div>`;
     });
     table+='</tbody></table></div>';
     mob+='</div>';
     // Summary
     const totalSadar=rows.filter(r=>r.movement_type==='صادر'||r.movement_type==='خصم').reduce((a,r)=>a+(r.quantity||0),0);
-    const totalRadd=rows.filter(r=>r.movement_type==='وارد'||r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
-    const bal=totalSadar-totalRadd;
-    const balC=bal>0?'var(--red2)':bal<0?'var(--green2)':'var(--text3)';
+    const totalRajaa=rows.filter(r=>r.movement_type==='وارد'||r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
+    const finalDebt=totalSadar-totalRajaa;
+    const balC=finalDebt>0?'var(--red2)':finalDebt===0?'var(--green2)':'var(--amber)';
+    const balLbl=finalDebt>0?'دين عليه':finalDebt===0?'✅ متصفي':'⚠️ له فضل';
     const summ=`<div class="summary-row" style="margin-bottom:12px">
-      <div class="summary-card" style="background:rgba(240,165,0,.08)"><div class="sc-label">📤 إجمالي ما أخد</div><div class="sc-val" style="color:var(--amber)">${totalSadar.toLocaleString('ar')}</div></div>
-      <div class="summary-card" style="background:rgba(74,222,128,.08)"><div class="sc-label">📥 إجمالي ما رجّع</div><div class="sc-val" style="color:var(--green2)">${totalRadd.toLocaleString('ar')}</div></div>
-      <div class="summary-card" style="background:rgba(248,113,113,.08)"><div class="sc-label">⚖️ الباقي (الدين)</div><div class="sc-val" style="color:${balC};font-size:28px">${bal.toLocaleString('ar')}</div></div>
+      <div class="summary-card" style="background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.3)">
+        <div class="sc-label">📤 إجمالي ما أخد</div>
+        <div class="sc-val" style="color:var(--amber);font-size:26px">${totalSadar.toLocaleString('ar-EG')}</div>
+      </div>
+      <div class="summary-card" style="background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3)">
+        <div class="sc-label">📥 إجمالي ما رجّع</div>
+        <div class="sc-val" style="color:var(--green2);font-size:26px">${totalRajaa.toLocaleString('ar-EG')}</div>
+      </div>
+      <div class="summary-card" style="background:rgba(248,113,113,.12);border:2px solid ${balC}">
+        <div class="sc-label">⚖️ الدين الحالي</div>
+        <div class="sc-val" style="color:${balC};font-size:30px;font-weight:900">${Math.abs(finalDebt).toLocaleString('ar-EG')}</div>
+        <div style="font-size:12px;color:${balC};font-weight:700;margin-top:4px">${balLbl}</div>
+      </div>
     </div>`;
-    if(!rows.length){inner.innerHTML='<div class="empty"><div class="e-icon">📒</div><p>لا توجد حركات سابقة لهذا المقاول على هذا الصنف في هذا الموقع</p></div>';return;}
     inner.innerHTML=summ+table+mob;
   }catch(err){inner.innerHTML='<div class="empty"><p>خطأ: '+err.message+'</p></div>';}
 }
