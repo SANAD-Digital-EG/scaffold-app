@@ -1027,8 +1027,8 @@ tr:hover td{background:rgba(255,255,255,.02);}
         <div class="card card-body" style="padding:24px">
           <div class="form-grid">
             <div class="fg"><label>التاريخ</label><input type="date" id="mm-date"></div>
-            <div class="fg"><label>الموقع</label><select id="mm-site"><option value="">اختر الموقع</option></select></div>
-            <div class="fg"><label>الصنف</label><select id="mm-item"><option value="">اختر الصنف</option></select></div>
+            <div class="fg"><label>الموقع</label><select id="mm-site" onchange="showPreMvBalance('mm')"><option value="">اختر الموقع</option></select></div>
+            <div class="fg"><label>الصنف</label><select id="mm-item" onchange="showPreMvBalance('mm')"><option value="">اختر الصنف</option></select></div>
             <div class="fg">
               <label>نوع الحركة</label>
               <select id="mm-type" onchange="toggleMmDestination()">
@@ -1042,6 +1042,9 @@ tr:hover td{background:rgba(255,255,255,.02);}
             </div>
             <div class="fg"><label>الكمية</label><input type="number" id="mm-qty" min="1" placeholder="0"></div>
           </div>
+
+          <!-- رصيد الصنف قبل الحركة -->
+          <div id="mm-pre-bal" style="display:none;margin:10px 0;padding:12px 16px;background:rgba(96,180,255,.08);border:1px solid rgba(96,180,255,.25);border-radius:10px;font-size:13px"></div>
 
           <!-- صادر لـ — يظهر فقط عند اختيار صادر -->
           <div id="mm-dest-wrap" style="display:none;margin-top:16px;padding:16px;background:rgba(240,165,0,.06);border:1px solid rgba(240,165,0,.2);border-radius:12px">
@@ -1110,10 +1113,10 @@ tr:hover td{background:rgba(255,255,255,.02);}
             <div class="fg"><label>التاريخ</label><input type="date" id="mi-date"></div>
             <div class="fg">
               <label>الموقع</label>
-              <select id="mi-site" onchange="loadSiteContractors('mi');loadMvDaftary()"><option value="">اختر الموقع</option></select>
+              <select id="mi-site" onchange="loadSiteContractors('mi');loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الموقع</option></select>
             </div>
             <div class="fg"><label>المقاول</label><select id="mi-contractor" onchange="loadMvDaftary()"><option value="">اختر المقاول</option></select></div>
-            <div class="fg"><label>الصنف</label><select id="mi-item" onchange="loadMvDaftary()"><option value="">اختر الصنف</option></select></div>
+            <div class="fg"><label>الصنف</label><select id="mi-item" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الصنف</option></select></div>
             <div class="fg">
               <label>نوع الحركة</label>
               <select id="mi-type">
@@ -1124,6 +1127,9 @@ tr:hover td{background:rgba(255,255,255,.02);}
             </div>
             <div class="fg"><label>الكمية</label><input type="number" id="mi-qty" min="1" placeholder="0"></div>
           </div>
+          <!-- رصيد الصنف قبل الحركة (مقاول) -->
+          <div id="mi-pre-bal" style="display:none;margin:10px 0;padding:12px 16px;background:rgba(96,180,255,.08);border:1px solid rgba(96,180,255,.25);border-radius:10px;font-size:13px"></div>
+
           <div class="att-upload-wrap" id="mi-att-wrap">
             <label class="att-upload-label" for="mi-att-input">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
@@ -1636,6 +1642,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
           <button class="rpt-tab active" id="rtab-summary" onclick="switchRptTab('summary')">📋 ملخص إجمالي</button>
           <button class="rpt-tab" id="rtab-bysite" onclick="switchRptTab('bysite')">📍 حسب الموقع</button>
           <button class="rpt-tab" id="rtab-byitem" onclick="switchRptTab('byitem')">📦 حسب الصنف</button>
+          <button class="rpt-tab" id="rtab-contractor" onclick="switchRptTab('contractor')">👷 تقرير المقاول</button>
           <button class="rpt-tab" id="rtab-detail" onclick="switchRptTab('detail')">📄 تفصيلي</button>
         </div>
 
@@ -1659,6 +1666,28 @@ tr:hover td{background:rgba(255,255,255,.02);}
             <div class="card-header"><h3>📦 الحركات حسب الصنف</h3></div>
             <div id="rpt-byitem-wrap"><div class="empty-state">اختر الفترة واضغط عرض التقرير</div></div>
           </div>
+        </div>
+
+        <!-- تقرير المقاول Panel -->
+        <div id="rpt-panel-contractor" class="rpt-panel">
+          <div class="card" style="padding:20px 24px;margin-bottom:14px">
+            <div class="form-section-title">🔍 اختيار الموقع والصنف</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+              <div class="rpt-date-fg" style="min-width:160px">
+                <label>الموقع</label>
+                <select id="con-rpt-site" onchange="renderConRpt()"><option value="">كل المواقع</option></select>
+              </div>
+              <div class="rpt-date-fg" style="min-width:160px">
+                <label>الصنف</label>
+                <select id="con-rpt-item" onchange="renderConRpt()"><option value="">كل الأصناف</option></select>
+              </div>
+              <div class="rpt-date-fg" style="min-width:160px">
+                <label>المقاول</label>
+                <select id="con-rpt-con" onchange="renderConRpt()"><option value="">كل المقاولين</option></select>
+              </div>
+            </div>
+          </div>
+          <div id="rpt-con-wrap"><div class="empty-state">اختر الفترة واضغط عرض التقرير أولاً</div></div>
         </div>
 
         <div id="rpt-panel-detail" class="rpt-panel">
@@ -1693,7 +1722,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.1.0';
+const APP_VER = 'v9.2.0';
 
 let TOKEN=null, UID=null, ROLE='admin', SITE_ID=null;
 let SITES=[], ITEMS=[], CONS=[];
@@ -3791,6 +3820,8 @@ async function loadReport(){
     renderRptBySite(_rptData);
     renderRptByItem(_rptData);
     renderRptDetail(_rptData);
+    initConRptSelects(_rptData);
+    renderConRpt();
   } catch(e){ toast('خطأ في تحميل التقرير: '+e.message,'err'); }
 }
 
@@ -4286,6 +4317,162 @@ async function submitImport(){
     loadDash();
   }catch(e){toast('خطأ في الاستيراد: '+e.message,'err');}
   finally{btn.disabled=false;btn.textContent='💾 استيراد الكل';}
+}
+
+// ══════════════ رصيد الصنف قبل الحركة ══════════════
+async function showPreMvBalance(prefix){
+  const siteId=document.getElementById(`${prefix}-site`)?.value;
+  const itemId=document.getElementById(`${prefix}-item`)?.value;
+  const wrap=document.getElementById(`${prefix}-pre-bal`);
+  if(!wrap)return;
+  if(!siteId||!itemId){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  wrap.innerHTML='⏳ جارٍ حساب الرصيد الحالي...';
+  try{
+    const rows=await GET(`/rest/v1/movements?select=movement_type,quantity,direction&site_id=eq.${siteId}&item_id=eq.${itemId}&limit=5000`)||[];
+    // رصيد المخزن (رئيسي فقط)
+    let whBal=0;
+    rows.forEach(r=>{
+      if(r.direction==='داخلي')return;
+      const q=r.quantity||0;
+      if(r.movement_type==='وارد'||r.movement_type==='افتتاحي'||r.movement_type==='مرتجع'||r.movement_type==='تسوية') whBal+=q;
+      else if(r.movement_type==='صادر') whBal-=q;
+    });
+    // رصيد المقاولين (داخلي)
+    const conOut=rows.filter(r=>r.direction==='داخلي'&&(r.movement_type==='صادر'||r.movement_type==='خصم')).reduce((a,r)=>a+(r.quantity||0),0);
+    const conIn=rows.filter(r=>r.direction==='داخلي'&&(r.movement_type==='وارد'||r.movement_type==='مرتجع')).reduce((a,r)=>a+(r.quantity||0),0);
+    const conBal=conOut-conIn;
+    const siteName=SITES.find(s=>s.id===siteId)?.name||'';
+    const itemName=ITEMS.find(i=>i.id===itemId)?.name||'';
+    const whColor=whBal>0?'var(--green2)':whBal<0?'var(--red2)':'var(--text3)';
+    const conColor=conBal>0?'var(--amber)':'var(--text3)';
+    wrap.innerHTML=`<div style="font-weight:800;color:var(--text2);margin-bottom:8px">📊 الرصيد الحالي — <span style="color:var(--amber)">${itemName}</span> في <span style="color:var(--amber)">${siteName}</span></div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <span>🏭 رصيد المخزن: <strong style="color:${whColor};font-size:16px">${whBal.toLocaleString('ar-EG')}</strong></span>
+        <span>👷 مع المقاولين: <strong style="color:${conColor};font-size:16px">${conBal.toLocaleString('ar-EG')}</strong></span>
+        <span style="color:var(--text3);font-size:12px">الإجمالي في الموقع: <strong>${(whBal+conBal).toLocaleString('ar-EG')}</strong></span>
+      </div>`;
+  }catch(e){wrap.innerHTML='<span style="color:var(--red2)">خطأ في تحميل الرصيد</span>';}
+}
+
+// ══════════════ تقرير المقاول التفصيلي ══════════════
+// يُستدعى بعد loadReport()
+function initConRptSelects(allData){
+  // fill selects from loaded data
+  ['con-rpt-site','con-rpt-item','con-rpt-con'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const val=el.value;
+    el.innerHTML='<option value="">'+{
+      'con-rpt-site':'كل المواقع',
+      'con-rpt-item':'كل الأصناف',
+      'con-rpt-con':'كل المقاولين'
+    }[id]+'</option>';
+    const field={'con-rpt-site':'site','con-rpt-item':'item','con-rpt-con':'contractor'}[id];
+    const names=new Set();
+    allData.filter(r=>r.direction==='داخلي').forEach(r=>{
+      const nm=r[field]?.name;
+      if(nm)names.add(JSON.stringify({id:r[field+'_id']||r.contractor_id||r.site_id||r.item_id,name:nm}));
+    });
+    // For site/item use all data
+    if(id==='con-rpt-site')(SITES||[]).forEach(s=>el.innerHTML+=`<option value="${s.id}">${s.name}</option>`);
+    else if(id==='con-rpt-item')(ITEMS||[]).forEach(i=>el.innerHTML+=`<option value="${i.id}">${i.name}</option>`);
+    else if(id==='con-rpt-con')(CONS||[]).forEach(c=>el.innerHTML+=`<option value="${c.id}">${c.name}</option>`);
+    if(val)el.value=val;
+  });
+}
+
+function renderConRpt(){
+  const wrap=document.getElementById('rpt-con-wrap');
+  if(!wrap)return;
+  if(!_rptData||!_rptData.length){wrap.innerHTML='<div class="empty-state">اضغط "عرض التقرير" أولاً لتحميل البيانات</div>';return;}
+
+  const siteF=document.getElementById('con-rpt-site')?.value||'';
+  const itemF=document.getElementById('con-rpt-item')?.value||'';
+  const conF=document.getElementById('con-rpt-con')?.value||'';
+
+  // Filter internal movements only
+  let rows=_rptData.filter(r=>r.direction==='داخلي');
+  if(siteF)rows=rows.filter(r=>r.site_id===siteF||(r.site?.name&&SITES.find(s=>s.id===siteF)?.name===r.site.name));
+  if(itemF)rows=rows.filter(r=>r.item_id===itemF||(r.item?.name&&ITEMS.find(i=>i.id===itemF)?.name===r.item.name));
+  if(conF)rows=rows.filter(r=>r.contractor_id===conF||(r.contractor?.name&&CONS.find(c=>c.id===conF)?.name===r.contractor.name));
+
+  if(!rows.length){wrap.innerHTML='<div class="empty-state">لا توجد حركات مقاولين في هذه الفترة بالفلاتر المحددة</div>';return;}
+
+  const fmtAr=n=>n.toLocaleString('ar-EG');
+  // Group by site → item → build table with running balance per contractor
+  const groups={};
+  rows.forEach(r=>{
+    const sKey=r.site?.name||r.site_id||'—';
+    const iKey=r.item?.name||r.item_id||'—';
+    const cKey=r.contractor?.name||r.contractor_id||'—';
+    const gKey=`${sKey}||${iKey}||${cKey}`;
+    if(!groups[gKey])groups[gKey]={site:sKey,item:iKey,con:cKey,rows:[]};
+    groups[gKey].rows.push(r);
+  });
+  // Sort each group's rows by date asc
+  Object.values(groups).forEach(g=>g.rows.sort((a,b)=>a.movement_date>b.movement_date?1:-1));
+
+  let html='';
+  const sortedGroups=Object.values(groups).sort((a,b)=>a.site.localeCompare(b.site,'ar')||a.item.localeCompare(b.item,'ar'));
+
+  sortedGroups.forEach(g=>{
+    let running=0;
+    const totalOut=g.rows.filter(r=>r.movement_type==='صادر'||r.movement_type==='خصم').reduce((a,r)=>a+(r.quantity||0),0);
+    const totalIn=g.rows.filter(r=>r.movement_type==='وارد'||r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
+    const bal=totalOut-totalIn;
+    const balC=bal>0?'var(--red2)':bal<0?'var(--green2)':'var(--text3)';
+
+    html+=`<div class="card" style="margin-bottom:16px">
+      <div class="card-header" style="flex-wrap:wrap;gap:8px">
+        <div>
+          <h3 style="margin:0">📍 ${g.site} — 📦 ${g.item}</h3>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">👷 ${g.con}</div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:12px;background:rgba(240,165,0,.1);padding:4px 10px;border-radius:6px">📤 أخد: <strong style="color:var(--amber)">${fmtAr(totalOut)}</strong></span>
+          <span style="font-size:12px;background:rgba(74,222,128,.1);padding:4px 10px;border-radius:6px">📥 رجّع: <strong style="color:var(--green2)">${fmtAr(totalIn)}</strong></span>
+          <span style="font-size:14px;font-weight:900;padding:4px 12px;border-radius:6px;background:rgba(248,113,113,.1);color:${balC}">⚖️ الدين: ${fmtAr(Math.abs(bal))} ${bal>0?'(دين عليه)':bal<0?'(له فضل)':'(متصفي)'}</span>
+        </div>
+      </div>
+      <div class="desk-table" style="margin-top:0"><table>
+        <thead><tr><th>التاريخ</th><th>النوع</th><th>الكمية</th><th>وارد المقاول (أخد)</th><th>مرتجع المقاول (رجّع)</th><th>رصيد المقاول (دين)</th></tr></thead>
+        <tbody>`;
+
+    g.rows.forEach(r=>{
+      const qty=r.quantity||0;
+      const isSadar=r.movement_type==='صادر'||r.movement_type==='خصم';
+      const isRadd=r.movement_type==='وارد'||r.movement_type==='مرتجع';
+      if(isSadar)running+=qty; else if(isRadd)running-=qty;
+      const rC=running>0?'var(--red2)':running<0?'var(--green2)':'var(--text3)';
+      html+=`<tr>
+        <td>${r.movement_date||'—'}</td>
+        <td><span class="badge badge-${r.movement_type}" style="font-size:11px">${r.movement_type}</span></td>
+        <td><strong>${fmtAr(qty)}</strong></td>
+        <td style="color:var(--amber);font-weight:800">${isSadar?fmtAr(qty):'—'}</td>
+        <td style="color:var(--green2);font-weight:800">${isRadd?fmtAr(qty):'—'}</td>
+        <td style="color:${rC};font-weight:900;font-size:14px">${fmtAr(running)}</td>
+      </tr>`;
+    });
+    html+='</tbody></table></div>';
+
+    // Now get warehouse balance for this site+item from ALL data (rئيسي)
+    const whRows=_rptData.filter(r=>r.direction!=='داخلي'&&r.direction!=='تحويل'&&
+      r.site?.name===g.site&&r.item?.name===g.item);
+    const whBal=whRows.reduce((a,r)=>{
+      const q=r.quantity||0;
+      if(r.movement_type==='وارد'||r.movement_type==='افتتاحي'||r.movement_type==='مرتجع'||r.movement_type==='تسوية')return a+q;
+      if(r.movement_type==='صادر')return a-q;
+      return a;
+    },0);
+    const whC=whBal>0?'var(--green2)':whBal<0?'var(--red2)':'var(--text3)';
+    html+=`<div style="padding:10px 16px;background:rgba(96,180,255,.07);border-top:1px solid rgba(96,180,255,.2);font-size:13px;border-radius:0 0 10px 10px">
+      🏭 رصيد المخزن لهذا الصنف في الموقع (خلال الفترة): <strong style="color:${whC};font-size:15px">${fmtAr(whBal)}</strong>
+      &nbsp;|&nbsp; 👷 مع المقاول: <strong style="color:${balC}">${fmtAr(Math.abs(bal))}</strong>
+    </div></div>`;
+  });
+
+  wrap.innerHTML=html;
 }
 </script>
 
