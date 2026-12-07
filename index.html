@@ -1153,9 +1153,12 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
         <!-- دفتري: رصيد المقاول/الموقع/الصنف -->
         <div id="mv-daftary" style="display:none" class="card" style="border:2px solid var(--amber)">
-          <div class="card-header">
+          <div class="card-header" style="flex-wrap:wrap;gap:8px">
             <h3>📒 الدفتري — رصيد الصنف مع المقاول في الموقع</h3>
-            <button class="btn btn-secondary btn-sm" onclick="printDaftary()" style="font-size:12px">🖨️ طباعة PDF</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-secondary btn-sm" onclick="printDaftary()" style="font-size:12px">🖨️ طباعة PDF</button>
+              <button class="btn btn-sm" onclick="shareWhatsappDaftary()" style="background:#25D366;color:#fff;font-size:12px;font-weight:700">📲 واتساب</button>
+            </div>
           </div>
           <div id="mv-daftary-wrap"></div>
         </div>
@@ -1705,6 +1708,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
               <button class="btn btn-secondary" onclick="document.getElementById('con-rpt-from').value='';document.getElementById('con-rpt-to').value='';renderConRpt()">🔄 الكل</button>
               <button class="btn" onclick="exportConRptExcel()" style="background:var(--green2);color:#000;font-weight:700">📥 تصدير Excel</button>
               <button class="btn btn-secondary" onclick="printConRpt()">🖨️ طباعة PDF</button>
+              <button class="btn" onclick="shareWhatsappConRpt()" style="background:#25D366;color:#fff;font-weight:700">📲 واتساب</button>
             </div>
           </div>
           <div id="rpt-con-wrap"><div class="empty-state">اختر الفترة واضغط عرض التقرير أولاً</div></div>
@@ -1742,7 +1746,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.4.0';
+const APP_VER = 'v9.4.1';
 // تحديث رقم النسخة في كل مكان تلقائياً
 document.addEventListener('DOMContentLoaded',()=>{
   ['splash-ver-txt','topbar-ver','mob-ver'].forEach(id=>{
@@ -4883,6 +4887,72 @@ document.addEventListener('DOMContentLoaded',()=>{
   setTimeout(refreshSearchableSelects,2000);
   setTimeout(refreshSearchableSelects,4000);
 });
+
+// ═══════════ مشاركة واتساب — الدفتري ═══════════
+function shareWhatsappDaftary(){
+  const siteId=document.getElementById('mi-site')?.value;
+  const conId=document.getElementById('mi-contractor')?.value;
+  const itemId=document.getElementById('mi-item')?.value;
+  const siteName=SITES.find(s=>s.id===siteId)?.name||'—';
+  const conName=CONS.find(c=>c.id===conId)?.name||'—';
+  const itemName=ITEMS.find(i=>i.id===itemId)?.name||'—';
+  const inner=document.getElementById('mv-daftary-wrap');
+  if(!inner||!inner.innerText.trim()){alert('لا توجد بيانات');return;}
+  const bal=_balCache['mi'];
+  const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  // بناء رسالة نصية منسقة للواتساب
+  const rows=inner.querySelectorAll('tbody tr');
+  let lines='';
+  rows.forEach(tr=>{
+    const cells=[...tr.querySelectorAll('td')].map(td=>td.innerText.replace(/\n/g,' ').trim());
+    if(cells.length>=6){
+      // تاريخ | نوع | كمية | دين بعد الحركة
+      lines+=`📅 ${cells[0]}  |  ${cells[1]}  |  ${cells[2]}  →  ⚖️ ${cells[5]}\n`;
+    }
+  });
+  const debtLine=bal?`\n⚖️ *الدين الحالي: ${Math.abs(bal.conBal).toLocaleString('ar-EG')}* ${bal.conBal>0?'(دين عليه)':bal.conBal===0?'(متصفي)':'(له فضل)'}`:'' ;
+  const whBal=bal?`\n🏭 صافي المخزن بعد المقاولين: ${bal.netWh.toLocaleString('ar-EG')}`:'';
+  const msg=`🏗️ *منظومة الشدة المعدنية*\n*كشف حساب المقاول*\n${'─'.repeat(30)}\n📍 الموقع: *${siteName}*\n👷 المقاول: *${conName}*\n📦 الصنف: *${itemName}*\n📅 ${today}\n${'─'.repeat(30)}\n${lines}${'─'.repeat(30)}${debtLine}${whBal}\n${'─'.repeat(30)}\n_تم التصدير من منظومة GIECO_`;
+  // على الموبايل استخدام Web Share API (يفتح قائمة المشاركة)
+  if(navigator.share){
+    navigator.share({title:`كشف حساب — ${conName}`,text:msg}).catch(()=>{});
+  } else {
+    // على الكمبيوتر فتح واتساب ويب
+    window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+  }
+}
+
+// ═══════════ مشاركة واتساب — تقرير المقاولين ═══════════
+function shareWhatsappConRpt(){
+  const wrap=document.getElementById('rpt-con-wrap');
+  if(!wrap||wrap.querySelector('.empty-state')){alert('لا توجد بيانات — اضغط "عرض التقرير" أولاً');return;}
+  const siteTxt=document.getElementById('con-rpt-site')?.options[document.getElementById('con-rpt-site').selectedIndex]?.text||'كل المواقع';
+  const conTxt=document.getElementById('con-rpt-con')?.options[document.getElementById('con-rpt-con').selectedIndex]?.text||'كل المقاولين';
+  const itemTxt=document.getElementById('con-rpt-item')?.options[document.getElementById('con-rpt-item').selectedIndex]?.text||'كل الأصناف';
+  const fromD=document.getElementById('con-rpt-from')?.value||'';
+  const toD=document.getElementById('con-rpt-to')?.value||'';
+  const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  // استخلاص الملخص من كل بطاقة
+  const cards=[...wrap.querySelectorAll('.card')];
+  let lines='';
+  cards.forEach(card=>{
+    const h3=card.querySelector('h3');
+    const sumSpans=card.querySelectorAll('[style*="rgba(240,165,0"],[style*="rgba(74,222,128"],[style*="rgba(248,113,113"],[style*="font-size:14px"]');
+    if(h3){
+      lines+=`\n🔹 *${h3.innerText.replace(/\n/g,' ')}*\n`;
+      sumSpans.forEach(sp=>{
+        const t=sp.innerText.replace(/\n/g,' ').trim();
+        if(t)lines+=`   ${t}\n`;
+      });
+    }
+  });
+  const msg=`🏗️ *منظومة الشدة المعدنية*\n*تقرير حركات المقاولين*\n${'─'.repeat(30)}\n📍 ${siteTxt}  |  👷 ${conTxt}  |  📦 ${itemTxt}\n${fromD?`📅 من: ${fromD}`:''} ${toD?`إلى: ${toD}`:''}\n🖨️ طُبع: ${today}\n${'─'.repeat(30)}${lines}${'─'.repeat(30)}\n_تم التصدير من منظومة GIECO_`;
+  if(navigator.share){
+    navigator.share({title:'تقرير المقاولين',text:msg}).catch(()=>{});
+  } else {
+    window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+  }
+}
 
 // ═══════════ طباعة PDF — الدفتري ═══════════
 function printDaftary(){
