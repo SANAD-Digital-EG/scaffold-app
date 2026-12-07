@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>منظومة الشدة المعدنية — حسن القاضي | v9.0.1</title>
+<title>منظومة الشدة المعدنية — حسن القاضي</title>
 <!-- PWA -->
 <meta name="application-name" content="منظومة الشدة">
 <meta name="description" content="منظومة إدارة الشدة المعدنية والسقالات — حسن شريف القاضي">
@@ -825,7 +825,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
   <div class="splash-icon">🏗️</div>
   <div class="splash-title">منظومة الشدة المعدنية</div>
   <div class="splash-sub">حسن شريف القاضي</div>
-  <div class="splash-ver">الإصدار v9.0.1</div>
+  <div class="splash-ver" id="splash-ver-txt">الإصدار ...</div>
   <div class="splash-bar-wrap"><div class="splash-bar" id="splash-bar"></div></div>
   <div class="splash-info" id="splash-info">جارِ التحميل...</div>
 </div>
@@ -846,7 +846,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div class="tb-info-sep"></div>
       <div class="tb-info-item">
         <span class="tb-info-label">الإصدار</span>
-        <span class="tb-info-value" style="color:var(--amber)">v9.0.1</span>
+        <span class="tb-info-value" style="color:var(--amber)" id="topbar-ver">...</span>
       </div>
       <div class="tb-info-sep"></div>
       <div class="tb-info-item">
@@ -883,7 +883,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div style="width:1px;height:24px;background:var(--border2);opacity:.4;"></div>
       <div class="mob-strip-item">
         <span class="mob-strip-label">الإصدار</span>
-        <span class="mob-strip-ver">v9.0.1</span>
+        <span class="mob-strip-ver" id="mob-ver">...</span>
       </div>
     </div>
     <div class="mob-theme-row">
@@ -1671,7 +1671,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
         <!-- تقرير المقاول Panel -->
         <div id="rpt-panel-contractor" class="rpt-panel">
           <div class="card" style="padding:20px 24px;margin-bottom:14px">
-            <div class="form-section-title">🔍 اختيار الموقع والصنف</div>
+            <div class="form-section-title">🔍 فلترة حركات المقاولين</div>
             <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
               <div class="rpt-date-fg" style="min-width:160px">
                 <label>الموقع</label>
@@ -1685,6 +1685,16 @@ tr:hover td{background:rgba(255,255,255,.02);}
                 <label>المقاول</label>
                 <select id="con-rpt-con" onchange="renderConRpt()"><option value="">كل المقاولين</option></select>
               </div>
+              <div class="rpt-date-fg" style="min-width:140px">
+                <label>من تاريخ</label>
+                <input type="date" id="con-rpt-from" onchange="renderConRpt()" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit">
+              </div>
+              <div class="rpt-date-fg" style="min-width:140px">
+                <label>إلى تاريخ</label>
+                <input type="date" id="con-rpt-to" onchange="renderConRpt()" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit">
+              </div>
+              <button class="btn btn-secondary" onclick="document.getElementById('con-rpt-from').value='';document.getElementById('con-rpt-to').value='';renderConRpt()">🔄 الكل</button>
+              <button class="btn" onclick="exportConRptExcel()" style="background:var(--green2);color:#000;font-weight:700">📥 تصدير Excel</button>
             </div>
           </div>
           <div id="rpt-con-wrap"><div class="empty-state">اختر الفترة واضغط عرض التقرير أولاً</div></div>
@@ -1723,6 +1733,17 @@ tr:hover td{background:rgba(255,255,255,.02);}
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
 const APP_VER = 'v9.3.0';
+// تحديث رقم النسخة في كل مكان تلقائياً
+document.addEventListener('DOMContentLoaded',()=>{
+  ['splash-ver-txt','topbar-ver','mob-ver'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){
+      if(id==='splash-ver-txt') el.textContent=`الإصدار ${APP_VER}`;
+      else el.textContent=APP_VER;
+    }
+  });
+  document.title=`منظومة الشدة المعدنية — ${APP_VER}`;
+});
 
 let TOKEN=null, UID=null, ROLE='admin', SITE_ID=null;
 let SITES=[], ITEMS=[], CONS=[];
@@ -2309,8 +2330,9 @@ async function loadMvDaftary(){
     let mob='<div class="mob-card-list">';
     rows.forEach(r=>{
       const qty=r.quantity||0;
-      const isSadar=(r.movement_type==='صادر'||r.movement_type==='خصم');
-      const isRajaa=(r.movement_type==='وارد'||r.movement_type==='مرتجع');
+      const mt=(r.movement_type||'').trim();
+      const isSadar=(mt==='صادر'||mt==='خصم'||mt.includes('صادر')||mt.includes('خصم'));
+      const isRajaa=(mt==='وارد'||mt==='مرتجع'||mt.includes('وارد')||mt.includes('مرتجع'));
       if(isSadar){ debtBalance+=qty; totalAkhadSoFar+=qty; }
       else if(isRajaa){ debtBalance-=qty; }
       const dC=debtBalance>0?'var(--red2)':debtBalance===0?'var(--green2)':'var(--amber)';
@@ -2346,8 +2368,8 @@ async function loadMvDaftary(){
     table+='</tbody></table></div>';
     mob+='</div>';
     // Summary
-    const totalSadar=rows.filter(r=>r.movement_type==='صادر'||r.movement_type==='خصم').reduce((a,r)=>a+(r.quantity||0),0);
-    const totalRajaa=rows.filter(r=>r.movement_type==='وارد'||r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
+    const totalSadar=rows.filter(r=>{const m=(r.movement_type||'').trim();return m.includes('صادر')||m.includes('خصم');}).reduce((a,r)=>a+(r.quantity||0),0);
+    const totalRajaa=rows.filter(r=>{const m=(r.movement_type||'').trim();return m.includes('وارد')||m.includes('مرتجع');}).reduce((a,r)=>a+(r.quantity||0),0);
     const finalDebt=totalSadar-totalRajaa;
     const balC=finalDebt>0?'var(--red2)':finalDebt===0?'var(--green2)':'var(--amber)';
     const balLbl=finalDebt>0?'دين عليه':finalDebt===0?'✅ متصفي':'⚠️ له فضل';
@@ -4436,12 +4458,16 @@ function renderConRpt(){
   const siteF=document.getElementById('con-rpt-site')?.value||'';
   const itemF=document.getElementById('con-rpt-item')?.value||'';
   const conF=document.getElementById('con-rpt-con')?.value||'';
+  const fromD=document.getElementById('con-rpt-from')?.value||'';
+  const toD=document.getElementById('con-rpt-to')?.value||'';
 
   // Filter internal movements only
   let rows=_rptData.filter(r=>r.direction==='داخلي');
   if(siteF)rows=rows.filter(r=>r.site_id===siteF||(r.site?.name&&SITES.find(s=>s.id===siteF)?.name===r.site.name));
   if(itemF)rows=rows.filter(r=>r.item_id===itemF||(r.item?.name&&ITEMS.find(i=>i.id===itemF)?.name===r.item.name));
   if(conF)rows=rows.filter(r=>r.contractor_id===conF||(r.contractor?.name&&CONS.find(c=>c.id===conF)?.name===r.contractor.name));
+  if(fromD)rows=rows.filter(r=>(r.movement_date||'')>=fromD);
+  if(toD)rows=rows.filter(r=>(r.movement_date||'')<=toD);
 
   if(!rows.length){wrap.innerHTML='<div class="empty-state">لا توجد حركات مقاولين في هذه الفترة بالفلاتر المحددة</div>';return;}
 
@@ -4464,8 +4490,8 @@ function renderConRpt(){
 
   sortedGroups.forEach(g=>{
     let running=0;
-    const totalOut=g.rows.filter(r=>r.movement_type==='صادر'||r.movement_type==='خصم').reduce((a,r)=>a+(r.quantity||0),0);
-    const totalIn=g.rows.filter(r=>r.movement_type==='وارد'||r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
+    const totalOut=g.rows.filter(r=>{const m=(r.movement_type||'').trim();return m.includes('صادر')||m.includes('خصم');}).reduce((a,r)=>a+(r.quantity||0),0);
+    const totalIn=g.rows.filter(r=>{const m=(r.movement_type||'').trim();return m.includes('وارد')||m.includes('مرتجع');}).reduce((a,r)=>a+(r.quantity||0),0);
     const bal=totalOut-totalIn;
     const balC=bal>0?'var(--red2)':bal<0?'var(--green2)':'var(--text3)';
 
@@ -4487,8 +4513,9 @@ function renderConRpt(){
 
     g.rows.forEach(r=>{
       const qty=r.quantity||0;
-      const isSadar=r.movement_type==='صادر'||r.movement_type==='خصم';
-      const isRadd=r.movement_type==='وارد'||r.movement_type==='مرتجع';
+      const mt2=(r.movement_type||'').trim();
+      const isSadar=mt2.includes('صادر')||mt2.includes('خصم');
+      const isRadd=mt2.includes('وارد')||mt2.includes('مرتجع');
       if(isSadar)running+=qty; else if(isRadd)running-=qty;
       const rC=running>0?'var(--red2)':running<0?'var(--green2)':'var(--text3)';
       html+=`<tr>
@@ -4519,6 +4546,78 @@ function renderConRpt(){
   });
 
   wrap.innerHTML=html;
+}
+
+// ══════════════ تصدير Excel حركات المقاولين ══════════════
+async function exportConRptExcel(){
+  if(!_rptData||!_rptData.length){toastSound('اضغط "عرض التقرير" أولاً لتحميل البيانات','err');return;}
+  const siteF=document.getElementById('con-rpt-site')?.value||'';
+  const itemF=document.getElementById('con-rpt-item')?.value||'';
+  const conF=document.getElementById('con-rpt-con')?.value||'';
+  const fromD=document.getElementById('con-rpt-from')?.value||'';
+  const toD=document.getElementById('con-rpt-to')?.value||'';
+
+  let rows=_rptData.filter(r=>r.direction==='داخلي');
+  if(siteF)rows=rows.filter(r=>r.site_id===siteF||(r.site?.name&&SITES.find(s=>s.id===siteF)?.name===r.site.name));
+  if(itemF)rows=rows.filter(r=>r.item_id===itemF||(r.item?.name&&ITEMS.find(i=>i.id===itemF)?.name===r.item.name));
+  if(conF)rows=rows.filter(r=>r.contractor_id===conF||(r.contractor?.name&&CONS.find(c=>c.id===conF)?.name===r.contractor.name));
+  if(fromD)rows=rows.filter(r=>(r.movement_date||'')>=fromD);
+  if(toD)rows=rows.filter(r=>(r.movement_date||'')<=toD);
+  if(!rows.length){toastSound('لا توجد حركات بالفلاتر المحددة','err');return;}
+
+  // Load SheetJS
+  if(typeof XLSX==='undefined'){
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+  }
+  const wb=XLSX.utils.book_new();
+
+  // Sheet 1: الحركات التفصيلية
+  const detailRows=rows.sort((a,b)=>(a.movement_date||'')>(b.movement_date||'')?1:-1).map(r=>({
+    'التاريخ':r.movement_date||'',
+    'الموقع':r.site?.name||'',
+    'الصنف':r.item?.name||'',
+    'المقاول':r.contractor?.name||'',
+    'نوع الحركة':r.movement_type||'',
+    'الكمية':r.quantity||0,
+    'وارد للمقاول (أخد)':((r.movement_type||'').includes('صادر')||(r.movement_type||'').includes('خصم'))?r.quantity||0:'',
+    'مرتجع من المقاول (رجّع)':((r.movement_type||'').includes('وارد')||(r.movement_type||'').includes('مرتجع'))?r.quantity||0:'',
+    'ملاحظة':r.note||''
+  }));
+  const ws1=XLSX.utils.json_to_sheet(detailRows,{header:['التاريخ','الموقع','الصنف','المقاول','نوع الحركة','الكمية','وارد للمقاول (أخد)','مرتجع من المقاول (رجّع)','ملاحظة']});
+  ws1['!cols']=[{wch:14},{wch:20},{wch:22},{wch:22},{wch:16},{wch:10},{wch:20},{wch:22},{wch:30}];
+  ws1['!dir']='rtl';
+  XLSX.utils.book_append_sheet(wb,ws1,'حركات المقاولين');
+
+  // Sheet 2: ملخص رصيد كل مقاول
+  const summaryMap={};
+  rows.forEach(r=>{
+    const site=r.site?.name||r.site_id||'';
+    const item=r.item?.name||r.item_id||'';
+    const con=r.contractor?.name||r.contractor_id||'';
+    const key=`${site}||${item}||${con}`;
+    if(!summaryMap[key])summaryMap[key]={الموقع:site,الصنف:item,المقاول:con,أخد:0,رجّع:0};
+    const mt=(r.movement_type||'').trim();
+    if(mt.includes('صادر')||mt.includes('خصم'))summaryMap[key]['أخد']+=r.quantity||0;
+    else if(mt.includes('وارد')||mt.includes('مرتجع'))summaryMap[key]['رجّع']+=r.quantity||0;
+  });
+  const summaryRows=Object.values(summaryMap).map(s=>({
+    ...s,
+    'الدين (الباقي)':s['أخد']-s['رجّع'],
+    'الحالة':s['أخد']-s['رجّع']>0?'دين عليه':s['أخد']-s['رجّع']===0?'متصفي':'له فضل'
+  }));
+  const ws2=XLSX.utils.json_to_sheet(summaryRows,{header:['الموقع','الصنف','المقاول','أخد','رجّع','الدين (الباقي)','الحالة']});
+  ws2['!cols']=[{wch:20},{wch:22},{wch:22},{wch:12},{wch:12},{wch:16},{wch:12}];
+  ws2['!dir']='rtl';
+  XLSX.utils.book_append_sheet(wb,ws2,'ملخص الديون');
+
+  // ملاحظة رأس
+  const period=fromD||toD?` — الفترة: ${fromD||'بداية'} إلى ${toD||'الآن'}`:'— كل الفترات';
+  const siteName=siteF?(SITES.find(s=>s.id===siteF)?.name||''):'كل المواقع';
+  const conName=conF?(CONS.find(c=>c.id===conF)?.name||''):'كل المقاولين';
+
+  const fileName=`حركات-المقاولين_${siteName}_${conName}${period.replace(/:/g,'-').replace(/ /g,'_')}.xlsx`;
+  XLSX.writeFile(wb,fileName);
+  toastSound('تم تصدير ملف Excel ✅','ok');
 }
 </script>
 
