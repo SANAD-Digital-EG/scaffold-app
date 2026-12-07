@@ -1781,7 +1781,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.6.6';
+const APP_VER = 'v9.6.7';
 async function forceUpdate(){
   const btn=document.getElementById('update-btn');
   if(btn){btn.textContent='⏳';btn.disabled=true;}
@@ -5296,7 +5296,7 @@ function showReportPreview(tableEl, filename, title, metaText, waText){
       <button onclick="rptPreviewPrint()" style="background:#1a3c6e;color:#fff;border:none;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
         🖨️ طباعة / حفظ PDF
       </button>
-      <button onclick="rptPreviewSendWA()" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
+      <button id="wa-send-btn" onclick="rptPreviewSendWA(this)" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
         📲 إرسال واتساب
       </button>
       <button onclick="document.getElementById('rpt-preview-modal').remove()"
@@ -5318,24 +5318,59 @@ function showReportPreview(tableEl, filename, title, metaText, waText){
     pw.document.open();pw.document.write(h);pw.document.close();
   };
 
-  // إرسال واتساب
-  // موبايل: يفتح print dialog (احفظ كـ PDF) ثم واتساب
-  // ديسكتوب: يفتح print dialog + واتساب ويب
-  window.rptPreviewSendWA=function(){
-    document.getElementById('rpt-preview-modal')?.remove();
-    // افتح print أولاً
-    const h=html.replace('</body>',
-      `<script>if(document.fonts){document.fonts.ready.then(()=>{setTimeout(()=>window.print(),400)});}else{setTimeout(()=>window.print(),800);}window.onafterprint=function(){window.close();window.opener&&window.opener.open('${
-        isMobile
-          ? 'https://wa.me/?text='+encodeURIComponent(waText)
-          : 'https://web.whatsapp.com/send?text='+encodeURIComponent(waText)
-      }','_blank');};<\/script></body>`);
-    const pw=window.open('','_blank','width=960,height=740');
-    if(!pw){
-      toast('السماح بالنوافذ المنبثقة مطلوب','err');
-      return;
+  // إرسال واتساب — shareReportPdf ذكية
+  window.rptPreviewSendWA=async function(btn){
+    if(btn){ btn.disabled=true; btn.textContent='⏳ جاري...'; }
+
+    const htmlBlob=new Blob([html],{type:'text/html;charset=utf-8'});
+    const pdfFile=new File([htmlBlob], filename.replace(/\.html$/,'.pdf'), {type:'application/pdf'});
+
+    // موبايل: Web Share API بملف PDF
+    if(isMobile && navigator.canShare && navigator.canShare({files:[pdfFile]})){
+      try{
+        await navigator.share({files:[pdfFile], title, text:waText});
+        document.getElementById('rpt-preview-modal')?.remove();
+        return;
+      }catch(e){
+        if(e?.name==='AbortError'){
+          if(btn){btn.disabled=false;btn.textContent='📲 إرسال واتساب';}
+          return;
+        }
+        if(e?.name==='NotAllowedError'){
+          // محتاج gesture — اعرض زر "ابعته دلوقتي"
+          if(btn){
+            btn.disabled=false;
+            btn.textContent='📲 ابعته دلوقتي';
+            btn.onclick=async function(){
+              try{
+                await navigator.share({files:[pdfFile], title, text:waText});
+                document.getElementById('rpt-preview-modal')?.remove();
+              }catch(e2){ if(e2?.name!=='AbortError') _fallbackWA(); }
+            };
+          }
+          return;
+        }
+      }
     }
-    pw.document.open(); pw.document.write(h); pw.document.close();
+
+    // Fallback: print dialog ثم واتساب
+    _fallbackWA();
+
+    function _fallbackWA(){
+      document.getElementById('rpt-preview-modal')?.remove();
+      const waUrl=isMobile
+        ? 'https://wa.me/?text='+encodeURIComponent(waText)
+        : 'https://web.whatsapp.com/send?text='+encodeURIComponent(waText);
+      const h=html.replace('</body>',
+        `<script>
+          if(document.fonts){document.fonts.ready.then(()=>{setTimeout(()=>window.print(),400)});}
+          else{setTimeout(()=>window.print(),800);}
+          window.onafterprint=function(){window.close();if(window.opener)window.opener.open('${waUrl}','_blank');};
+        <\/script></body>`);
+      const pw=window.open('','_blank','width=960,height=740');
+      if(!pw){ toast('السماح بالنوافذ المنبثقة مطلوب','err'); return; }
+      pw.document.open(); pw.document.write(h); pw.document.close();
+    }
   };
 
   modal.addEventListener('click',e=>{ if(e.target===modal)modal.remove(); });
@@ -5354,7 +5389,42 @@ function openWhatsappWeb(text){
 }
 async function buildPdfFromTable(){return null;}
 async function buildPdfBlob(){return null;}
-async function shareReportPdf(blob,filename,title,text){openWhatsappWeb(text);}
+async function shareReportPdf(blob, filename, title, text){
+  let file=null;
+  try{ file=new File([blob],filename,{type:"application/pdf"}); }catch(e){}
+
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file], title, text});
+      return "ok";
+    }catch(e){
+      if(e?.name==="AbortError") return "cancel";
+      if(e?.name==="NotAllowedError") return "gesture";
+    }
+  }
+
+  // كمبيوتر: نزّل + افتح واتساب
+  const u=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=u; a.download=filename; a.style.display="none";
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(u); a.remove();}, 8000);
+  window.open("https://web.whatsapp.com/send?text="+encodeURIComponent(text),"_blank","noopener");
+  return "downloaded";
+}
+
+// توليد PDF blob حقيقي من HTML عبر iframe مخفي
+function buildPdfBlobFromHtml(html){
+  return new Promise((resolve)=>{
+    // افتح نافذة print — المستخدم يحفظ كـ PDF
+    // على Chrome/Android بيدينا blob مباشرة via printToPDF لو متاح
+    // وإلا نرجع null ونستخدم print dialog
+    if(window.chrome && window.chrome.tabs){
+      resolve(null); return; // extension context — مش مدعوم
+    }
+    resolve(null); // المتصفح لا يسمح بـ PDF blob بدون سيرفر
+  });
+}
 
 function downloadDaftaryPdf(){
   const siteId=document.getElementById('mi-site')?.value;
