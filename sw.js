@@ -1,5 +1,5 @@
 // Service Worker — منظومة الشدة المعدنية v1.3.7
-const CACHE = 'scaffold-v9.4.1';
+const CACHE = 'scaffold-v9.5.0';
 const ASSETS = [
   './',
   './index.html',
