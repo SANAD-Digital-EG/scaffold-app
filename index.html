@@ -1779,7 +1779,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.5.3';
+const APP_VER = 'v9.5.4';
 // تحديث رقم النسخة في كل مكان تلقائياً
 document.addEventListener('DOMContentLoaded',()=>{
   ['splash-ver-txt','topbar-ver','mob-ver'].forEach(id=>{
@@ -5144,29 +5144,27 @@ ${tablesHtml}
 }
 
 // ═══════════ تحميل PDF مباشر ═══════════
-async function downloadPdfFromHtml(htmlContent, filename){
-  // تأكد من تحميل المكتبات
+// توليد PDF كـ Blob من HTML
+async function buildPdfBlob(htmlContent){
   if(typeof html2canvas==='undefined'||typeof window.jspdf==='undefined'){
     toast('جاري تحميل مكتبة PDF...','ok');
     await new Promise(r=>setTimeout(r,1500));
     if(typeof html2canvas==='undefined'||typeof window.jspdf==='undefined'){
       toast('تعذر تحميل مكتبة PDF — جرب طباعة PDF','err');
-      return false;
+      return null;
     }
   }
-  // إنشاء iframe مخفي لتحويل HTML إلى صورة
   const iframe=document.createElement('iframe');
   iframe.style.cssText='position:fixed;left:-9999px;top:-9999px;width:1123px;height:794px;border:none;visibility:hidden';
   document.body.appendChild(iframe);
   iframe.contentDocument.open();
   iframe.contentDocument.write(htmlContent);
   iframe.contentDocument.close();
-  await new Promise(r=>setTimeout(r,800));
+  await new Promise(r=>setTimeout(r,900));
   try{
     const canvas=await html2canvas(iframe.contentDocument.body,{
       scale:2,useCORS:true,logging:false,
-      width:1123,windowWidth:1123,
-      backgroundColor:'#ffffff'
+      width:1123,windowWidth:1123,backgroundColor:'#ffffff'
     });
     const imgData=canvas.toDataURL('image/jpeg',0.92);
     const {jsPDF}=window.jspdf;
@@ -5174,18 +5172,46 @@ async function downloadPdfFromHtml(htmlContent, filename){
     const pdfW=pdf.internal.pageSize.getWidth();
     const pdfH=pdf.internal.pageSize.getHeight();
     const ratio=canvas.width/canvas.height;
-    let w=pdfW, h=pdfW/ratio;
+    let w=pdfW,h=pdfW/ratio;
     if(h>pdfH){h=pdfH;w=pdfH*ratio;}
     pdf.addImage(imgData,'JPEG',(pdfW-w)/2,(pdfH-h)/2,w,h);
-    pdf.save(filename);
-    toast('تم تحميل PDF ✅','ok');
     document.body.removeChild(iframe);
-    return true;
+    return pdf.output('blob');
   }catch(e){
     document.body.removeChild(iframe);
     toast('خطأ في PDF: '+e.message,'err');
-    return false;
+    return null;
   }
+}
+
+// مشاركة أو تحميل PDF — الكود الذكي
+async function shareReportPdf(blob, filename, title, text){
+  let file=null;
+  try{ file=new File([blob],filename,{type:'application/pdf'}); }catch(e){}
+
+  // موبايل: Web Share API مع ملف
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file],title,text});
+      return 'ok';
+    }catch(e){
+      if(e?.name==='AbortError')return 'cancel';
+      if(e?.name==='NotAllowedError')return 'gesture';
+    }
+  }
+
+  // ديسكتوب: نزّل + افتح واتساب ويب برسالة جاهزة
+  const u=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=u; a.download=filename; a.style.display='none';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},8000);
+  // إشعار للمستخدم
+  toast('✅ تم تحميل PDF — ارفقه في واتساب','ok');
+  setTimeout(()=>{
+    window.open('https://web.whatsapp.com/send?text='+encodeURIComponent(text),'_blank','noopener');
+  },800);
+  return 'downloaded';
 }
 
 async function downloadDaftaryPdf(){
@@ -5227,7 +5253,11 @@ ${bodyHtml}
 </body></html>`;
   const btn=document.querySelector('[onclick="downloadDaftaryPdf()"]');
   if(btn){btn.disabled=true;btn.textContent='⏳ جاري...';}
-  await downloadPdfFromHtml(html,`دفتري_${conName}_${itemName}.pdf`);
+  const blob=await buildPdfBlob(html);
+  if(blob){
+    const waText=`📒 كشف حساب المقاول\n📍 ${siteName} | 👷 ${conName} | 📦 ${itemName}\n📅 ${today}\n_منظومة الشدة المعدنية — GIECO_`;
+    await shareReportPdf(blob,`دفتري_${conName}_${itemName}.pdf`,`كشف حساب — ${conName}`,waText);
+  }
   if(btn){btn.disabled=false;btn.innerHTML='📥 تحميل PDF';}
 }
 
@@ -5265,7 +5295,11 @@ ${wrap.innerHTML}
 </body></html>`;
   const btn=document.querySelector('[onclick="downloadConRptPdf()"]');
   if(btn){btn.disabled=true;btn.textContent='⏳ جاري...';}
-  await downloadPdfFromHtml(html,`تقرير_مقاولين_${siteName}.pdf`);
+  const blob=await buildPdfBlob(html);
+  if(blob){
+    const waText=`👷 تقرير حركات المقاولين\n📍 ${siteName} | 👤 ${conName}\n${fromD?'من: '+fromD:''} ${toD?'إلى: '+toD:''}\n📅 ${today}\n_منظومة الشدة المعدنية — GIECO_`;
+    await shareReportPdf(blob,`تقرير_مقاولين_${siteName}.pdf`,'تقرير المقاولين',waText);
+  }
   if(btn){btn.disabled=false;btn.innerHTML='📥 تحميل PDF';}
 }
 
