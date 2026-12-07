@@ -793,9 +793,6 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
 
 
-<!-- jsPDF + autoTable for direct PDF download -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
 
@@ -1163,7 +1160,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
             <h3>📒 الدفتري — رصيد الصنف مع المقاول في الموقع</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn btn-secondary btn-sm" onclick="printDaftary()" style="font-size:12px">🖨️ طباعة</button>
-              <button class="btn btn-sm" onclick="downloadDaftaryPdf()" style="background:#25D366;color:#fff;font-size:12px;font-weight:700">📥 PDF + واتساب</button>
+              <button class="btn btn-sm" onclick="downloadDaftaryPdf()" style="background:#1a3c6e;color:#fff;font-size:12px;font-weight:700">🖨️ طباعة PDF</button><button class="btn btn-sm" onclick="openWhatsappWeb(`كشف حساب المقاول\n${(SITES.find(s=>s.id===document.getElementById('mi-site')?.value)?.name||'')} | ${(CONS.find(c=>c.id===document.getElementById('mi-contractor')?.value)?.name||'')} | ${(ITEMS.find(i=>i.id===document.getElementById('mi-item')?.value)?.name||'')}\n_منظومة الشدة المعدنية — GIECO_`)" style="background:#25D366;color:#fff;font-size:12px;font-weight:700">📲 واتساب</button>
             </div>
           </div>
           <div id="mv-daftary-wrap"></div>
@@ -1179,7 +1176,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
         <div class="card" style="margin-top:16px">
           <div class="card-header" style="flex-wrap:wrap;gap:8px">
             <h3>📋 سجل حركات المقاولين</h3>
-            <button class="btn btn-sm" onclick="downloadConLogPdf()" style="background:#1a3c6e;color:#fff;font-weight:700;font-size:12px">📥 PDF + واتساب</button>
+            <button class="btn btn-sm" onclick="downloadConLogPdf()" style="background:#1a3c6e;color:#fff;font-weight:700;font-size:12px">🖨️ طباعة PDF</button><button class="btn btn-sm" onclick="openWhatsappWeb(`سجل حركات المقاولين\n${document.getElementById('mi-log-from')?.value||''} — ${document.getElementById('mi-log-to')?.value||''} \n_منظومة الشدة المعدنية — GIECO_`)" style="background:#25D366;color:#fff;font-weight:700;font-size:12px">📲 واتساب</button>
           </div>
           <div id="con-log-wrap"><div class="loading"><div class="spinner"></div></div></div>
         </div>
@@ -1385,7 +1382,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
           <input type="date" id="fl-from" onchange="loadLog()">
           <input type="date" id="fl-to" onchange="loadLog()">
           <button class="btn btn-ghost btn-sm" onclick="clearLog()">↺ إعادة تعيين</button>
-          <button class="btn btn-sm" onclick="downloadLogPdf()" style="background:#1a3c6e;color:#fff;font-weight:700">📥 PDF + واتساب</button>
+          <button class="btn btn-sm" onclick="downloadLogPdf()" style="background:#1a3c6e;color:#fff;font-weight:700">🖨️ طباعة PDF</button><button class="btn btn-sm" onclick="openWhatsappWeb(`سجل الحركات\n${document.getElementById('fl-site')?.options[document.getElementById('fl-site').selectedIndex]?.text||''} \n_منظومة الشدة المعدنية — GIECO_`)" style="background:#25D366;color:#fff;font-weight:700">📲 واتساب</button>
         </div>
         <div class="card">
           <div id="log-wrap"><div class="loading"><div class="spinner"></div></div></div>
@@ -1712,7 +1709,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
               </div>
               <button class="btn btn-secondary" onclick="document.getElementById('ss-rpt-from').value='';document.getElementById('ss-rpt-to').value='';renderSiteStock()">🔄 كل الوقت</button>
               <button class="btn btn-secondary" onclick="printSiteStock()">🖨️ طباعة</button>
-              <button class="btn" onclick="downloadSiteStockPdf()" style="background:#25D366;color:#fff;font-weight:700">📥 PDF + واتساب</button>
+              <button class="btn" onclick="downloadSiteStockPdf()" style="background:#1a3c6e;color:#fff;font-weight:700">🖨️ طباعة PDF</button><button class="btn" onclick="openWhatsappWeb(`أصناف الموقع\n${document.getElementById('ss-rpt-site')?.options[document.getElementById('ss-rpt-site').selectedIndex]?.text||''} \n_منظومة الشدة المعدنية — GIECO_`)" style="background:#25D366;color:#fff;font-weight:700">📲 واتساب</button>
             </div>
           </div>
           <div id="ss-rpt-wrap"><div class="empty-state">اختر موقعاً لعرض الأصناف والأرصدة</div></div>
@@ -1746,7 +1743,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
               <button class="btn btn-secondary" onclick="document.getElementById('con-rpt-from').value='';document.getElementById('con-rpt-to').value='';renderConRpt()">🔄 الكل</button>
               <button class="btn" onclick="exportConRptExcel()" style="background:var(--green2);color:#000;font-weight:700">📥 تصدير Excel</button>
               <button class="btn btn-secondary" onclick="printConRpt()">🖨️ طباعة</button>
-              <button class="btn" onclick="downloadConRptPdf()" style="background:#25D366;color:#fff;font-weight:700">📥 PDF + واتساب</button>
+              <button class="btn" onclick="downloadConRptPdf()" style="background:#1a3c6e;color:#fff;font-weight:700">🖨️ طباعة PDF</button><button class="btn" onclick="openWhatsappWeb(`تقرير المقاولين\n${document.getElementById('con-rpt-site')?.options[document.getElementById('con-rpt-site').selectedIndex]?.text||''} \n_منظومة الشدة المعدنية — GIECO_`)" style="background:#25D366;color:#fff;font-weight:700">📲 واتساب</button>
             </div>
           </div>
           <div id="rpt-con-wrap"><div class="empty-state">اختر الفترة واضغط عرض التقرير أولاً</div></div>
@@ -1784,7 +1781,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.5.7';
+const APP_VER = 'v9.5.8';
 // تحديث رقم النسخة في كل مكان تلقائياً
 document.addEventListener('DOMContentLoaded',()=>{
   ['splash-ver-txt','topbar-ver','mob-ver'].forEach(id=>{
@@ -5151,118 +5148,92 @@ ${tablesHtml}
 // ═══════════ تحميل PDF مباشر ═══════════
 // توليد PDF كـ Blob من HTML
 // ════════════════════════════════════════════════════════
-// buildPdfBlob — يبني PDF نصي حقيقي من HTML يحتوي جدول
-// يستخدم jsPDF + autoTable (بدل html2canvas)
+// printReportWindow — يفتح نافذة طباعة عربية A4
+// المتصفح نفسه يحفظ PDF بالخط الصح
 // ════════════════════════════════════════════════════════
-function buildPdfFromTable(tableEl, title, metaText){
-  if(typeof window.jspdf==='undefined'){
-    toast('تعذر تحميل مكتبة PDF','err'); return null;
-  }
-  const {jsPDF}=window.jspdf;
-  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-  const W=pdf.internal.pageSize.getWidth(); // 210mm
-
-  // ── Header ──────────────────────────────────────────
-  pdf.setFillColor(26,60,110);
-  pdf.rect(0,0,W,22,'F');
-  pdf.setTextColor(255,255,255);
-  pdf.setFontSize(14);
-  pdf.setFont('helvetica','bold');
-  // عنوان (يُعرض LTR لأن jsPDF لا يدعم Arabic natively — نعرضه كما هو)
-  pdf.text(title, W/2, 13, {align:'center'});
-
-  // ── Meta ────────────────────────────────────────────
-  pdf.setFillColor(240,244,255);
-  pdf.rect(0,22,W,10,'F');
-  pdf.setTextColor(30,60,100);
-  pdf.setFontSize(9);
-  pdf.text(metaText, W/2, 28, {align:'center'});
-
-  // ── Table ───────────────────────────────────────────
-  if(tableEl && typeof pdf.autoTable==='function'){
-    const headers=[];
-    const rows=[];
-    tableEl.querySelectorAll('tr').forEach((tr,i)=>{
-      const cells=[...tr.querySelectorAll('th,td')].map(c=>c.innerText.trim());
-      if(i===0||tr.querySelector('th')) headers.push(cells);
-      else rows.push(cells);
+function buildTableHtmlStr(tableEl){
+  if(!tableEl) return '';
+  const rows=[...tableEl.querySelectorAll('tr')];
+  let h='<table>';
+  rows.forEach(tr=>{
+    const isHead=!!tr.querySelector('th');
+    h+='<tr>';
+    tr.querySelectorAll(isHead?'th':'td').forEach(c=>{
+      h+=`<${isHead?'th':'td'}>${c.innerText.trim()}</${isHead?'th':'td'}>`;
     });
-    const head= headers.length? headers : undefined;
-    pdf.autoTable({
-      head: head,
-      body: rows,
-      startY: 35,
-      theme: 'grid',
-      styles:{
-        font:'helvetica', fontSize:9, cellPadding:3,
-        halign:'right', textColor:[20,20,20],
-        lineColor:[200,200,200], lineWidth:0.3
-      },
-      headStyles:{
-        fillColor:[26,60,110], textColor:[255,255,255],
-        fontStyle:'bold', fontSize:9
-      },
-      alternateRowStyles:{fillColor:[248,250,255]},
-      margin:{left:8,right:8},
-      tableWidth:'auto',
-      didDrawPage:(data)=>{
-        // Footer on each page
-        const pN=pdf.internal.getCurrentPageInfo().pageNumber;
-        const tot=pdf.internal.pages.length-1;
-        pdf.setFontSize(8); pdf.setTextColor(150,150,150);
-        pdf.text('منظومة الشدة المعدنية — GIECO', W/2, 290, {align:'center'});
-        pdf.text(`${pN} / ${tot}`, 10, 290);
-      }
-    });
-  }
-
-  return pdf.output('blob');
+    h+='</tr>';
+  });
+  return h+'</table>';
 }
 
-// wrapper قديم — يستخرج أول جدول من htmlContent المُرسَل
-async function buildPdfBlob(htmlContent, tableEl, titleOverride, metaOverride){
-  if(typeof window.jspdf==='undefined'){
-    toast('جاري تحميل مكتبة PDF...','ok');
-    await new Promise(r=>setTimeout(r,1200));
-    if(typeof window.jspdf==='undefined'){
-      toast('تعذر تحميل مكتبة PDF','err'); return null;
-    }
+function printReportWindow(tableEl, title, metaText){
+  const tblHtml = buildTableHtmlStr(tableEl);
+  const today = new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  const html=`<!DOCTYPE html><html dir="rtl" lang="ar">
+<head><meta charset="UTF-8">
+<title>${title}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{font-family:'Cairo',Arial,sans-serif;box-sizing:border-box;}
+body{margin:0;padding:12px 16px;background:#fff;color:#111;font-size:11px;}
+.hdr{text-align:center;background:#1a3c6e;color:#fff;padding:12px 16px;border-radius:4px 4px 0 0;margin-bottom:0;}
+.hdr h1{margin:0;font-size:15px;font-weight:900;}
+.meta{background:#e8edf8;text-align:center;padding:6px 12px;font-size:10px;color:#1a3c6e;margin-bottom:12px;border-radius:0 0 4px 4px;}
+table{width:100%;border-collapse:collapse;font-size:10px;page-break-inside:auto;}
+th{background:#1a3c6e;color:#fff;padding:6px 8px;text-align:right;font-size:10px;}
+td{border:1px solid #ccc;padding:5px 8px;text-align:right;}
+tr{page-break-inside:avoid;page-break-after:auto;}
+tr:nth-child(even) td{background:#f4f7fb;}
+.footer{text-align:center;font-size:9px;color:#999;margin-top:10px;border-top:1px solid #eee;padding-top:6px;}
+@media print{
+  body{padding:6px;}
+  @page{size:A4 portrait;margin:12mm 10mm;}
+  .no-print{display:none!important;}
+}
+</style>
+</head>
+<body>
+<div class="hdr"><h1>${title}</h1></div>
+<div class="meta">${metaText}  |  ${today}</div>
+${tblHtml}
+<div class="footer">منظومة الشدة المعدنية — حسن القاضي / GIECO</div>
+<script>
+  // انتظر تحميل الخط ثم افتح الطباعة
+  if(document.fonts){
+    document.fonts.ready.then(()=>{ setTimeout(()=>window.print(),400); });
+  } else {
+    setTimeout(()=>window.print(),900);
   }
-  const title = titleOverride||'تقرير';
-  const meta  = metaOverride||new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
-  return buildPdfFromTable(tableEl, title, meta);
+  window.onafterprint=()=>window.close();
+<\/script>
+</body></html>`;
+
+  const pw=window.open('','_blank','width=900,height=700,scrollbars=yes');
+  if(!pw){toast('السماح بالنوافذ المنبثقة مطلوب — افتح إعدادات المتصفح','err');return false;}
+  pw.document.open();
+  pw.document.write(html);
+  pw.document.close();
+  return true;
 }
 
-// مشاركة أو تحميل PDF — الكود الذكي
+// shareReportPdf لم يعد يستخدم PDF blob — يستخدم printReportWindow + WA
+async function buildPdfFromTable(tableEl, title, metaText){
+  // stub للتوافق — لا يُستخدم
+  return null;
+}
+async function buildPdfBlob(){return null;}
+
+// فتح واتساب ويب برسالة نصية
+function openWhatsappWeb(text){
+  window.open('https://web.whatsapp.com/send?text='+encodeURIComponent(text),'_blank','noopener');
+}
+// للتوافق مع الكود القديم
 async function shareReportPdf(blob, filename, title, text){
-  // على الموبايل الحقيقي فقط (Android/iPhone) استخدم Web Share API
-  const isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
-  if(isMobile){
-    let file=null;
-    try{ file=new File([blob],filename,{type:'application/pdf'}); }catch(e){}
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
-      try{
-        await navigator.share({files:[file],title,text});
-        return 'ok';
-      }catch(e){
-        if(e?.name==='AbortError')return 'cancel';
-      }
-    }
-  }
-  // ديسكتوب (أو موبايل فشل): حمّل PDF مباشرة + افتح WhatsApp Web
-  const u=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=u; a.download=filename; a.style.display='none';
-  document.body.appendChild(a); a.click();
-  setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},8000);
-  toast('✅ تم تحميل PDF — ارفقه في واتساب','ok');
-  setTimeout(()=>{
-    window.open('https://web.whatsapp.com/send?text='+encodeURIComponent(text),'_blank','noopener');
-  },600);
-  return 'downloaded';
+  openWhatsappWeb(text);
+  return 'wa';
 }
 
-async function downloadDaftaryPdf(){
+function downloadDaftaryPdf(){
   const siteId=document.getElementById('mi-site')?.value;
   const conId=document.getElementById('mi-contractor')?.value;
   const itemId=document.getElementById('mi-item')?.value;
@@ -5276,17 +5247,10 @@ async function downloadDaftaryPdf(){
   const itemName=ITEMS.find(i=>i.id===itemId)?.name||'—';
   const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
   const meta=`${siteName}  |  ${conName}  |  ${itemName}  |  ${today}`;
-  const btn=document.querySelector('[onclick="downloadDaftaryPdf()"]');
-  if(btn){btn.disabled=true;btn.textContent='⏳ جاري...';}
-  const blob=buildPdfFromTable(tbl,'كشف حساب المقاول - الدفتري',meta);
-  if(blob){
-    const waText=`كشف حساب المقاول\n${meta}\n_منظومة الشدة المعدنية — GIECO_`;
-    await shareReportPdf(blob,`دفتري_${conName}_${itemName}.pdf`,`كشف حساب — ${conName}`,waText);
-  }
-  if(btn){btn.disabled=false;btn.innerHTML='📥 تحميل PDF';}
+  printReportWindow(tbl,'كشف حساب المقاول — الدفتري',meta);
 }
 
-async function downloadConRptPdf(){
+function downloadConRptPdf(){
   const wrap=document.getElementById('rpt-con-wrap');
   if(!wrap||wrap.querySelector('.empty-state')){toast('لا توجد بيانات — اضغط "عرض التقرير" أولاً','err');return;}
   const tbl=wrap.querySelector('table');
@@ -5297,14 +5261,7 @@ async function downloadConRptPdf(){
   const toD=document.getElementById('con-rpt-to')?.value||'';
   const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
   const meta=`${siteName}  |  ${conName}  |  ${fromD?'من: '+fromD:''}  ${toD?'الى: '+toD:''}  |  ${today}`;
-  const btn=document.querySelector('[onclick="downloadConRptPdf()"]');
-  if(btn){btn.disabled=true;btn.textContent='⏳ جاري...';}
-  const blob=buildPdfFromTable(tbl,'تقرير حركات المقاولين',meta);
-  if(blob){
-    const waText=`تقرير حركات المقاولين\n${meta}\n_منظومة الشدة المعدنية — GIECO_`;
-    await shareReportPdf(blob,`تقرير_مقاولين_${siteName}.pdf`,'تقرير المقاولين',waText);
-  }
-  if(btn){btn.disabled=false;btn.innerHTML='📥 تحميل PDF';}
+  printReportWindow(tbl,'تقرير حركات المقاولين',meta);
 }
 
 // ═══════════ واتساب ديسكتوب — نافذة مشاركة ═══════════
@@ -5356,7 +5313,7 @@ function getLogTable(wrapId){
   return tbl;
 }
 
-async function downloadLogPdf(){
+function downloadLogPdf(){
   const tbl=getLogTable('log-wrap');
   if(!tbl)return;
   const siteName=document.getElementById('fl-site')?.options[document.getElementById('fl-site').selectedIndex]?.text||'كل المواقع';
@@ -5364,31 +5321,17 @@ async function downloadLogPdf(){
   const toD=document.getElementById('fl-to')?.value||'';
   const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
   const meta=`${siteName}  |  ${fromD?'من: '+fromD:''}  ${toD?'الى: '+toD:''}  |  ${today}`;
-  const btn=document.querySelector('[onclick="downloadLogPdf()"]');
-  if(btn){btn.disabled=true;btn.textContent='⏳ جاري...';}
-  const blob=buildPdfFromTable(tbl,'سجل الحركات الرئيسي',meta);
-  if(blob){
-    const waText=`سجل الحركات الرئيسي\n${meta}\n_منظومة الشدة المعدنية — GIECO_`;
-    await shareReportPdf(blob,`سجل_حركات_${siteName}.pdf`,'سجل الحركات',waText);
-  }
-  if(btn){btn.disabled=false;btn.innerHTML='📥 PDF + واتساب';}
+  printReportWindow(tbl,'سجل الحركات الرئيسي',meta);
 }
 
-async function downloadConLogPdf(){
+function downloadConLogPdf(){
   const tbl=getLogTable('con-log-wrap');
   if(!tbl)return;
   const fromD=document.getElementById('mi-log-from')?.value||'';
   const toD=document.getElementById('mi-log-to')?.value||'';
   const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
   const meta=`${fromD?'من: '+fromD:''}  ${toD?'الى: '+toD:''}  |  ${today}`;
-  const btn=document.querySelector('[onclick="downloadConLogPdf()"]');
-  if(btn){btn.disabled=true;btn.textContent='⏳ جاري...';}
-  const blob=buildPdfFromTable(tbl,'سجل حركات المقاولين',meta);
-  if(blob){
-    const waText=`سجل حركات المقاولين\n${meta}\n_منظومة الشدة المعدنية — GIECO_`;
-    await shareReportPdf(blob,'سجل_حركات_المقاولين.pdf','سجل حركات المقاولين',waText);
-  }
-  if(btn){btn.disabled=false;btn.innerHTML='📥 PDF + واتساب';}
+  printReportWindow(tbl,'سجل حركات المقاولين',meta);
 }
 
 // ═══════════════════════════════════════
@@ -5572,7 +5515,7 @@ ${tableHtml}
   setTimeout(()=>{printWin.print();},700);
 }
 
-async function downloadSiteStockPdf(){
+function downloadSiteStockPdf(){
   const wrap=document.getElementById('ss-rpt-wrap');
   if(!wrap||wrap.querySelector('.empty-state')){toast('اختر موقعاً وعرض البيانات أولاً','err');return;}
   const tbl=wrap.querySelector('table');
@@ -5582,14 +5525,7 @@ async function downloadSiteStockPdf(){
   const toD=document.getElementById('ss-rpt-to')?.value||'';
   const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
   const meta=`${siteName}  |  ${fromD?'من: '+fromD:''}  ${toD?'الى: '+toD:''}  |  ${today}`;
-  const btn=document.querySelector('[onclick="downloadSiteStockPdf()"]');
-  if(btn){btn.disabled=true;btn.textContent='⏳ جاري...';}
-  const blob=buildPdfFromTable(tbl,'اصناف الموقع',meta);
-  if(blob){
-    const waText=`اصناف الموقع\n${meta}\n_منظومة الشدة المعدنية — GIECO_`;
-    await shareReportPdf(blob,`أصناف_${siteName}.pdf`,`أصناف موقع ${siteName}`,waText);
-  }
-  if(btn){btn.disabled=false;btn.innerHTML='📥 PDF + واتساب';}
+  printReportWindow(tbl,'أصناف الموقع',meta);
 }
 
 function shareWhatsappSiteStock(){
