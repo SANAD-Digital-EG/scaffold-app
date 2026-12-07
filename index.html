@@ -1360,30 +1360,29 @@ tr:hover td{background:rgba(255,255,255,.02);}
       </div>
       <div class="page" id="page-mv-log">
         <div class="page-title">🔄 سجل الحركات</div>
-        <div class="date-filter-bar">
+          <div class="filter-bar" style="flex-wrap:wrap;gap:8px">
+            <select id="fl-site" onchange="loadLog()"><option value="">كل المواقع</option></select>
+            <select id="fl-type" onchange="loadLog()">
+              <option value="">كل الأنواع</option>
+              <option>وارد</option><option>صادر</option><option>مرتجع</option>
+              <option>تسوية</option><option>افتتاحي</option><option>خصم</option><option>تحويل</option>
+            </select>
+            <select id="fl-dir" onchange="loadLog()">
+              <option value="">كل الاتجاهات</option>
+              <option value="رئيسي">مخزن رئيسي</option>
+              <option value="داخلي">داخلي مقاول</option>
+              <option value="تحويل">تحويل بين مواقع</option>
+            </select>
+            <select id="fl-item" onchange="loadLog()"><option value="">كل الأصناف</option></select>
+            <select id="fl-con" onchange="loadLog()"><option value="">كل المقاولين</option></select>
+          </div>
+          <div class="date-filter-bar" style="margin-top:6px">
             <label>من:</label><input type="date" id="fl-from" onchange="loadLog()">
             <label>إلى:</label><input type="date" id="fl-to" onchange="loadLog()">
-            <button class="dfb-clear" onclick="clearDateFilter('fl','loadLog')">↺ كل الوقت</button>
+            <button class="dfb-clear" onclick="clearLog()">↺ كل الوقت</button>
+            <button class="btn btn-sm" onclick="downloadLogPdf()" style="background:#25D366;color:#fff;font-weight:700;margin-right:auto">📤 معاينة وطباعة</button>
           </div>
-          <div class="filter-bar">
-          <select id="fl-site" onchange="loadLog()"><option value="">كل المواقع</option></select>
-          <select id="fl-type" onchange="loadLog()">
-            <option value="">كل الأنواع</option>
-            <option>وارد</option><option>صادر</option><option>مرتجع</option>
-            <option>تسوية</option><option>افتتاحي</option><option>خصم</option><option>تحويل</option>
-          </select>
-          <select id="fl-dir" onchange="loadLog()">
-            <option value="">كل الاتجاهات</option>
-            <option value="رئيسي">مخزن رئيسي</option>
-            <option value="داخلي">داخلي مقاول</option>
-            <option value="تحويل">تحويل بين مواقع</option>
-          </select>
-          <select id="fl-item" onchange="loadLog()"><option value="">كل الأصناف</option></select>
-          <input type="date" id="fl-from" onchange="loadLog()">
-          <input type="date" id="fl-to" onchange="loadLog()">
-          <button class="btn btn-ghost btn-sm" onclick="clearLog()">↺ إعادة تعيين</button>
-          <button class="btn btn-sm" onclick="downloadLogPdf()" style="background:#25D366;color:#fff;font-weight:700">📤 PDF / واتساب</button>
-        </div>
+        <div id="log-filter-summary" style="display:none;background:#e8edf8;border-radius:8px;padding:8px 14px;margin-bottom:8px;font-size:12px;color:#333;font-family:Cairo,sans-serif;direction:rtl"></div>
         <div class="card">
           <div id="log-wrap"><div class="loading"><div class="spinner"></div></div></div>
         </div>
@@ -1781,7 +1780,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.6.0';
+const APP_VER = 'v9.6.2';
 // تحديث رقم النسخة في كل مكان تلقائياً
 document.addEventListener('DOMContentLoaded',()=>{
   ['splash-ver-txt','topbar-ver','mob-ver'].forEach(id=>{
@@ -2066,12 +2065,17 @@ function fillSelects(){
     ITEMS.forEach(i=>{const o=document.createElement('option');o.value=i.id;o.textContent=i.name;el.appendChild(o);});
     el.value=v;
   });
-  // Contractors for filter
-  const cbcon=document.getElementById('cb-con');
-  if(cbcon){
+  // Contractors for filter (cb-con + fl-con)
+  ['cb-con','fl-con'].forEach(cid=>{
+    const cbcon=document.getElementById(cid);
+    if(!cbcon)return;
     cbcon.innerHTML='<option value="">كل المقاولين</option>';
-    CONS.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=`${c.name} (${c.site?.name||''})`;cbcon.appendChild(o);});
-  }
+    // للفلتر العام: كل المقاولين، للموقع: فقط مقاولي الموقع
+    const cons=cid==='fl-con'&&ROLE!=='admin'&&SITE_ID
+      ? CONS.filter(c=>c.site_id===SITE_ID)
+      : CONS;
+    cons.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=`${c.name} (${c.site?.name||''})`;cbcon.appendChild(o);});
+  });
 }
 
 function setDates(){
@@ -2242,27 +2246,48 @@ async function loadDash(){
 async function loadLog(){
   document.getElementById('log-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
   try{
-    let p='/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&order=movement_date.desc,created_at.desc&limit=300';
-    const site=document.getElementById('fl-site').value;
-    const type=document.getElementById('fl-type').value;
-    const dir=document.getElementById('fl-dir').value;
-    const item=document.getElementById('fl-item').value;
-    const from=document.getElementById('fl-from').value;
-    const to=document.getElementById('fl-to').value;
+    let p='/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&order=movement_date.desc,created_at.desc&limit=500';
+    const site=document.getElementById('fl-site')?.value||'';
+    const type=document.getElementById('fl-type')?.value||'';
+    const dir=document.getElementById('fl-dir')?.value||'';
+    const item=document.getElementById('fl-item')?.value||'';
+    const con=document.getElementById('fl-con')?.value||'';
+    const from=document.getElementById('fl-from')?.value||'';
+    const to=document.getElementById('fl-to')?.value||'';
     if(site)p+=`&site_id=eq.${site}`;
     if(type)p+=`&movement_type=eq.${encodeURIComponent(type)}`;
     if(dir)p+=`&direction=eq.${encodeURIComponent(dir)}`;
     if(item)p+=`&item_id=eq.${item}`;
+    if(con)p+=`&contractor_id=eq.${con}`;
     if(from)p+=`&movement_date=gte.${from}`;
     if(to)p+=`&movement_date=lte.${to}`;
     if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
     const rows=await GET(p);
     document.getElementById('log-wrap').innerHTML=renderMvTable(rows,true,true);
+    // إظهار ملخص الفلترة
+    const hasFilter=site||type||dir||item||con||from||to;
+    const sumEl=document.getElementById('log-filter-summary');
+    if(sumEl){
+      if(hasFilter && rows.length>0){
+        const labels=[];
+        if(site){const s=document.getElementById('fl-site');labels.push('موقع: '+s.options[s.selectedIndex]?.text);}
+        if(type)labels.push('نوع: '+type);
+        if(dir)labels.push('اتجاه: '+dir);
+        if(item){const s=document.getElementById('fl-item');labels.push('صنف: '+s.options[s.selectedIndex]?.text);}
+        if(con){const s=document.getElementById('fl-con');labels.push('مقاول: '+s.options[s.selectedIndex]?.text);}
+        if(from)labels.push('من: '+from);
+        if(to)labels.push('إلى: '+to);
+        sumEl.innerHTML=`<span style="color:#1a3c6e;font-weight:700">${rows.length} حركة</span> • ${labels.join(' • ')}`;
+        sumEl.style.display='block';
+      } else {
+        sumEl.style.display='none';
+      }
+    }
   }catch(e){document.getElementById('log-wrap').innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
 }
 function clearLog(){
-  ['fl-site','fl-type','fl-dir','fl-item'].forEach(id=>document.getElementById(id).value='');
-  ['fl-from','fl-to'].forEach(id=>document.getElementById(id).value='');
+  ['fl-site','fl-type','fl-dir','fl-item','fl-con'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['fl-from','fl-to'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   loadLog();
 }
 
@@ -5222,12 +5247,24 @@ function showReportPreview(tableEl, filename, title, metaText, waText){
     </div>
     <!-- أزرار الإجراء -->
     <div class="no-print" style="display:flex;gap:10px;padding:14px 18px;background:#f8faff;border-top:1px solid #dde;flex-wrap:wrap;justify-content:center">
+      ${isMob ? `
+      <div style="width:100%;text-align:center;font-size:12px;color:#555;margin-bottom:4px;font-family:Cairo,sans-serif">
+        📌 احفظ الملف كـ PDF أولاً، ثم أرسله على واتساب
+      </div>
+      <button onclick="rptPreviewPrint()" style="background:#1a3c6e;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
+        💾 حفظ PDF
+      </button>
+      <button onclick="rptPreviewShareWA()" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
+        📲 فتح واتساب
+      </button>
+      ` : `
       <button onclick="rptPreviewPrint()" style="background:#1a3c6e;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
         🖨️ طباعة / حفظ PDF
       </button>
       <button onclick="rptPreviewShare()" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif">
-        ${isMob ? '📲 إرسال لواتساب' : '📲 واتساب ويب'}
+        📲 واتساب ويب
       </button>
+      `}
       <button onclick="document.getElementById('rpt-preview-modal').remove()"
         style="background:#eee;color:#333;border:none;border-radius:8px;padding:10px 18px;font-size:13px;cursor:pointer;font-family:Cairo,sans-serif">
         إلغاء
@@ -5252,29 +5289,15 @@ function showReportPreview(tableEl, filename, title, metaText, waText){
     pw.document.open(); pw.document.write(htmlWithPrint); pw.document.close();
   };
 
+  // موبايل: فتح واتساب فقط (بعد حفظ PDF يدوياً)
+  window.rptPreviewShareWA=function(){
+    window.open('https://wa.me/?text='+encodeURIComponent(waText),'_blank');
+    document.getElementById('rpt-preview-modal')?.remove();
+  };
+
   window.rptPreviewShare=async function(){
     if(isMobile){
-      // موبايل: Web Share API — نحاول مشاركة PDF عبر print-to-blob
-      // نفتح نافذة مخفية ونستخدم printToPDF لو متاح، وإلا HTML blob
-      const htmlBlob=new Blob([html],{type:'text/html;charset=utf-8'});
-      const shareFile=new File([htmlBlob],filename.replace(/\.html$/,'.pdf'),{type:'application/pdf'});
-      // جرب PDF أولاً
-      let shared=false;
-      if(navigator.canShare&&navigator.canShare({files:[shareFile]})){
-        try{
-          await navigator.share({files:[shareFile],title,text:waText});
-          shared=true;
-        }catch(e){ if(e?.name==='AbortError'){return;} }
-      }
-      if(!shared){
-        // fallback: HTML file
-        const htmlFile=new File([htmlBlob],filename.replace(/\.html$/,'.html'),{type:'text/html'});
-        if(navigator.canShare&&navigator.canShare({files:[htmlFile]})){
-          try{ await navigator.share({files:[htmlFile],title,text:waText}); shared=true; }
-          catch(e){ if(e?.name==='AbortError'){return;} }
-        }
-      }
-      if(!shared) window.open('https://wa.me/?text='+encodeURIComponent(waText),'_blank');
+      window.open('https://wa.me/?text='+encodeURIComponent(waText),'_blank');
     } else {
       // ديسكتوب: افتح واتساب ويب + toast
       window.open('https://web.whatsapp.com/send?text='+encodeURIComponent(waText),'_blank','noopener');
@@ -5386,13 +5409,26 @@ function getLogTable(wrapId){
 function downloadLogPdf(){
   const tbl=getLogTable('log-wrap');
   if(!tbl)return;
-  const siteName=document.getElementById('fl-site')?.options[document.getElementById('fl-site').selectedIndex]?.text||'كل المواقع';
+  const flSite=document.getElementById('fl-site');
+  const flItem=document.getElementById('fl-item');
+  const flCon=document.getElementById('fl-con');
+  const flType=document.getElementById('fl-type');
+  const siteName=flSite?.options[flSite.selectedIndex]?.text||'كل المواقع';
+  const itemName=flItem?.value?flItem.options[flItem.selectedIndex]?.text:'';
+  const conName=flCon?.value?flCon.options[flCon.selectedIndex]?.text:'';
+  const typeName=flType?.value||'';
   const fromD=document.getElementById('fl-from')?.value||'';
   const toD=document.getElementById('fl-to')?.value||'';
   const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
-  const meta=`${siteName}  |  ${fromD?'من: '+fromD:''}  ${toD?'الى: '+toD:''}  |  ${today}`;
-  const waText=`سجل الحركات الرئيسي\n${meta}\n_منظومة الشدة المعدنية — GIECO_`;
-  smartShareReport(tbl,`سجل_حركات_${siteName}.html`,'سجل الحركات الرئيسي',meta,waText);
+  const parts=[siteName];
+  if(itemName)parts.push('صنف: '+itemName);
+  if(conName)parts.push('مقاول: '+conName);
+  if(typeName)parts.push('نوع: '+typeName);
+  if(fromD)parts.push('من: '+fromD);
+  if(toD)parts.push('إلى: '+toD);
+  const meta=parts.join('  |  ')+'  |  '+today;
+  const waText=`سجل الحركات\n${meta}\n_منظومة الشدة المعدنية — GIECO_`;
+  smartShareReport(tbl,`سجل_حركات_${siteName}.html`,'سجل الحركات',meta,waText);
 }
 
 function downloadConLogPdf(){
