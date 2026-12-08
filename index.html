@@ -2822,15 +2822,14 @@ async function loadInventory(){
   const summWrap=document.getElementById('inv-summary-wrap');
   if(summWrap)summWrap.innerHTML='';
   try{
-    let p='/rest/v1/movements?select=site_id,item_id,movement_type,quantity,direction,site:site_id(name),item:item_id(name)';
-    const site=document.getElementById('inv-site').value;
-    if(site)p+=`&site_id=eq.${site}`;
-    if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
+    const siteF=document.getElementById('inv-site').value;
     const invFromD=document.getElementById('inv-from')?.value;
     const invToD=document.getElementById('inv-to')?.value;
-    if(invFromD)p+=`&movement_date=gte.${invFromD}`;
-    if(invToD)p+=`&movement_date=lte.${invToD}`;
-    const rows=await GET(p)||[];
+    let siteQ=''; if(siteF)siteQ=`&site_id=eq.${siteF}`; if(ROLE!=='admin'&&SITE_ID)siteQ=`&site_id=eq.${SITE_ID}`;
+    let dateQ=''; if(invFromD)dateQ+=`&movement_date=gte.${invFromD}`; if(invToD)dateQ+=`&movement_date=lte.${invToD}`;
+    const base=`/rest/v1/movements?select=site_id,item_id,movement_type,quantity,direction,note,site:site_id(name),item:item_id(name)${siteQ}${dateQ}&limit=5000`;
+    const rows=await GET(base)||[];
+    console.log('[INV] total rows fetched:', rows.length, '| صرف موقع:', rows.filter(r=>r.movement_type==='صرف موقع').length, '| داخلي:', rows.filter(r=>r.direction==='داخلي').length);
 
     // warehouse balance: وارد/افتتاحي/تسوية = +qty, صادر (non-internal) = -qty
     const wh={};
@@ -2840,7 +2839,13 @@ async function loadInventory(){
     rows.forEach(r=>{
       const k=`${r.site_id}|${r.item_id}`;
       const isInternal=r.direction==='داخلي';
-      const isSiteWd=r.movement_type==='صرف موقع';
+      const mt=r.movement_type||'';
+      // أنواع صرف الموقع (كل الأسماء المحتملة)
+      const isSiteWd=mt==='صرف موقع'||mt==='withdrawal';
+      // أنواع مرتجع المقاول
+      const isContractorRet=mt==='وارد مرتجع مقاول (رد عليه)'||mt==='return';
+      // أنواع صادر للمقاول
+      const isContractorOut=mt==='صادر للمقاول (دين عليه)';
 
       if(isSiteWd){
         // صرف موقع: يخصم من المخزن ويُضاف لرصيد في الأرض
@@ -2848,16 +2853,26 @@ async function loadInventory(){
         wh[k].qty-=(r.quantity||0);
         if(!fd[k])fd[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
         fd[k].qty+=(r.quantity||0);
-      } else if(!isInternal){
-        // Warehouse movements
-        if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
-        if(['وارد','تسوية','افتتاحي','مرتجع','opening_balance'].includes(r.movement_type))wh[k].qty+=(r.quantity||0);
-        else if(r.movement_type==='صادر')wh[k].qty-=(r.quantity||0);
-      } else {
-        // Field (with contractors) movements
+      } else if(isInternal||isContractorOut||isContractorRet){
+        // حركات مع المقاولين (رصيد في الأرض)
         if(!fd[k])fd[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
-        if(r.movement_type==='صادر'||r.movement_type==='خصم')fd[k].qty+=(r.quantity||0);
-        else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')fd[k].qty-=(r.quantity||0);
+        if(isContractorOut||mt==='صادر'||mt==='خصم')fd[k].qty+=(r.quantity||0);
+        else if(isContractorRet||mt==='وارد'||mt==='مرتجع')fd[k].qty-=(r.quantity||0);
+        // أيضاً خصم من المخزن عند الصادر للمقاول
+        if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
+        if(isContractorOut||mt==='صادر'||mt==='خصم')wh[k].qty-=(r.quantity||0);
+        else if(isContractorRet||mt==='وارد'||mt==='مرتجع')wh[k].qty+=(r.quantity||0);
+      } else {
+        // Warehouse movements (وارد/تسوية/افتتاحي/opening_balance)
+        if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
+        // مرتجع موقع (note يبدأ بـ "مرتجع موقع") = ينقص من fd ويزيد في wh
+        const isSiteRet = mt==='مرتجع' && (r.note||'').startsWith('مرتجع موقع');
+        if(isSiteRet){
+          if(!fd[k])fd[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
+          fd[k].qty-=(r.quantity||0);
+          wh[k].qty+=(r.quantity||0);
+        } else if(['وارد','تسوية','افتتاحي','مرتجع','opening_balance'].includes(mt))wh[k].qty+=(r.quantity||0);
+        else if(mt==='صادر')wh[k].qty-=(r.quantity||0);
       }
     });
 
