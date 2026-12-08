@@ -1805,7 +1805,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.7.1';
+const APP_VER = 'v9.7.2';
 async function forceUpdate(){
   const btn=document.getElementById('update-btn');
   if(btn){btn.textContent='⏳';btn.disabled=true;}
@@ -2197,7 +2197,7 @@ async function loadDash(){
     const out=mvs.filter(r=>r.movement_type==='صادر'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
     const ret=mvs.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
     const tr=mvs.filter(r=>r.direction==='تحويل').length/2;
-    const intl=mvs.filter(r=>r.direction==='داخلي').length;
+    const intl=mvs.filter(r=>r.direction==='داخلي'||r.contractor_id).length;
     const ded=mvs.filter(r=>r.movement_type==='خصم').length;
     document.getElementById('k-in').textContent=inn.toLocaleString('ar-EG');
     document.getElementById('k-out').textContent=out.toLocaleString('ar-EG');
@@ -2210,7 +2210,8 @@ async function loadDash(){
     // ── Top items by warehouse balance ──
     const itemTotals={};
     mvs.forEach(r=>{
-      if(r.direction==='داخلي') return;
+      // استثني حركات المقاولين من حساب رصيد المخزن
+      if(r.direction==='داخلي'||r.contractor_id) return;
       const iid=r.item_id||'';
       if(!itemTotals[iid]) itemTotals[iid]=0;
       if(r.movement_type==='وارد'||r.movement_type==='مرتجع'||r.movement_type==='افتتاحي'||r.movement_type==='تسوية')
@@ -3419,12 +3420,14 @@ async function loadSiteDetailBalance(){
   const wrap = document.getElementById('sd-balance');
   wrap.innerHTML = '<div class="loading" style="padding:12px"><div class="spinner"></div></div>';
   try{
-    const rows = await GET(`/rest/v1/movements?select=movement_type,quantity,direction,item:item_id(name)&site_id=eq.${siteId}`)||[];
+    const rows = await GET(`/rest/v1/movements?select=movement_type,quantity,direction,contractor_id,item:item_id(name)&site_id=eq.${siteId}`)||[];
     // Warehouse balance per item
+    // حركة داخلية = direction='داخلي' OR contractor_id IS NOT NULL
     const wh = {}, fd = {};
     rows.forEach(r=>{
       const item = r.item?.name||'غير محدد';
-      if(r.direction !== 'داخلي'){
+      const isInternal = r.direction==='داخلي' || !!r.contractor_id;
+      if(!isInternal){
         if(!wh[item]) wh[item]=0;
         if(['وارد','تسوية','افتتاحي','مرتجع'].includes(r.movement_type)) wh[item]+=(r.quantity||0);
         else if(r.movement_type==='صادر') wh[item]-=(r.quantity||0);
@@ -4133,7 +4136,7 @@ function renderRptKpis(rows, from, to){
   const out   = rows.filter(r=>r.movement_type==='صادر'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
   const ret   = rows.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
   const tr    = rows.filter(r=>r.direction==='تحويل'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const intl  = rows.filter(r=>r.direction==='داخلي'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
+  const intl  = rows.filter(r=>(r.direction==='داخلي'||r.contractor_id)&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
   const net   = inn - out + ret;
   const total = rows.length;
 
@@ -4158,10 +4161,10 @@ function renderRptKpis(rows, from, to){
 
 // ── Summary ───────────────────────────────────
 function calcBalance(rows){
-  // warehouse balance = رئيسي movements only (exclude تحويل and داخلي)
+  // warehouse balance = رئيسي movements only (exclude داخلي and contractor movements)
   let bal=0;
   rows.forEach(r=>{
-    if(r.direction==='داخلي') return;
+    if(r.direction==='داخلي'||r.contractor_id) return;
     const q=r.quantity||0;
     if(r.movement_type==='وارد'&&r.direction==='رئيسي') bal+=q;
     else if(r.movement_type==='مرتجع'||r.movement_type==='افتتاحي'||r.movement_type==='تسوية') bal+=q;
@@ -4178,8 +4181,8 @@ function renderRptSummary(rows, prevMvs, from, to, siteF, itemF){
   const ret  = rows.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
   const tsv  = rows.filter(r=>r.movement_type==='تسوية').reduce((a,r)=>a+(r.quantity||0),0);
   const tr   = rows.filter(r=>r.direction==='تحويل'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const intl = rows.filter(r=>r.direction==='داخلي'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const intlRet = rows.filter(r=>r.direction==='داخلي'&&r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
+  const intl = rows.filter(r=>(r.direction==='داخلي'||r.contractor_id)&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
+  const intlRet = rows.filter(r=>(r.direction==='داخلي'||r.contractor_id)&&r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
   const closingBal = openingBal + inn + ret - out;
   const fmtAr = n => n.toLocaleString('ar-EG');
   const signClass = n => n>=0?'num-grn':'num-red';
@@ -4661,23 +4664,25 @@ async function showPreMvBalance(prefix){
       const dir=(r.direction||'رئيسي').trim();
       if(dir==='داخلي') return; // المقاولين محسوبين منفصل
       // رئيسي وتحويل كلاهم يأثر على رصيد الموقع
+      // استثني الحركات المقاولين من حساب المخزن
+      if(r.direction==='داخلي'||r.contractor_id) return;
       if(mt==='وارد'||mt==='افتتاحي'||mt==='مرتجع'||mt==='تسوية') whBal+=q;
       else if(mt==='صادر') whBal-=q;
     });
     // رصيد المقاولين الكلي لهذا الموقع والصنف (ما خرج لهم ولم يرجع)
-    const conAllOut=rows.filter(r=>r.direction==='داخلي'&&((r.movement_type||'').includes('صادر')||(r.movement_type||'').includes('خصم'))).reduce((a,r)=>a+(r.quantity||0),0);
-    const conAllIn=rows.filter(r=>r.direction==='داخلي'&&((r.movement_type||'').includes('وارد')||(r.movement_type||'').includes('مرتجع'))).reduce((a,r)=>a+(r.quantity||0),0);
+    // حركة مقاول = direction='داخلي' OR contractor_id IS NOT NULL
+    const isConRow=r=>r.direction==='داخلي'||!!r.contractor_id;
+    const conAllOut=rows.filter(r=>isConRow(r)&&((r.movement_type||'').includes('صادر')||(r.movement_type||'').includes('خصم'))).reduce((a,r)=>a+(r.quantity||0),0);
+    const conAllIn=rows.filter(r=>isConRow(r)&&((r.movement_type||'').includes('وارد')||(r.movement_type||'').includes('مرتجع'))).reduce((a,r)=>a+(r.quantity||0),0);
     const conAllBal=conAllOut-conAllIn; // إجمالي ما لدى المقاولين (دين عليهم)
-    // صافي المخزن الفعلي = ما وصل الموقع - ما صدر منه رئيسياً - ما عند المقاولين
-    // لكن whBal يشمل بالفعل الصادر الرئيسي فقط (الداخلي متجاهل)
-    // إذن: صافي المخزن الفعلي المتاح = whBal - conAllBal
+    // صافي المخزن الفعلي المتاح = whBal - conAllBal
     const netWh=whBal-conAllBal;
 
     // رصيد مقاول محدد (للحركة الداخلية)
     let conBal=0;
     if(conId){
-      const cOut=rows.filter(r=>r.direction==='داخلي'&&r.contractor_id===conId&&((r.movement_type||'').includes('صادر')||(r.movement_type||'').includes('خصم'))).reduce((a,r)=>a+(r.quantity||0),0);
-      const cIn=rows.filter(r=>r.direction==='داخلي'&&r.contractor_id===conId&&((r.movement_type||'').includes('وارد')||(r.movement_type||'').includes('مرتجع'))).reduce((a,r)=>a+(r.quantity||0),0);
+      const cOut=rows.filter(r=>isConRow(r)&&r.contractor_id===conId&&((r.movement_type||'').includes('صادر')||(r.movement_type||'').includes('خصم'))).reduce((a,r)=>a+(r.quantity||0),0);
+      const cIn=rows.filter(r=>isConRow(r)&&r.contractor_id===conId&&((r.movement_type||'').includes('وارد')||(r.movement_type||'').includes('مرتجع'))).reduce((a,r)=>a+(r.quantity||0),0);
       conBal=cOut-cIn;
     }
 
