@@ -923,6 +923,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
       <div class="nav-section">التقارير</div>
       <div class="nav-item" onclick="go('reports')" id="n-reports"><span class="ico">📊</span> التقارير الدورية</div>
+      <div class="nav-item" onclick="go('daily-report')" id="n-daily-report"><span class="ico">📋</span> التقرير اليومي</div>
       <div class="nav-section" id="adm-sec">الإدارة</div>
       <div class="nav-item" onclick="go('users-mgmt')" id="n-users-mgmt"><span class="ico">👥</span> المستخدمين</div>
       <div class="nav-item" onclick="go('sites-mgmt')" id="n-sites-mgmt"><span class="ico">📍</span> المواقع والمشرفين</div>
@@ -1780,6 +1781,51 @@ tr:hover td{background:rgba(255,255,255,.02);}
               <span id="rpt-detail-count" style="font-size:12px;color:var(--text3)"></span>
             </div>
             <div id="rpt-detail-wrap"><div class="empty-state">اختر الفترة واضغط عرض التقرير</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ DAILY REPORT PAGE ══ -->
+      <div class="page" id="page-daily-report">
+        <div class="page-title">📋 التقرير اليومي</div>
+
+        <!-- Filter Bar -->
+        <div class="card card-body" style="padding:20px 24px;margin-bottom:16px">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+            <div class="rpt-date-fg">
+              <label>التاريخ</label>
+              <input type="date" id="dr-date" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit">
+            </div>
+            <div class="rpt-date-fg" style="min-width:200px">
+              <label>الموقع</label>
+              <select id="dr-site" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit;min-width:200px">
+                <option value="">كل المواقع</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="loadDailyReport()">📋 عرض التقرير</button>
+            <button class="btn btn-ghost" onclick="exportDailyReportExcel()" style="background:rgba(39,174,96,.12);border-color:rgba(39,174,96,.35);color:#2ecc71">⬇️ Excel</button>
+            <button class="btn btn-ghost" onclick="exportDailyReportPDF()" style="background:rgba(220,50,50,.12);border-color:rgba(220,50,50,.35);color:#ff6b6b">📄 PDF</button>
+            <button class="btn btn-ghost" onclick="shareDailyReportWA()" style="background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.35);color:#25d366">💬 واتساب</button>
+          </div>
+        </div>
+
+        <!-- صف اختيار الأعمدة -->
+        <div class="card card-body" style="padding:14px 20px;margin-bottom:16px">
+          <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:10px">📌 اختر الأعمدة المعروضة:</div>
+          <div id="dr-col-selector" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+
+        <!-- KPIs -->
+        <div id="dr-kpis" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px"></div>
+
+        <!-- Table -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+            <h3>📊 بيانات التقرير اليومي</h3>
+            <span id="dr-row-count" style="font-size:12px;color:var(--text2)"></span>
+          </div>
+          <div id="dr-table-wrap" style="overflow-x:auto">
+            <div class="empty-state">اختر التاريخ واضغط عرض التقرير</div>
           </div>
         </div>
       </div>
@@ -3372,6 +3418,7 @@ function go(name){
   else if(name==='import-excel')resetImport();
   else if(name==='mv-deduct'){fillDeductSelects();loadDeductLog();}
   else if(name==='maintenance'){fillMaintSelects();loadMaintenanceStore();}
+  else if(name==='daily-report')initDailyReport();
 }
 
 // ══════════════ MM DESTINATION LOGIC ══════════════
@@ -6056,6 +6103,310 @@ function shareWhatsappSiteStock(){
 
   if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){
     navigator.share({title:`أصناف موقع ${siteName}`,text:msg}).catch(()=>{});
+  } else {
+    openWaDialog(msg);
+  }
+}
+
+
+// ══════════════ التقرير اليومي ══════════════
+let _drData = [];
+let _drCols = [];
+let _drAllCols = [
+  {id:'movement_date', label:'التاريخ', always:true},
+  {id:'site_name',     label:'الموقع',   always:false},
+  {id:'item_name',     label:'الصنف',    always:true},
+  {id:'movement_type', label:'نوع الحركة', always:false},
+  {id:'direction',     label:'الاتجاه',  always:false},
+  {id:'quantity',      label:'الكمية',   always:true},
+  {id:'contractor_name',label:'المقاول', always:false},
+  {id:'notes',         label:'ملاحظات',  always:false},
+  {id:'opening_bal',   label:'الرصيد الافتتاحي', always:false},
+  {id:'wh_in',         label:'وارد المخزن', always:false},
+  {id:'wh_out',        label:'صادر المخزن', always:false},
+  {id:'con_out',       label:'مسحوبات المقاولين', always:false},
+  {id:'con_in',        label:'مرتجعات المقاولين', always:false},
+  {id:'transfer_in',   label:'تحويل وارد', always:false},
+  {id:'transfer_out',  label:'تحويل صادر', always:false},
+  {id:'net_balance',   label:'الرصيد الحالي', always:true},
+];
+
+function initDailyReport(){
+  // Set today's date
+  const today = new Date().toISOString().slice(0,10);
+  const dateEl = document.getElementById('dr-date');
+  if(dateEl && !dateEl.value) dateEl.value = today;
+
+  // Populate sites
+  const sel = document.getElementById('dr-site');
+  if(sel && sel.options.length <= 1){
+    const rptSite = document.getElementById('rpt-site');
+    if(rptSite){
+      Array.from(rptSite.options).forEach(o => {
+        if(o.value) sel.appendChild(new Option(o.text, o.value));
+      });
+    }
+  }
+
+  // Build column selector
+  buildDrColSelector();
+}
+
+function buildDrColSelector(){
+  const wrap = document.getElementById('dr-col-selector');
+  if(!wrap) return;
+  wrap.innerHTML = '';
+  _drAllCols.forEach(col => {
+    const checked = col.always || ['site_name','movement_type','direction','contractor_name','opening_bal','wh_in','wh_out','con_out','con_in','net_balance'].includes(col.id);
+    const btn = document.createElement('label');
+    btn.style.cssText = 'display:flex;align-items:center;gap:5px;cursor:pointer;padding:5px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--card);font-size:12px;font-weight:600;color:var(--text1);user-select:none';
+    btn.innerHTML = `<input type="checkbox" id="drcol-${col.id}" ${checked?'checked':''} ${col.always?'disabled':''} style="accent-color:var(--amber)"> ${col.label}`;
+    if(col.always) btn.style.opacity = '0.6';
+    wrap.appendChild(btn);
+  });
+}
+
+async function loadDailyReport(){
+  const dateVal = document.getElementById('dr-date')?.value;
+  const siteId  = document.getElementById('dr-site')?.value || '';
+  const wrap    = document.getElementById('dr-table-wrap');
+  const kpisEl  = document.getElementById('dr-kpis');
+  if(!dateVal){ toast('اختر التاريخ أولاً','err'); return; }
+
+  wrap.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  kpisEl.innerHTML = '';
+
+  try {
+    // Fetch ALL movements for the selected date (and site if chosen)
+    let p = `/rest/v1/movements?select=id,movement_date,movement_type,direction,quantity,notes,site_id,site:site_id(id,name),item_id,item:item_id(id,name,unit),contractor_id,contractor:contractor_id(id,name)&movement_date=eq.${dateVal}&order=movement_date.asc,site_id.asc,item_id.asc`;
+    if(siteId) p += `&site_id=eq.${siteId}`;
+    const rows = await GET(p) || [];
+    _drData = rows;
+
+    if(!rows.length){
+      wrap.innerHTML = '<div class="empty-state">لا توجد حركات في هذا التاريخ</div>';
+      return;
+    }
+
+    // Also fetch opening balances (all time up to and including dateVal) per site per item
+    let bp = `/rest/v1/movements?select=site_id,item_id,movement_type,quantity&movement_date=lte.${dateVal}&movement_type=eq.opening_balance`;
+    if(siteId) bp += `&site_id=eq.${siteId}`;
+    const balRows = await GET(bp) || [];
+
+    // Fetch ALL movements up to dateVal for net balance calc
+    let allP = `/rest/v1/movements?select=site_id,item_id,movement_type,direction,quantity&movement_date=lte.${dateVal}`;
+    if(siteId) allP += `&site_id=eq.${siteId}`;
+    const allRows = await GET(allP) || [];
+
+    // Compute per site+item balances
+    const balMap = {}; // key = siteId|itemId
+    allRows.forEach(r => {
+      const k = r.site_id + '|' + r.item_id;
+      if(!balMap[k]) balMap[k] = {open:0, whIn:0, whOut:0, conOut:0, conIn:0, xferIn:0, xferOut:0};
+      const mt = (r.movement_type||'').trim();
+      const dir = (r.direction||'رئيسي').trim();
+      const q = parseFloat(r.quantity)||0;
+      if(mt==='opening_balance'){ balMap[k].open += q; return; }
+      if(dir==='داخلي'){
+        if(mt==='صادر'||mt.includes('صادر')||mt==='خصم'||mt==='withdrawal'||mt.includes('دين')) balMap[k].conOut += q;
+        else balMap[k].conIn += q;
+      } else if(dir==='تحويل'){
+        if(mt==='صادر') balMap[k].xferOut += q; else balMap[k].xferIn += q;
+      } else {
+        if(mt==='وارد'||mt==='افتتاحي'||mt==='تسوية') balMap[k].whIn += q;
+        else if(mt==='صادر'||mt==='مرتجع') balMap[k].whOut += q;
+      }
+    });
+
+    // Build table rows grouped by site then item
+    // Aggregate today's movements per site+item
+    const todayMap = {};
+    rows.forEach(r => {
+      const k = (r.site?.id||r.site_id) + '|' + (r.item?.id||r.item_id);
+      if(!todayMap[k]){
+        todayMap[k] = {
+          site_id: r.site?.id||r.site_id,
+          site_name: r.site?.name||r.site_id,
+          item_id: r.item?.id||r.item_id,
+          item_name: r.item?.name||r.item_id,
+          unit: r.item?.unit||'',
+          wh_in:0, wh_out:0, con_out:0, con_in:0, xfer_in:0, xfer_out:0,
+          movements:[],
+        };
+      }
+      const td = todayMap[k];
+      const mt = (r.movement_type||'').trim();
+      const dir = (r.direction||'رئيسي').trim();
+      const q = parseFloat(r.quantity)||0;
+      if(dir==='داخلي'){
+        if(mt==='صادر'||mt.includes('صادر')||mt==='خصم'||mt==='withdrawal'||mt.includes('دين')) td.con_out += q;
+        else td.con_in += q;
+      } else if(dir==='تحويل'){
+        if(mt==='صادر') td.xfer_out += q; else td.xfer_in += q;
+      } else {
+        if(mt==='وارد'||mt==='افتتاحي'||mt==='تسوية') td.wh_in += q;
+        else if(mt==='صادر'||mt==='مرتجع') td.wh_out += q;
+      }
+      td.movements.push({
+        movement_type: mt, direction: dir, quantity: q,
+        contractor: r.contractor?.name||'',
+        notes: r.notes||'',
+      });
+    });
+
+    // Compute opening bal and net for each row
+    const tableRows = Object.values(todayMap).map(td => {
+      const bk = td.site_id + '|' + td.item_id;
+      // Opening bal = balance BEFORE today = all movements up to yesterday
+      const prevP = balMap[bk] || {open:0,whIn:0,whOut:0,conOut:0,conIn:0,xferIn:0,xferOut:0};
+      // Net up to and including today
+      const net = prevP.open + prevP.whIn - prevP.whOut + prevP.xferIn - prevP.xferOut - prevP.conOut + prevP.conIn;
+      // Opening = net before today's movements
+      const todayDelta = td.wh_in - td.wh_out + td.xfer_in - td.xfer_out - td.con_out + td.con_in;
+      const openingBal = net - todayDelta;
+      return { ...td, opening_bal: openingBal, net_balance: net };
+    });
+
+    tableRows.sort((a,b) => (a.site_name||'').localeCompare(b.site_name||'', 'ar') || (a.item_name||'').localeCompare(b.item_name||'', 'ar'));
+
+    // KPIs
+    const totalItems = tableRows.length;
+    const totalWHIn  = tableRows.reduce((s,r)=>s+r.wh_in,0);
+    const totalWHOut = tableRows.reduce((s,r)=>s+r.wh_out,0);
+    const totalConOut= tableRows.reduce((s,r)=>s+r.con_out,0);
+    const totalXfer  = tableRows.reduce((s,r)=>s+r.xfer_in,0);
+    kpisEl.innerHTML = `
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">عدد الأصناف</div>
+        <div style="font-size:24px;font-weight:900;color:var(--amber)">${totalItems}</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">وارد المخزن</div>
+        <div style="font-size:24px;font-weight:900;color:var(--green)">${totalWHIn.toLocaleString('ar-EG')}</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">صادر المخزن</div>
+        <div style="font-size:24px;font-weight:900;color:var(--red2)">${totalWHOut.toLocaleString('ar-EG')}</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">مسحوبات مقاولين</div>
+        <div style="font-size:24px;font-weight:900;color:var(--rust)">${totalConOut.toLocaleString('ar-EG')}</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">تحويلات واردة</div>
+        <div style="font-size:24px;font-weight:900;color:var(--blue2)">${totalXfer.toLocaleString('ar-EG')}</div>
+      </div>`;
+
+    // Get selected columns
+    const selCols = _drAllCols.filter(c => {
+      const cb = document.getElementById('drcol-'+c.id);
+      return cb && cb.checked;
+    });
+
+    // Build HTML table
+    let html = '<table class="mv-table" style="min-width:600px"><thead><tr>';
+    selCols.forEach(c => { html += `<th>${c.label}</th>`; });
+    html += '</tr></thead><tbody>';
+
+    tableRows.forEach(r => {
+      html += '<tr>';
+      selCols.forEach(c => {
+        let val = '';
+        switch(c.id){
+          case 'movement_date': val = r.movements[0] ? dateVal : ''; break;
+          case 'site_name':     val = r.site_name||''; break;
+          case 'item_name':     val = r.item_name+(r.unit?` (${r.unit})`:''); break;
+          case 'movement_type': val = r.movements.map(m=>m.movement_type).filter((v,i,a)=>a.indexOf(v)===i).join('، '); break;
+          case 'direction':     val = r.movements.map(m=>m.direction).filter((v,i,a)=>a.indexOf(v)===i).join('، '); break;
+          case 'quantity':      val = r.movements.reduce((s,m)=>s+m.quantity,0).toLocaleString('ar-EG'); break;
+          case 'contractor_name': val = r.movements.map(m=>m.contractor).filter(v=>v).filter((v,i,a)=>a.indexOf(v)===i).join('، '); break;
+          case 'notes':         val = r.movements.map(m=>m.notes).filter(v=>v).join(' | '); break;
+          case 'opening_bal':   val = r.opening_bal.toLocaleString('ar-EG'); break;
+          case 'wh_in':         val = r.wh_in || ''; break;
+          case 'wh_out':        val = r.wh_out || ''; break;
+          case 'con_out':       val = r.con_out || ''; break;
+          case 'con_in':        val = r.con_in || ''; break;
+          case 'transfer_in':   val = r.xfer_in || ''; break;
+          case 'transfer_out':  val = r.xfer_out || ''; break;
+          case 'net_balance':
+            const netColor = r.net_balance < 0 ? 'var(--red2)' : r.net_balance === 0 ? 'var(--text2)' : 'var(--green)';
+            val = `<span style="font-weight:900;color:${netColor}">${r.net_balance.toLocaleString('ar-EG')}</span>`;
+            break;
+        }
+        html += `<td>${val}</td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+    document.getElementById('dr-row-count').textContent = `${tableRows.length} صنف / ${rows.length} حركة`;
+
+  } catch(e){ toast('خطأ في التقرير اليومي: '+e.message,'err'); wrap.innerHTML='<div class="empty-state">خطأ في التحميل</div>'; }
+}
+
+function exportDailyReportExcel(){
+  if(!_drData.length){ toast('لا توجد بيانات — اضغط عرض التقرير أولاً','err'); return; }
+  const dateVal = document.getElementById('dr-date')?.value||'';
+  const header = ['التاريخ','الموقع','الصنف','الوحدة','نوع الحركة','الكمية','المقاول','ملاحظات'];
+  const csvRows = [header];
+  _drData.forEach(r => {
+    csvRows.push([
+      r.movement_date,
+      r.site?.name||r.site_id,
+      r.item?.name||r.item_id,
+      r.item?.unit||'',
+      r.movement_type,
+      r.quantity,
+      r.contractor?.name||'',
+      r.notes||''
+    ]);
+  });
+  const csv = '﻿' + csvRows.map(row => row.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download = `التقرير_اليومي_${dateVal}.csv`;
+  a.click();
+  toast('تم تصدير التقرير ✅','ok');
+}
+
+function exportDailyReportPDF(){
+  const dateVal = document.getElementById('dr-date')?.value||'';
+  const siteName = document.getElementById('dr-site')?.selectedOptions[0]?.text||'كل المواقع';
+  const wrap = document.getElementById('dr-table-wrap');
+  if(!wrap || wrap.querySelector('.empty-state')){ toast('لا توجد بيانات — اضغط عرض التقرير أولاً','err'); return; }
+  const w = window.open('','_blank','width=900,height=700');
+  const today = new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقرير اليومي ${dateVal}</title>
+  <style>body{font-family:Cairo,Arial,sans-serif;padding:20px}h1{font-size:18px;color:#1a2d42}table{width:100%;border-collapse:collapse;font-size:12px}th{background:#1a2d42;color:#fff;padding:7px 10px}td{padding:6px 10px;border-bottom:1px solid #dde}tr:nth-child(even)td{background:#f8faff}
+  .footer{text-align:center;font-size:11px;color:#888;margin-top:20px;border-top:1px solid #dde;padding-top:10px}</style></head><body>
+  <h1>📋 التقرير اليومي — ${dateVal}</h1>
+  <p style="font-size:12px;color:#555">📍 الموقع: ${siteName} | 🖨️ تاريخ الطباعة: ${today}</p>
+  ${wrap.innerHTML}
+  <div class="footer">منظومة الشدة المعدنية — GIECO</div>
+  </body></html>`);
+  w.document.close();
+  setTimeout(()=>{w.print();},400);
+}
+
+function shareDailyReportWA(){
+  const dateVal = document.getElementById('dr-date')?.value||'';
+  const siteName = document.getElementById('dr-site')?.selectedOptions[0]?.text||'كل المواقع';
+  if(!_drData.length){ toast('لا توجد بيانات — اضغط عرض التقرير أولاً','err'); return; }
+  const today = new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  // Aggregate per item
+  const iMap = {};
+  _drData.forEach(r => {
+    const iid = r.item?.id||r.item_id;
+    if(!iMap[iid]) iMap[iid] = {name:r.item?.name||r.item_id, unit:r.item?.unit||'', qty:0};
+    iMap[iid].qty += parseFloat(r.quantity)||0;
+  });
+  let lines = '';
+  Object.values(iMap).forEach((it,i) => {
+    lines += `\n${i+1}. ${it.name} ${it.unit}: *${it.qty.toLocaleString('ar-EG')}*`;
+  });
+  const msg = `📋 *التقرير اليومي — منظومة الشدة المعدنية*\n📅 التاريخ: ${dateVal}\n📍 الموقع: ${siteName}\n🖨️ ${today}\n${'─'.repeat(30)}${lines}\n${'─'.repeat(30)}\n_تم التصدير من منظومة GIECO_`;
+  if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){
+    navigator.share({title:'التقرير اليومي',text:msg}).catch(()=>{});
   } else {
     openWaDialog(msg);
   }
