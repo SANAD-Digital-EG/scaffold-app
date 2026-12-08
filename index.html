@@ -2901,34 +2901,76 @@ async function loadContractorsBal(){
   const summWrap=document.getElementById('cb-summary-wrap');
   if(summWrap)summWrap.innerHTML='';
   try{
-    let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,movement_date,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null';
     const cbFromD=document.getElementById('cb-from')?.value;
     const cbToD=document.getElementById('cb-to')?.value;
+    const siteFilter=document.getElementById('cb-site').value;
+    const conFilter=document.getElementById('cb-con').value;
+    const cbItem=document.getElementById('cb-item')?.value||'';
+    const activeSiteId=siteFilter||(ROLE!=='admin'?SITE_ID:'')||'';
+
+    // 1) جلب كل المقاولين (بدون فلتر موقع)
+    const allConsRows=await GET('/rest/v1/contractors?select=id,name,site_id,site:site_id(name)')||[];
+
+    // 2) جلب كل الحركات لكل المواقع (لاكتشاف تعاملات مواقع أخرى)
+    let allMovP='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,movement_date,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null';
+    if(cbFromD)allMovP+=`&movement_date=gte.${cbFromD}`;
+    if(cbToD)allMovP+=`&movement_date=lte.${cbToD}`;
+    if(conFilter)allMovP+=`&contractor_id=eq.${conFilter}`;
+    if(cbItem)allMovP+=`&item_id=eq.${cbItem}`;
+    const allRows=await GET(allMovP)||[];
+
+    // 3) اكتشاف مواقع إضافية لكل مقاول
+    const conSiteSet={};
+    allRows.forEach(r=>{
+      if(!r.contractor_id)return;
+      if(!conSiteSet[r.contractor_id])conSiteSet[r.contractor_id]=new Set();
+      conSiteSet[r.contractor_id].add(JSON.stringify({id:r.site_id,name:r.site?.name||r.site_id}));
+    });
+    const conOtherSites={};
+    Object.entries(conSiteSet).forEach(([cid,siteSet])=>{
+      const others=[...siteSet].map(s=>JSON.parse(s)).filter(s=>activeSiteId&&s.id!==activeSiteId);
+      if(others.length>0)conOtherSites[cid]=others.map(s=>s.name);
+    });
+
+    // 4) جلب حركات الموقع المحدد فقط (للرصيد المعروض)
+    let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,movement_date,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null';
     if(cbFromD)p+=`&movement_date=gte.${cbFromD}`;
     if(cbToD)p+=`&movement_date=lte.${cbToD}`;
-    const site=document.getElementById('cb-site').value;
-    const con=document.getElementById('cb-con').value;
-    const cbItem=document.getElementById('cb-item')?.value||'';
-    if(site)p+=`&site_id=eq.${site}`;
-    else if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
-    if(con)p+=`&contractor_id=eq.${con}`;
+    if(activeSiteId)p+=`&site_id=eq.${activeSiteId}`;
+    if(conFilter)p+=`&contractor_id=eq.${conFilter}`;
     if(cbItem)p+=`&item_id=eq.${cbItem}`;
     const rows=await GET(p)||[];
-    _cbRawRows=rows; // حفظ للمودال التفصيلي
+    _cbRawRows=rows;
+
+    // 5) حساب الرصيد للموقع المحدد
     const bal={};
     rows.forEach(r=>{
       if(!r.contractor_id)return;
       const k=`${r.contractor_id}|${r.item_id}`;
       if(!bal[k])bal[k]={site:r.site?.name,con:r.contractor?.name,con_id:r.contractor_id,item:r.item?.name,qty:0};
-      if(r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].qty+=(r.quantity||0);
-      else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].qty-=(r.quantity||0);
+      if(r.movement_type==='withdrawal'||r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].qty+=(r.quantity||0);
+      else if(r.movement_type==='return'||r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].qty-=(r.quantity||0);
     });
+
+    // 6) إضافة المقاولين بدون حركات في الموقع (يظهرون بـ 0)
+    const consToShow=conFilter?allConsRows.filter(c=>c.id===conFilter):allConsRows;
+    consToShow.forEach(c=>{
+      const hasMovement=Object.values(bal).some(b=>b.con_id===c.id);
+      if(!hasMovement){
+        bal[`${c.id}|__noitem__`]={site:c.site?.name||'—',con:c.name,con_id:c.id,item:null,qty:0,noMovements:true};
+      }
+    });
+
     const data=Object.values(bal);
 
-    // Build summary: total debt per contractor
+    // Build summary
     const conTotals={};
     data.forEach(r=>{
-      if(!conTotals[r.con])conTotals[r.con]={name:r.con,total:0,items:0};
+      if(r.noMovements){
+        if(!conTotals[r.con])conTotals[r.con]={name:r.con,con_id:r.con_id,total:0,items:0};
+        return;
+      }
+      if(!conTotals[r.con])conTotals[r.con]={name:r.con,con_id:r.con_id,total:0,items:0};
       if(r.qty>0){conTotals[r.con].total+=r.qty;conTotals[r.con].items++;}
     });
     const conArr=Object.values(conTotals).filter(c=>c.total>0).sort((a,b)=>b.total-a.total);
@@ -2939,7 +2981,6 @@ async function loadContractorsBal(){
         <div class="summary-card field"><div class="sc-label">👷 عدد المقاولين المدينين</div><div class="sc-val">${conArr.length}</div><div class="sc-unit">مقاول</div></div>
         <div class="summary-card total"><div class="sc-label">📦 إجمالي المديونيات</div><div class="sc-val">${grandDebt.toLocaleString('ar')}</div><div class="sc-unit">وحدة في الأرض</div></div>
       </div>`;
-      // Top contractors breakdown
       if(conArr.length>0){
         sc+='<div class="summary-row">';
         conArr.slice(0,4).forEach(c=>{
@@ -2954,23 +2995,42 @@ async function loadContractorsBal(){
       summWrap.innerHTML=sc;
     }
 
-    if(!data.length){document.getElementById('cb-wrap').innerHTML='<div class="empty"><div class="e-icon">✅</div><p>لا توجد مديونيات</p></div>';return;}
-    let desk='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>المقاول</th><th>الصنف</th><th>المديونية</th></tr></thead><tbody>';
+    if(!data.length){document.getElementById('cb-wrap').innerHTML='<div class="empty"><div class="e-icon">✅</div><p>لا توجد بيانات</p></div>';return;}
+    let desk='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>المقاول</th><th>الصنف</th><th>الرصيد</th></tr></thead><tbody>';
     let mob='<div class="mob-card-list">';
-    // Group by contractor for better readability
     const byConName={};
     data.forEach(r=>{if(!byConName[r.con])byConName[r.con]=[];byConName[r.con].push(r);});
-    Object.entries(byConName).sort((a,b)=>a[0].localeCompare(b[0],'ar')).forEach(([cname,rows])=>{
-      const conDebt=rows.reduce((a,r)=>a+(r.qty>0?r.qty:0),0);
-      rows.forEach(r=>{
+    Object.entries(byConName).sort((a,b)=>a[0].localeCompare(b[0],'ar')).forEach(([cname,crows])=>{
+      const con_id=crows[0]?.con_id;
+      const otherSites=con_id&&conOtherSites[con_id]?conOtherSites[con_id]:[];
+      const otherBadge=otherSites.length>0
+        ?`<span title="له تعاملات في: ${otherSites.join('، ')}" style="display:inline-block;background:#f59e0b;color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-right:4px;cursor:help">🔁 ${otherSites.length} موقع آخر</span>`
+        :'';
+      crows.forEach(r=>{
+        if(r.noMovements){
+          desk+=`<tr style="opacity:.55"><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong> ${otherBadge}</td><td style="color:var(--text3);font-style:italic">لا توجد حركات</td><td style="color:var(--text3)">0 — متصفي</td></tr>`;
+          mob+=`<div class="mob-card-item" style="opacity:.55">
+            <div class="mob-card-header">
+              <div>
+                <div class="mob-card-title">${r.con||'—'} ${otherBadge}</div>
+                <div class="mob-card-sub">${r.site||'—'} · لا توجد حركات</div>
+              </div>
+              <div style="text-align:left">
+                <div style="font-size:11px;color:var(--text3)">⚪ متصفي</div>
+                <div style="font-size:20px;font-weight:900;color:var(--text3);margin-top:2px">0</div>
+              </div>
+            </div>
+          </div>`;
+          return;
+        }
         const c=r.qty>0?'var(--red2)':r.qty<0?'var(--green2)':'var(--text3)';
         const lbl=r.qty>0?'دين عليه':r.qty<0?'له فضل':'متصفي';
         const ico=r.qty>0?'🔴':r.qty<0?'🟢':'⚪';
-        desk+=`<tr><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong></td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900">${Math.abs(r.qty).toLocaleString('ar')} — ${lbl}</td></tr>`;
+        desk+=`<tr><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong> ${otherBadge}</td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900">${Math.abs(r.qty).toLocaleString('ar')} — ${lbl}</td></tr>`;
         mob+=`<div class="mob-card-item">
           <div class="mob-card-header">
             <div>
-              <div class="mob-card-title">${r.con||'—'}</div>
+              <div class="mob-card-title">${r.con||'—'} ${otherBadge}</div>
               <div class="mob-card-sub">${r.item||'—'} · ${r.site||'—'}</div>
             </div>
             <div style="text-align:left">
