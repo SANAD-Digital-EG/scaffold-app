@@ -909,7 +909,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
       <div class="nav-section">الحركات</div>
       <div class="nav-item" onclick="go('mv-main')" id="n-mv-main"><span class="ico">🏭</span> مع المخزن الرئيسي</div>
-      <div class="nav-item" onclick="go('mv-internal')" id="n-mv-internal"><span class="ico">👷</span> حركة مقاول داخلية</div>
+      <div class="nav-item" onclick="go('mv-internal')" id="n-mv-internal"><span class="ico">🏗️</span> حركة داخلية</div>
       <div class="nav-item" onclick="go('mv-transfer')" id="n-mv-transfer"><span class="ico">↔️</span> تحويل بين مواقع</div>
       <div class="nav-item" onclick="go('mv-log')" id="n-mv-log"><span class="ico">🔄</span> سجل الحركات</div>
 
@@ -1111,15 +1111,19 @@ tr:hover td{background:rgba(255,255,255,.02);}
         </div>
       </div>
 
-      <!-- ══ MOVEMENT: INTERNAL (CONTRACTOR) ══ -->
+      <!-- ══ MOVEMENT: INTERNAL ══ -->
       <div class="page" id="page-mv-internal">
-        <div class="page-title">👷 حركة مقاول داخلية</div>
+        <div class="page-title">🏗️ حركة داخلية من المخزن</div>
+
+        <!-- فلتر تاريخ السجل -->
         <div class="date-filter-bar">
-            <label>من:</label><input type="date" id="mi-log-from" onchange="loadContractorLog()">
-            <label>إلى:</label><input type="date" id="mi-log-to" onchange="loadContractorLog()">
-            <button class="dfb-clear" onclick="clearDateFilter('mi-log','loadContractorLog')">↺ كل الوقت</button>
-          </div>
-          <div class="card" style="padding:24px">
+          <label>من:</label><input type="date" id="mi-log-from" onchange="loadContractorLog()">
+          <label>إلى:</label><input type="date" id="mi-log-to" onchange="loadContractorLog()">
+          <button class="dfb-clear" onclick="clearDateFilter('mi-log','loadContractorLog')">↺ كل الوقت</button>
+        </div>
+
+        <!-- فورم الحركة -->
+        <div class="card" style="padding:24px">
           <div class="form-section-title">📋 بيانات الحركة</div>
           <div class="form-grid">
             <div class="fg"><label>التاريخ</label><input type="date" id="mi-date"></div>
@@ -1127,26 +1131,38 @@ tr:hover td{background:rgba(255,255,255,.02);}
               <label>الموقع</label>
               <select id="mi-site" onchange="loadSiteContractors('mi');loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الموقع</option></select>
             </div>
-            <div class="fg" id="mi-contractor-wrap"><label>المقاول</label><select id="mi-contractor" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر المقاول</option></select></div>
-            <div class="fg"><label>الصنف</label><select id="mi-item" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الصنف</option></select></div>
             <div class="fg">
               <label>نوع الحركة</label>
-              <select id="mi-type" onchange="toggleMiContractor()">
+              <select id="mi-type" onchange="toggleMiFields()">
                 <option value="صادر">📤 صادر للمقاول (دين عليه)</option>
                 <option value="وارد">📥 وارد من المقاول (سداد)</option>
-                <option value="مرتجع">🔄 مرتجع جزئي</option>
-                <option value="صرف موقع">🏗️ صرف موقع (أعمال الشركة)</option>
+                <option value="مرتجع">🔄 مرتجع جزئي من مقاول</option>
+                <option value="صرف موقع">🏗️ صرف لأعمال الموقع</option>
               </select>
             </div>
+            <!-- حقل المقاول — يظهر للأنواع المرتبطة بمقاول -->
+            <div class="fg" id="mi-contractor-wrap">
+              <label>المقاول</label>
+              <select id="mi-contractor" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر المقاول</option></select>
+            </div>
+            <!-- حقل وصف الأعمال — يظهر فقط لصرف موقع -->
+            <div class="fg" id="mi-works-wrap" style="display:none">
+              <label>وصف الأعمال</label>
+              <input type="text" id="mi-works-desc" placeholder="مثال: سقالات واجهة شمالية، أعمال سقف الدور الثالث...">
+            </div>
+            <div class="fg"><label>الصنف</label><select id="mi-item" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الصنف</option></select></div>
             <div class="fg"><label>الكمية</label><input type="number" id="mi-qty" min="1" placeholder="0" oninput="checkQtyWarn('mi')"></div>
           </div>
-          <!-- مربع الرصيد الشامل قبل الحركة (مقاول) -->
+
+          <!-- رصيد قبل وبعد الصرف -->
           <div id="mi-pre-bal" style="display:none;margin:12px 0 0"></div>
 
-          <!-- تنبيه الكمية (مقاول) -->
-          <div id="mi-qty-warn" style="display:none;margin:8px 0;padding:10px 14px;background:rgba(248,113,113,.12);border:1px solid var(--red2);border-radius:10px;font-size:13px;color:var(--red2);font-weight:700"></div>
+          <!-- تحذير الكمية -->
+          <div id="mi-qty-warn" style="display:none;margin:8px 0;padding:12px 16px;background:rgba(248,113,113,.12);border:1px solid var(--red2);border-radius:10px;font-size:13px;color:var(--red2);font-weight:700;text-align:center">
+            ⚠️ الكمية المطلوبة أكبر من الرصيد المتاح في المخزن!
+          </div>
 
-          <div class="att-upload-wrap" id="mi-att-wrap">
+          <div class="att-upload-wrap" id="mi-att-wrap" style="margin-top:14px">
             <label class="att-upload-label" for="mi-att-input">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
               <span>📎 إرفاق صورة أو PDF مع الحركة</span>
@@ -1154,15 +1170,15 @@ tr:hover td{background:rgba(255,255,255,.02);}
             <input type="file" id="mi-att-input" accept="image/*,.pdf" onchange="previewAtt('mi')">
             <div id="mi-att-preview" style="display:none"></div>
           </div>
-          <div class="fg" style="margin-top:14px"><label>ملاحظات / سبب الخصم</label><textarea id="mi-note" rows="2" placeholder="ملاحظات أو سبب الخصم..."></textarea></div>
+          <div class="fg" style="margin-top:14px"><label>ملاحظات إضافية</label><textarea id="mi-note" rows="2" placeholder="ملاحظات..."></textarea></div>
           <div class="form-actions">
             <button class="btn btn-primary" onclick="saveMvInternalConfirm()">💾 حفظ الحركة</button>
             <button class="btn btn-ghost" onclick="resetForm('mi')">إعادة تعيين</button>
           </div>
         </div>
 
-        <!-- دفتري: رصيد المقاول/الموقع/الصنف -->
-        <div id="mv-daftary" style="display:none" class="card" style="border:2px solid var(--amber)">
+        <!-- دفتري: رصيد الصنف مع المقاول -->
+        <div id="mv-daftary" style="display:none" class="card">
           <div class="card-header" style="flex-wrap:wrap;gap:8px">
             <h3>📒 الدفتري — رصيد الصنف مع المقاول في الموقع</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1179,10 +1195,10 @@ tr:hover td{background:rgba(255,255,255,.02);}
           <div id="cbp-wrap"></div>
         </div>
 
-        <!-- سجل حركات المقاول -->
+        <!-- سجل الحركات الداخلية (مقاولين + أعمال موقع) -->
         <div class="card" style="margin-top:16px">
           <div class="card-header" style="flex-wrap:wrap;gap:8px">
-            <h3>📋 سجل حركات المقاولين</h3>
+            <h3>📋 سجل الحركات الداخلية</h3>
             <button class="btn btn-sm" onclick="downloadConLogPdf()" style="background:#25D366;color:#fff;font-weight:700;font-size:12px">📤 PDF / واتساب</button>
           </div>
           <div id="con-log-wrap"><div class="loading"><div class="spinner"></div></div></div>
@@ -2494,15 +2510,99 @@ async function loadContractorLog(){
   if(!wrap)return;
   wrap.innerHTML='<div class="loading"><div class="spinner"></div></div>';
   try{
-    let p='/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null&order=movement_date.desc,created_at.desc&limit=200';
     const from=document.getElementById('mi-log-from')?.value;
     const to=document.getElementById('mi-log-to')?.value;
-    if(from)p+=`&movement_date=gte.${from}`;
-    if(to)p+=`&movement_date=lte.${to}`;
-    if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
-    const rows=await GET(p)||[];
-    wrap.innerHTML=renderMvTable(rows,false,true);
+    let dateQ='';
+    if(from)dateQ+=`&movement_date=gte.${from}`;
+    if(to)dateQ+=`&movement_date=lte.${to}`;
+    const siteQ=(ROLE!=='admin'&&SITE_ID)?`&site_id=eq.${SITE_ID}`:'';
+    // جلب حركات المقاولين (direction=داخلي أو contractor_id not null)
+    let p1=`/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&direction=eq.داخلي&order=movement_date.desc,created_at.desc&limit=150${dateQ}${siteQ}`;
+    // جلب صرف الأعمال (movement_type=صرف موقع)
+    let p2=`/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&movement_type=eq.صرف موقع&order=movement_date.desc,created_at.desc&limit=150${dateQ}${siteQ}`;
+    const [r1,r2]=await Promise.all([GET(p1)||[],GET(p2)||[]]);
+    const rows=[...r1,...r2].sort((a,b)=>b.movement_date>a.movement_date?1:-1);
+    if(!rows.length){wrap.innerHTML='<div class="empty-state">لا توجد حركات داخلية في هذه الفترة</div>';return;}
+    wrap.innerHTML=renderInternalLog(rows);
   }catch(e){wrap.innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
+}
+
+function renderInternalLog(rows){
+  const f=n=>n.toLocaleString('ar-EG');
+  // إحصاء الإجماليات
+  let totalConOut=0,totalConIn=0,totalSiteWd=0;
+  rows.forEach(r=>{
+    const mt=(r.movement_type||'').trim();
+    const q=r.quantity||0;
+    if(mt==='صرف موقع') totalSiteWd+=q;
+    else if(mt==='صادر'||mt==='خصم'||mt.includes('صادر')) totalConOut+=q;
+    else if(mt==='وارد'||mt==='مرتجع') totalConIn+=q;
+  });
+  const totalField=(totalConOut-totalConIn)+totalSiteWd;
+  let html=`
+  <div class="summary-row" style="margin-bottom:16px">
+    <div class="summary-card" style="background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.3)">
+      <div class="sc-label">👷 صادر للمقاولين</div>
+      <div class="sc-val" style="color:var(--amber)">${f(totalConOut)}</div>
+    </div>
+    <div class="summary-card" style="background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3)">
+      <div class="sc-label">↩️ مرتجع من المقاولين</div>
+      <div class="sc-val" style="color:var(--green2)">${f(totalConIn)}</div>
+    </div>
+    <div class="summary-card" style="background:rgba(96,180,255,.1);border:1px solid rgba(96,180,255,.3)">
+      <div class="sc-label">🏗️ صرف أعمال موقع</div>
+      <div class="sc-val" style="color:var(--blue2)">${f(totalSiteWd)}</div>
+    </div>
+    <div class="summary-card" style="background:rgba(248,113,113,.12);border:2px solid var(--red2)">
+      <div class="sc-label">🔴 إجمالي على الأرض</div>
+      <div class="sc-val" style="color:var(--red2);font-size:28px;font-weight:900">${f(totalField)}</div>
+    </div>
+  </div>
+  <div class="desk-table"><table>
+    <thead><tr>
+      <th>التاريخ</th><th>الموقع</th><th>الصنف</th>
+      <th>النوع</th><th>المقاول / الأعمال</th>
+      <th>الكمية</th><th>ملاحظات</th>
+    </tr></thead><tbody>`;
+  let mob='<div class="mob-card-list">';
+  rows.forEach(r=>{
+    const mt=(r.movement_type||'').trim();
+    const isSiteWd=mt==='صرف موقع';
+    const isSadar=!isSiteWd&&(mt==='صادر'||mt==='خصم'||mt.includes('صادر'));
+    const isRadd=!isSiteWd&&(mt==='وارد'||mt==='مرتجع');
+    const qty=r.quantity||0;
+    const party=isSiteWd
+      ? `<span style="color:var(--blue2);font-size:12px">🏗️ ${(r.note||'').replace('[صرف موقع] ','').split(' — ')[0]||'أعمال موقع'}</span>`
+      : `<span style="color:var(--amber);font-size:12px">👷 ${r.contractor?.name||'—'}</span>`;
+    const badgeColor=isSiteWd?'#1565c0':isSadar?'#4a1010':'#1a4d2e';
+    const badgeText=isSiteWd?'🏗️ صرف أعمال':isSadar?'📤 صادر مقاول':'📥 وارد مقاول';
+    const amtColor=isSiteWd?'var(--blue2)':isSadar?'var(--amber)':'var(--green2)';
+    const noteClean=isSiteWd?(r.note||'').replace('[صرف موقع] ',''):(r.note||'—');
+    html+=`<tr>
+      <td>${r.movement_date||'—'}</td>
+      <td>${r.site?.name||'—'}</td>
+      <td>${r.item?.name||'—'}</td>
+      <td><span class="badge" style="background:${badgeColor};color:${amtColor};border:1px solid ${amtColor};font-size:11px">${badgeText}</span></td>
+      <td>${party}</td>
+      <td style="color:${amtColor};font-weight:900;font-size:15px">${f(qty)}</td>
+      <td style="font-size:11px;color:var(--text3)">${noteClean}</td>
+    </tr>`;
+    mob+=`<div class="mob-card-item">
+      <div class="mob-card-header">
+        <div>
+          <div class="mob-card-title">${r.movement_date||'—'} — ${r.site?.name||''}</div>
+          <div class="mob-card-sub">${badgeText}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">${r.item?.name||''} ${isSiteWd?`· ${(r.note||'').replace('[صرف موقع] ','').split(' — ')[0]}`:`· ${r.contractor?.name||''}`}</div>
+        </div>
+        <div style="text-align:left">
+          <div style="font-size:22px;font-weight:900;color:${amtColor}">${f(qty)}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+='</tbody></table></div>';
+  mob+='</div>';
+  return html+mob;
 }
 
 async function loadMvDaftary(){
@@ -2651,20 +2751,27 @@ async function saveMvInternal(){
   const qty=parseInt(document.getElementById('mi-qty').value);
   const date=document.getElementById('mi-date').value;
   const note=document.getElementById('mi-note').value.trim();
+  const worksDesc=(document.getElementById('mi-works-desc')?.value||'').trim();
   const isSiteWithdrawal = type==='صرف موقع';
-  if(!siteId||(!isSiteWithdrawal&&!conId)||!itemId||!qty||!date){toast('يرجى ملء جميع الحقول','err');return;}
+  if(!siteId||!itemId||!qty||!date){toast('يرجى ملء جميع الحقول','err');return;}
+  if(!isSiteWithdrawal&&!conId){toast('يرجى اختيار المقاول','err');return;}
+  if(isSiteWithdrawal&&!worksDesc){toast('يرجى كتابة وصف الأعمال','err');return;}
   try{
     const attUrl = await uploadAttachment('mi');
+    // وصف الأعمال يتحفظ في الـ note مع علامة مميزة
+    const finalNote = isSiteWithdrawal
+      ? `[صرف موقع] ${worksDesc}${note?` — ${note}`:''}`
+      : (note||null);
     await POST('/rest/v1/movements',[{
       site_id:siteId,item_id:itemId,
       movement_type: isSiteWithdrawal ? 'صرف موقع' : type,
       quantity:qty,movement_date:date,
-      note:note||null,
+      note:finalNote,
       direction: isSiteWithdrawal ? 'رئيسي' : 'داخلي',
       contractor_id: isSiteWithdrawal ? null : conId,
       attachment_url:attUrl||null
     }]);
-    toastSound(isSiteWithdrawal ? `تم تسجيل صرف موقع ✅` : `تم تسجيل ${type} داخلي للمقاول ✅`,'ok');
+    toastSound(isSiteWithdrawal ? `تم تسجيل صرف الأعمال ✅` : `تم تسجيل ${type} للمقاول ✅`,'ok');
     resetForm('mi');
     if(!isSiteWithdrawal) showContractorBalance(conId);
     loadDash();
@@ -3542,13 +3649,20 @@ function go(name){
 }
 
 // ══════════════ MM DESTINATION LOGIC ══════════════
-function toggleMiContractor(){
+function toggleMiFields(){
   const type = document.getElementById('mi-type').value;
-  const wrap = document.getElementById('mi-contractor-wrap');
-  if(!wrap) return;
-  const isSite = type === 'صرف موقع';
-  wrap.style.display = isSite ? 'none' : '';
-  if(isSite){ document.getElementById('mi-contractor').value=''; }
+  const conWrap   = document.getElementById('mi-contractor-wrap');
+  const worksWrap = document.getElementById('mi-works-wrap');
+  if(!conWrap||!worksWrap) return;
+  const isSiteWd = type === 'صرف موقع';
+  conWrap.style.display   = isSiteWd ? 'none' : '';
+  worksWrap.style.display = isSiteWd ? '' : 'none';
+  if(isSiteWd){
+    document.getElementById('mi-contractor').value='';
+  } else {
+    document.getElementById('mi-works-desc').value='';
+  }
+  showPreMvBalance('mi');
 }
 
 function toggleMmDestination(){
@@ -4932,6 +5046,46 @@ async function showPreMvBalance(prefix){
     const f=n=>n.toLocaleString('ar-EG');
     const c=n=>n>0?'var(--green2)':n<0?'var(--red2)':'var(--text3)';
 
+    // للصفحة الداخلية (mi): عرض مميز بقبل/بعد الصرف
+    if(prefix==='mi'){
+      const qty=parseInt(document.getElementById('mi-qty')?.value)||0;
+      const type=(document.getElementById('mi-type')?.value||'').trim();
+      const isSadar=type==='صادر'||type==='صرف موقع'||type==='خصم';
+      const isRadd=type==='وارد'||type==='مرتجع';
+      let afterBal=netWh;
+      if(isSadar&&qty>0) afterBal=netWh-qty;
+      else if(isRadd&&qty>0) afterBal=netWh+qty;
+      const shortfall=isSadar&&qty>0&&qty>netWh;
+      wrap.innerHTML=`
+      <div style="border-radius:14px;overflow:hidden;border:2px solid ${shortfall?'var(--red2)':'rgba(96,180,255,.3)'};margin-top:8px">
+        <div style="background:rgba(96,180,255,.12);padding:10px 16px;font-size:13px;font-weight:800;color:var(--amber);display:flex;justify-content:space-between;align-items:center">
+          <span>📊 ${itemName} — ${siteName}</span>
+          <span style="font-size:10px;color:var(--text3);font-weight:400">رصيد المخزن</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr${conId?' 1fr':''}">
+          <div style="padding:12px 16px;border-left:1px solid rgba(255,255,255,.08);text-align:center">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">🏭 الرصيد الحالي</div>
+            <div style="font-size:24px;font-weight:900;color:${netWh>0?'var(--blue2)':netWh<0?'var(--red2)':'var(--text3)'}">${f(netWh)}</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px">قبل الحركة</div>
+          </div>
+          <div style="padding:12px 16px;border-left:1px solid rgba(255,255,255,.08);text-align:center;background:rgba(240,165,0,.06)">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">${isSadar?'📤 بعد الصرف':'📥 بعد الإضافة'}</div>
+            <div style="font-size:24px;font-weight:900;color:${afterBal>0?'var(--green2)':afterBal<0?'var(--red2)':'var(--text3)'}">${f(afterBal)}</div>
+            <div style="font-size:10px;color:${shortfall?'var(--red2)':'var(--text3)'};margin-top:3px">${shortfall?'⚠️ عجز!':'بعد الحركة'}</div>
+          </div>
+          <div style="padding:12px 16px;border-left:1px solid rgba(255,255,255,.08);text-align:center">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">🏗️ على الأرض</div>
+            <div style="font-size:24px;font-weight:900;color:${conAllBal>0?'var(--amber)':'var(--text3)'}">${f(conAllBal)}</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px">مقاولين + أعمال</div>
+          </div>
+          ${conId?`<div style="padding:12px 16px;text-align:center;background:rgba(240,165,0,.07)">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">👤 دين ${conName}</div>
+            <div style="font-size:22px;font-weight:900;color:${conBal>0?'var(--red2)':conBal===0?'var(--green2)':'var(--amber)'}">${f(conBal)}</div>
+            <div style="font-size:10px;color:${conBal>0?'var(--red2)':conBal===0?'var(--green2)':'var(--amber)'};">${conBal>0?'دين عليه':conBal===0?'✅ متصفي':'⚠️ له فضل'}</div>
+          </div>`:''}
+        </div>
+      </div>`;
+    } else {
     wrap.innerHTML=`
     <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(96,180,255,.3);margin-top:4px">
       <div style="background:rgba(96,180,255,.12);padding:8px 14px;font-size:12px;font-weight:800;color:var(--amber);display:flex;justify-content:space-between;align-items:center">
@@ -4961,6 +5115,7 @@ async function showPreMvBalance(prefix){
         </div>`:''}
       </div>
     </div>`;
+    }
     // تحديث تنبيه الكمية لو كانت مكتوبة
     checkQtyWarn(prefix);
   }catch(e){wrap.innerHTML='<span style="color:var(--red2)">خطأ في تحميل الرصيد</span>';}
@@ -4977,7 +5132,7 @@ function checkQtyWarn(prefix){
   if(!bal||qty<=0||!type){warnEl.style.display='none';return;}
 
   // هل الحركة صادرة (تخصم من المخزن أو تزيد دين المقاول)؟
-  const isOut=(type==='صادر'||type==='خصم'||(prefix==='mi'&&type==='صادر'));
+  const isOut=(type==='صادر'||type==='خصم'||type==='صرف موقع');
   if(!isOut){warnEl.style.display='none';return;}
 
   // للرئيسي: قارن بالرصيد الفعلي للمخزن
