@@ -2948,8 +2948,8 @@ async function loadContractorsBal(){
       if(!r.contractor_id)return;
       const k=`${r.contractor_id}|${r.item_id}`;
       if(!bal[k])bal[k]={site:r.site?.name,con:r.contractor?.name,con_id:r.contractor_id,item:r.item?.name,qty:0};
-      if(r.movement_type==='withdrawal'||r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].qty+=(r.quantity||0);
-      else if(r.movement_type==='return'||r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].qty-=(r.quantity||0);
+      if(['withdrawal','صادر','خصم','صادر للمقاول (دين عليه)'].includes(r.movement_type))bal[k].qty+=(r.quantity||0);
+      else if(['return','وارد','مرتجع','وارد مرتجع مقاول (رد عليه)'].includes(r.movement_type))bal[k].qty-=(r.quantity||0);
     });
 
     // 6) إضافة المقاولين بدون حركات في الموقع (يظهرون بـ 0)
@@ -3094,8 +3094,8 @@ function renderCbDetail(){
     if(!r.contractor_id)return;
     const k=`${r.contractor_id}|${r.item_id}`;
     if(!bal[k])bal[k]={con:r.contractor?.name||'—',item:r.item?.name||'—',mashoubat:0,mortagaat:0};
-    if(r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].mashoubat+=(r.quantity||0);
-    else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].mortagaat+=(r.quantity||0);
+    if(['withdrawal','صادر','خصم','صادر للمقاول (دين عليه)'].includes(r.movement_type))bal[k].mashoubat+=(r.quantity||0);
+    else if(['return','وارد','مرتجع','وارد مرتجع مقاول (رد عليه)'].includes(r.movement_type))bal[k].mortagaat+=(r.quantity||0);
   });
   const data=Object.values(bal).map(r=>({...r,rased:r.mashoubat-r.mortagaat}));
   data.sort((a,b)=>a.con.localeCompare(b.con,'ar')||a.item.localeCompare(b.item,'ar'));
