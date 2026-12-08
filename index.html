@@ -430,6 +430,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:800;letter-spacing:.3px;}
 .badge-وارد{background:#1a4d2e;color:#4ade80;border:1.5px solid #22c55e;}
 .badge-صادر{background:#4a1010;color:#ff7070;border:1.5px solid #ef4444;}
+.badge-صرف\ موقع{background:#1a2e1a;color:#86efac;border:1.5px solid #4ade80;}
 .badge-مرتجع{background:#0f2d4a;color:#60b4ff;border:1.5px solid #3b82f6;}
 .badge-تسوية{background:#3d2a00;color:#fbbf24;border:1.5px solid #f59e0b;}
 .badge-تحويل{background:#2d1a4a;color:#c084fc;border:1.5px solid #a855f7;}
@@ -1126,14 +1127,15 @@ tr:hover td{background:rgba(255,255,255,.02);}
               <label>الموقع</label>
               <select id="mi-site" onchange="loadSiteContractors('mi');loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الموقع</option></select>
             </div>
-            <div class="fg"><label>المقاول</label><select id="mi-contractor" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر المقاول</option></select></div>
+            <div class="fg" id="mi-contractor-wrap"><label>المقاول</label><select id="mi-contractor" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر المقاول</option></select></div>
             <div class="fg"><label>الصنف</label><select id="mi-item" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الصنف</option></select></div>
             <div class="fg">
               <label>نوع الحركة</label>
-              <select id="mi-type">
+              <select id="mi-type" onchange="toggleMiContractor()">
                 <option value="صادر">📤 صادر للمقاول (دين عليه)</option>
                 <option value="وارد">📥 وارد من المقاول (سداد)</option>
                 <option value="مرتجع">🔄 مرتجع جزئي</option>
+                <option value="صرف موقع">🏗️ صرف موقع (أعمال الشركة)</option>
               </select>
             </div>
             <div class="fg"><label>الكمية</label><input type="number" id="mi-qty" min="1" placeholder="0" oninput="checkQtyWarn('mi')"></div>
@@ -2342,7 +2344,7 @@ async function loadDash(){
     if(!last||!last.length){
       actHtml='<div class="empty" style="padding:20px"><p>لا توجد حركات</p></div>';
     } else {
-      const colorMap={'وارد':'var(--green2)','صادر':'#ff7070','مرتجع':'var(--amber)','تحويل':'var(--blue2)','داخلي':'#c084fc','تسوية':'var(--text3)','خصم':'#ff7070'};
+      const colorMap={'وارد':'var(--green2)','صادر':'#ff7070','مرتجع':'var(--amber)','تحويل':'var(--blue2)','داخلي':'#c084fc','تسوية':'var(--text3)','خصم':'#ff7070','صرف موقع':'#86efac'};
       last.forEach(r=>{
         const col=colorMap[r.movement_type]||'var(--text3)';
         actHtml+=`<div class="activity-row">
@@ -2649,18 +2651,22 @@ async function saveMvInternal(){
   const qty=parseInt(document.getElementById('mi-qty').value);
   const date=document.getElementById('mi-date').value;
   const note=document.getElementById('mi-note').value.trim();
-  if(!siteId||!conId||!itemId||!qty||!date){toast('يرجى ملء جميع الحقول','err');return;}
+  const isSiteWithdrawal = type==='صرف موقع';
+  if(!siteId||(!isSiteWithdrawal&&!conId)||!itemId||!qty||!date){toast('يرجى ملء جميع الحقول','err');return;}
   try{
     const attUrl = await uploadAttachment('mi');
     await POST('/rest/v1/movements',[{
-      site_id:siteId,item_id:itemId,movement_type:type,
-      quantity:qty,movement_date:date,note:note||null,
-      direction:'داخلي',contractor_id:conId,
+      site_id:siteId,item_id:itemId,
+      movement_type: isSiteWithdrawal ? 'صرف موقع' : type,
+      quantity:qty,movement_date:date,
+      note:note||null,
+      direction: isSiteWithdrawal ? 'رئيسي' : 'داخلي',
+      contractor_id: isSiteWithdrawal ? null : conId,
       attachment_url:attUrl||null
     }]);
-    toastSound(`تم تسجيل ${type} داخلي للمقاول ✅`,'ok');
+    toastSound(isSiteWithdrawal ? `تم تسجيل صرف موقع ✅` : `تم تسجيل ${type} داخلي للمقاول ✅`,'ok');
     resetForm('mi');
-    showContractorBalance(conId);
+    if(!isSiteWithdrawal) showContractorBalance(conId);
     loadDash();
   }catch(e){toast('خطأ: '+e.message,'err');}
 }
@@ -2727,8 +2733,15 @@ async function loadInventory(){
     rows.forEach(r=>{
       const k=`${r.site_id}|${r.item_id}`;
       const isInternal=r.direction==='داخلي';
+      const isSiteWd=r.movement_type==='صرف موقع';
 
-      if(!isInternal){
+      if(isSiteWd){
+        // صرف موقع: يخصم من المخزن ويُضاف لرصيد في الأرض
+        if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
+        wh[k].qty-=(r.quantity||0);
+        if(!fd[k])fd[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
+        fd[k].qty+=(r.quantity||0);
+      } else if(!isInternal){
         // Warehouse movements
         if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
         if(['وارد','تسوية','افتتاحي','مرتجع','opening_balance'].includes(r.movement_type))wh[k].qty+=(r.quantity||0);
@@ -3529,6 +3542,15 @@ function go(name){
 }
 
 // ══════════════ MM DESTINATION LOGIC ══════════════
+function toggleMiContractor(){
+  const type = document.getElementById('mi-type').value;
+  const wrap = document.getElementById('mi-contractor-wrap');
+  if(!wrap) return;
+  const isSite = type === 'صرف موقع';
+  wrap.style.display = isSite ? 'none' : '';
+  if(isSite){ document.getElementById('mi-contractor').value=''; }
+}
+
 function toggleMmDestination(){
   const type = document.getElementById('mm-type').value;
   const wrap = document.getElementById('mm-dest-wrap');
@@ -4382,7 +4404,7 @@ function calcBalance(rows){
     const q=r.quantity||0;
     if(r.movement_type==='وارد'&&r.direction==='رئيسي') bal+=q;
     else if(r.movement_type==='مرتجع'||['افتتاحي','opening_balance'].includes(r.movement_type)||r.movement_type==='تسوية') bal+=q;
-    else if(r.movement_type==='صادر') bal-=q;
+    else if(r.movement_type==='صادر'||r.movement_type==='صرف موقع') bal-=q;
   });
   return bal;
 }
@@ -4438,7 +4460,7 @@ function renderRptBySite(rows){
     if(r.direction==='داخلي'){ if(r.movement_type==='صادر') s.intl+=q; return; }
     if(r.direction==='تحويل'){ if(r.movement_type==='صادر') s.tr+=q; return; }
     if(r.movement_type==='وارد'||['افتتاحي','opening_balance'].includes(r.movement_type)) s.inn+=q;
-    else if(r.movement_type==='صادر') s.out+=q;
+    else if(r.movement_type==='صادر'||r.movement_type==='صرف موقع') s.out+=q;
     else if(r.movement_type==='مرتجع') s.ret+=q;
   });
 
@@ -4478,7 +4500,7 @@ function renderRptByItem(rows){
     if(r.direction==='داخلي'){ if(r.movement_type==='صادر') s.intl+=q; return; }
     if(r.direction==='تحويل') return;
     if(r.movement_type==='وارد'||['افتتاحي','opening_balance'].includes(r.movement_type)) s.inn+=q;
-    else if(r.movement_type==='صادر') s.out+=q;
+    else if(r.movement_type==='صادر'||r.movement_type==='صرف موقع') s.out+=q;
     else if(r.movement_type==='مرتجع') s.ret+=q;
   });
 
@@ -4881,7 +4903,7 @@ async function showPreMvBalance(prefix){
       // استثني الحركات المقاولين من حساب المخزن
       if(r.direction==='داخلي'||r.contractor_id) return;
       if(mt==='وارد'||['افتتاحي','opening_balance'].includes(mt)||mt==='مرتجع'||mt==='تسوية') whBal+=q;
-      else if(mt==='صادر') whBal-=q;
+      else if(mt==='صادر'||mt==='صرف موقع') whBal-=q;
     });
     // رصيد المقاولين الكلي لهذا الموقع والصنف (ما خرج لهم ولم يرجع)
     // حركة مقاول = direction='داخلي' OR contractor_id IS NOT NULL
@@ -4991,10 +5013,11 @@ async function saveMvMainConfirm(){
 async function saveMvInternalConfirm(){
   const qty=parseInt(document.getElementById('mi-qty').value)||0;
   const type=document.getElementById('mi-type').value;
+  const isSiteWithdrawal = type==='صرف موقع';
   const bal=_balCache['mi'];
   const conName=document.getElementById('mi-contractor');
   const conLabel=CONS.find(c=>c.id===conName?.value)?.name||'المقاول';
-  if(bal&&qty>0&&type==='صادر'){
+  if(!isSiteWithdrawal&&bal&&qty>0&&type==='صادر'){
     const afterConBal=bal.conBal+qty;
     const afterWh=bal.netWh-qty;
     const ok=confirm(`📋 ملخص الحركة:\n\n👷 دين ${conLabel}:\n   قبل: ${bal.conBal.toLocaleString('ar-EG')}\n   بعد: ${afterConBal.toLocaleString('ar-EG')}\n\n🏭 صافي المخزن:\n   قبل: ${bal.netWh.toLocaleString('ar-EG')}\n   بعد: ${afterWh.toLocaleString('ar-EG')}${qty>bal.netWh?'\n\n⚠️ تحذير: سيحدث عجز في المخزن!':''}\n\nهل تريد المتابعة؟`);
@@ -6285,6 +6308,7 @@ async function loadInvDashboard(){
       } else {
         if(['وارد','تسوية','مرتجع'].includes(mt)) e.wh_in += q;
         else if(mt==='صادر') e.wh_out += q;
+        else if(mt==='صرف موقع'){ e.wh_out += q; e.con_out += q; }
       }
     });
 
