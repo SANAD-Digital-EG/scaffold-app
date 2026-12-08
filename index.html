@@ -1805,7 +1805,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.7.0';
+const APP_VER = 'v9.7.1';
 async function forceUpdate(){
   const btn=document.getElementById('update-btn');
   if(btn){btn.textContent='⏳';btn.disabled=true;}
@@ -2139,7 +2139,7 @@ async function showContractorBalance(conId){
   wrap.style.display='block';
   inner.innerHTML='<div class="loading"><div class="spinner"></div></div>';
   try{
-    const rows=await GET(`/rest/v1/movements?select=movement_type,quantity,item:item_id(name)&contractor_id=eq.${conId}&direction=eq.داخلي`)||[];
+    const rows=await GET(`/rest/v1/movements?select=movement_type,quantity,item_id,item:item_id(name)&contractor_id=eq.${conId}&contractor_id=not.is.null`)||[];
     const bal={};
     rows.forEach(r=>{
       const k=r.item_id||r.item?.name;
@@ -2398,7 +2398,7 @@ async function loadContractorLog(){
   if(!wrap)return;
   wrap.innerHTML='<div class="loading"><div class="spinner"></div></div>';
   try{
-    let p='/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&direction=eq.داخلي&order=movement_date.desc,created_at.desc&limit=200';
+    let p='/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null&order=movement_date.desc,created_at.desc&limit=200';
     const from=document.getElementById('mi-log-from')?.value;
     const to=document.getElementById('mi-log-to')?.value;
     if(from)p+=`&movement_date=gte.${from}`;
@@ -2900,7 +2900,7 @@ async function loadContractorsBal(){
   const summWrap=document.getElementById('cb-summary-wrap');
   if(summWrap)summWrap.innerHTML='';
   try{
-    let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,movement_date,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&direction=eq.داخلي';
+    let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,movement_date,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null';
     const cbFromD=document.getElementById('cb-from')?.value;
     const cbToD=document.getElementById('cb-to')?.value;
     if(cbFromD)p+=`&movement_date=gte.${cbFromD}`;
