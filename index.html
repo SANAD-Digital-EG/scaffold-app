@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>منظومة الشدة المعدنية — حسن القاضي</title>
+<title>منظومة الشدة المعدنية v13 — حسن القاضي</title>
 <!-- PWA -->
 <meta name="application-name" content="منظومة الشدة">
 <meta name="description" content="منظومة إدارة الشدة المعدنية والسقالات — حسن شريف القاضي">
@@ -430,6 +430,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:800;letter-spacing:.3px;}
 .badge-وارد{background:#1a4d2e;color:#4ade80;border:1.5px solid #22c55e;}
 .badge-صادر{background:#4a1010;color:#ff7070;border:1.5px solid #ef4444;}
+.badge-صرف\ موقع{background:#1a2e1a;color:#86efac;border:1.5px solid #4ade80;}
 .badge-مرتجع{background:#0f2d4a;color:#60b4ff;border:1.5px solid #3b82f6;}
 .badge-تسوية{background:#3d2a00;color:#fbbf24;border:1.5px solid #f59e0b;}
 .badge-تحويل{background:#2d1a4a;color:#c084fc;border:1.5px solid #a855f7;}
@@ -795,6 +796,31 @@ tr:hover td{background:rgba(255,255,255,.02);}
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.min.js"></script>
 
+<style id="ux13">
+/* ✨ إضاءة الأيقونات والأزرار */
+.nav-item .ico,.mob-nav-btn .ico,.kc-icon,.page-title,.mob-strip-ver{filter:drop-shadow(0 0 6px rgba(240,165,0,.7));}
+.nav-item.active .ico,.mob-nav-btn.active .ico{filter:drop-shadow(0 0 10px var(--amber)) brightness(1.25);animation:glowPulse 2.4s ease-in-out infinite;}
+.nav-item:hover .ico,.mob-nav-btn:hover .ico{filter:drop-shadow(0 0 10px var(--amber)) brightness(1.2);}
+.btn{box-shadow:0 0 10px rgba(240,165,0,.22);}
+.btn-primary{box-shadow:0 0 16px rgba(240,165,0,.6),inset 0 0 8px rgba(255,255,255,.2);}
+.btn-primary:hover{box-shadow:0 0 28px rgba(240,165,0,.95),inset 0 0 10px rgba(255,255,255,.3);}
+.btn-ghost{box-shadow:0 0 9px rgba(96,180,255,.3);border:1px solid rgba(96,180,255,.38);}
+.btn-ghost:hover{box-shadow:0 0 18px rgba(96,180,255,.7);}
+.btn-wa{box-shadow:0 0 14px rgba(37,211,102,.6);}
+[class*="btn-danger"],[class*="btn-red"]{box-shadow:0 0 14px rgba(248,113,113,.55);}
+.bal-tab,.rpt-tab{box-shadow:0 0 8px rgba(240,165,0,.18);}
+.bal-tab.active,.rpt-tab.active{box-shadow:0 0 16px rgba(240,165,0,.65);}
+.summary-card,.kpi-card{cursor:pointer;transition:box-shadow .18s,transform .18s;}
+.summary-card:hover,.kpi-card:hover{box-shadow:0 0 18px rgba(240,165,0,.55);transform:translateY(-2px);}
+.cf-active{outline:3px solid var(--amber);box-shadow:0 0 22px rgba(240,165,0,.85)!important;}
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 6px var(--amber)) brightness(1.15);}50%{filter:drop-shadow(0 0 14px var(--amber)) brightness(1.4);}}
+#fab-tools{position:fixed;left:14px;bottom:84px;z-index:350;display:none;flex-direction:column;gap:10px;}
+#fab-tools button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(240,165,0,.6);background:rgba(15,23,42,.92);font-size:22px;cursor:pointer;box-shadow:0 0 16px rgba(240,165,0,.75);transition:transform .15s,box-shadow .15s;}
+#fab-tools button:hover{transform:scale(1.1);box-shadow:0 0 26px rgba(240,165,0,1);}
+@media(min-width:900px){#fab-tools{bottom:22px;}}
+@media print{#fab-tools{display:none!important;}}
+@media(prefers-reduced-motion:reduce){.nav-item.active .ico,.mob-nav-btn.active .ico{animation:none;}}
+</style>
 </head>
 <body>
 
@@ -821,7 +847,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
     </div>
     <button class="login-btn" onclick="doLogin()">دخول إلى المنظومة</button>
     <div class="login-err" id="li-err"></div>
-    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v9.0.1</span></div>
+    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v13.0</span></div>
   </div>
 </div>
 
@@ -908,7 +934,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
       <div class="nav-section">الحركات</div>
       <div class="nav-item" onclick="go('mv-main')" id="n-mv-main"><span class="ico">🏭</span> مع المخزن الرئيسي</div>
-      <div class="nav-item" onclick="go('mv-internal')" id="n-mv-internal"><span class="ico">👷</span> حركة مقاول داخلية</div>
+      <div class="nav-item" onclick="go('mv-internal')" id="n-mv-internal"><span class="ico">🏗️</span> حركة داخلية</div>
       <div class="nav-item" onclick="go('mv-transfer')" id="n-mv-transfer"><span class="ico">↔️</span> تحويل بين مواقع</div>
       <div class="nav-item" onclick="go('mv-log')" id="n-mv-log"><span class="ico">🔄</span> سجل الحركات</div>
 
@@ -923,6 +949,8 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
       <div class="nav-section">التقارير</div>
       <div class="nav-item" onclick="go('reports')" id="n-reports"><span class="ico">📊</span> التقارير الدورية</div>
+      <div class="nav-item" onclick="go('daily-report')" id="n-daily-report"><span class="ico">📋</span> التقرير اليومي</div>
+      <div class="nav-item" onclick="go('inv-dashboard')" id="n-inv-dashboard"><span class="ico">📈</span> داشبورد المخزون</div>
       <div class="nav-section" id="adm-sec">الإدارة</div>
       <div class="nav-item" onclick="go('users-mgmt')" id="n-users-mgmt"><span class="ico">👥</span> المستخدمين</div>
       <div class="nav-item" onclick="go('sites-mgmt')" id="n-sites-mgmt"><span class="ico">📍</span> المواقع والمشرفين</div>
@@ -982,12 +1010,12 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
         <!-- KPI MEGA ROW -->
         <div class="kpi-mega" id="kpi-mega-row">
-          <div class="kpi-card c-amber" onclick="go('mv-main')" title="انتقل لحركة رئيسية"><div class="kc-glow"></div><span class="kc-icon">📥</span><div class="kc-val" id="k-in">—</div><div class="kc-lbl">إجمالي الوارد</div><div class="kc-delta" id="kd-in"></div></div>
-          <div class="kpi-card c-red" onclick="go('mv-log')" title="انتقل لسجل الحركات"><div class="kc-glow"></div><span class="kc-icon">📤</span><div class="kc-val" id="k-out">—</div><div class="kc-lbl">إجمالي الصادر</div><div class="kc-delta" id="kd-out"></div></div>
-          <div class="kpi-card c-green" onclick="go('mv-log')" title="انتقل لسجل الحركات"><div class="kc-glow"></div><span class="kc-icon">🔄</span><div class="kc-val" id="k-ret">—</div><div class="kc-lbl">مرتجع</div></div>
-          <div class="kpi-card c-blue" onclick="go('mv-transfer')" title="انتقل للتحويلات"><div class="kc-glow"></div><span class="kc-icon">↔️</span><div class="kc-val" id="k-tr">—</div><div class="kc-lbl">تحويلات</div></div>
-          <div class="kpi-card c-purple" onclick="go('mv-internal')" title="انتقل لحركة مقاولين"><div class="kc-glow"></div><span class="kc-icon">👷</span><div class="kc-val" id="k-int">—</div><div class="kc-lbl">حركات مقاولين</div></div>
-          <div class="kpi-card c-teal" onclick="go('mv-log')" title="انتقل لسجل الحركات"><div class="kc-glow"></div><span class="kc-icon">📋</span><div class="kc-val" id="k-ded">—</div><div class="kc-lbl">مذكرات خصم</div></div>
+          <div class="kpi-card c-amber" onclick="goLog('وارد','')" title="عرض حركات الوارد فقط"><div class="kc-glow"></div><span class="kc-icon">📥</span><div class="kc-val" id="k-in">—</div><div class="kc-lbl">إجمالي الوارد</div><div class="kc-delta" id="kd-in"></div></div>
+          <div class="kpi-card c-red" onclick="goLog('صادر','')" title="عرض حركات الصادر فقط"><div class="kc-glow"></div><span class="kc-icon">📤</span><div class="kc-val" id="k-out">—</div><div class="kc-lbl">إجمالي الصادر</div><div class="kc-delta" id="kd-out"></div></div>
+          <div class="kpi-card c-green" onclick="goLog('مرتجع','')" title="عرض المرتجعات فقط"><div class="kc-glow"></div><span class="kc-icon">🔄</span><div class="kc-val" id="k-ret">—</div><div class="kc-lbl">مرتجع</div></div>
+          <div class="kpi-card c-blue" onclick="goLog('','تحويل')" title="عرض التحويلات فقط"><div class="kc-glow"></div><span class="kc-icon">↔️</span><div class="kc-val" id="k-tr">—</div><div class="kc-lbl">تحويلات</div></div>
+          <div class="kpi-card c-purple" onclick="goLog('','داخلي')" title="عرض حركات المقاولين فقط"><div class="kc-glow"></div><span class="kc-icon">👷</span><div class="kc-val" id="k-int">—</div><div class="kc-lbl">حركات مقاولين</div></div>
+          <div class="kpi-card c-teal" onclick="goLog('خصم','')" title="عرض مذكرات الخصم فقط"><div class="kc-glow"></div><span class="kc-icon">📋</span><div class="kc-val" id="k-ded">—</div><div class="kc-lbl">مذكرات خصم</div></div>
         </div>
 
         <!-- DASH GRID: top items + activity -->
@@ -1108,15 +1136,19 @@ tr:hover td{background:rgba(255,255,255,.02);}
         </div>
       </div>
 
-      <!-- ══ MOVEMENT: INTERNAL (CONTRACTOR) ══ -->
+      <!-- ══ MOVEMENT: INTERNAL ══ -->
       <div class="page" id="page-mv-internal">
-        <div class="page-title">👷 حركة مقاول داخلية</div>
+        <div class="page-title">🏗️ حركة داخلية من المخزن</div>
+
+        <!-- فلتر تاريخ السجل -->
         <div class="date-filter-bar">
-            <label>من:</label><input type="date" id="mi-log-from" onchange="loadContractorLog()">
-            <label>إلى:</label><input type="date" id="mi-log-to" onchange="loadContractorLog()">
-            <button class="dfb-clear" onclick="clearDateFilter('mi-log','loadContractorLog')">↺ كل الوقت</button>
-          </div>
-          <div class="card" style="padding:24px">
+          <label>من:</label><input type="date" id="mi-log-from" onchange="loadContractorLog()">
+          <label>إلى:</label><input type="date" id="mi-log-to" onchange="loadContractorLog()">
+          <button class="dfb-clear" onclick="clearDateFilter('mi-log','loadContractorLog')">↺ كل الوقت</button>
+        </div>
+
+        <!-- فورم الحركة -->
+        <div class="card" style="padding:24px">
           <div class="form-section-title">📋 بيانات الحركة</div>
           <div class="form-grid">
             <div class="fg"><label>التاريخ</label><input type="date" id="mi-date"></div>
@@ -1124,25 +1156,38 @@ tr:hover td{background:rgba(255,255,255,.02);}
               <label>الموقع</label>
               <select id="mi-site" onchange="loadSiteContractors('mi');loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الموقع</option></select>
             </div>
-            <div class="fg"><label>المقاول</label><select id="mi-contractor" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر المقاول</option></select></div>
-            <div class="fg"><label>الصنف</label><select id="mi-item" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الصنف</option></select></div>
             <div class="fg">
               <label>نوع الحركة</label>
-              <select id="mi-type">
+              <select id="mi-type" onchange="toggleMiFields()">
                 <option value="صادر">📤 صادر للمقاول (دين عليه)</option>
                 <option value="وارد">📥 وارد من المقاول (سداد)</option>
-                <option value="مرتجع">🔄 مرتجع جزئي</option>
+                <option value="مرتجع">🔄 مرتجع جزئي من مقاول</option>
+                <option value="صرف موقع">🏗️ صرف لأعمال الموقع</option>
               </select>
             </div>
+            <!-- حقل المقاول — يظهر للأنواع المرتبطة بمقاول -->
+            <div class="fg" id="mi-contractor-wrap">
+              <label>المقاول</label>
+              <select id="mi-contractor" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر المقاول</option></select>
+            </div>
+            <!-- حقل وصف الأعمال — يظهر فقط لصرف موقع -->
+            <div class="fg" id="mi-works-wrap" style="display:none">
+              <label>وصف الأعمال</label>
+              <input type="text" id="mi-works-desc" placeholder="مثال: سقالات واجهة شمالية، أعمال سقف الدور الثالث...">
+            </div>
+            <div class="fg"><label>الصنف</label><select id="mi-item" onchange="loadMvDaftary();showPreMvBalance('mi')"><option value="">اختر الصنف</option></select></div>
             <div class="fg"><label>الكمية</label><input type="number" id="mi-qty" min="1" placeholder="0" oninput="checkQtyWarn('mi')"></div>
           </div>
-          <!-- مربع الرصيد الشامل قبل الحركة (مقاول) -->
+
+          <!-- رصيد قبل وبعد الصرف -->
           <div id="mi-pre-bal" style="display:none;margin:12px 0 0"></div>
 
-          <!-- تنبيه الكمية (مقاول) -->
-          <div id="mi-qty-warn" style="display:none;margin:8px 0;padding:10px 14px;background:rgba(248,113,113,.12);border:1px solid var(--red2);border-radius:10px;font-size:13px;color:var(--red2);font-weight:700"></div>
+          <!-- تحذير الكمية -->
+          <div id="mi-qty-warn" style="display:none;margin:8px 0;padding:12px 16px;background:rgba(248,113,113,.12);border:1px solid var(--red2);border-radius:10px;font-size:13px;color:var(--red2);font-weight:700;text-align:center">
+            ⚠️ الكمية المطلوبة أكبر من الرصيد المتاح في المخزن!
+          </div>
 
-          <div class="att-upload-wrap" id="mi-att-wrap">
+          <div class="att-upload-wrap" id="mi-att-wrap" style="margin-top:14px">
             <label class="att-upload-label" for="mi-att-input">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
               <span>📎 إرفاق صورة أو PDF مع الحركة</span>
@@ -1150,15 +1195,15 @@ tr:hover td{background:rgba(255,255,255,.02);}
             <input type="file" id="mi-att-input" accept="image/*,.pdf" onchange="previewAtt('mi')">
             <div id="mi-att-preview" style="display:none"></div>
           </div>
-          <div class="fg" style="margin-top:14px"><label>ملاحظات / سبب الخصم</label><textarea id="mi-note" rows="2" placeholder="ملاحظات أو سبب الخصم..."></textarea></div>
+          <div class="fg" style="margin-top:14px"><label>ملاحظات إضافية</label><textarea id="mi-note" rows="2" placeholder="ملاحظات..."></textarea></div>
           <div class="form-actions">
             <button class="btn btn-primary" onclick="saveMvInternalConfirm()">💾 حفظ الحركة</button>
             <button class="btn btn-ghost" onclick="resetForm('mi')">إعادة تعيين</button>
           </div>
         </div>
 
-        <!-- دفتري: رصيد المقاول/الموقع/الصنف -->
-        <div id="mv-daftary" style="display:none" class="card" style="border:2px solid var(--amber)">
+        <!-- دفتري: رصيد الصنف مع المقاول -->
+        <div id="mv-daftary" style="display:none" class="card">
           <div class="card-header" style="flex-wrap:wrap;gap:8px">
             <h3>📒 الدفتري — رصيد الصنف مع المقاول في الموقع</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1175,10 +1220,10 @@ tr:hover td{background:rgba(255,255,255,.02);}
           <div id="cbp-wrap"></div>
         </div>
 
-        <!-- سجل حركات المقاول -->
+        <!-- سجل الحركات الداخلية (مقاولين + أعمال موقع) -->
         <div class="card" style="margin-top:16px">
           <div class="card-header" style="flex-wrap:wrap;gap:8px">
-            <h3>📋 سجل حركات المقاولين</h3>
+            <h3>📋 سجل الحركات الداخلية</h3>
             <button class="btn btn-sm" onclick="downloadConLogPdf()" style="background:#25D366;color:#fff;font-weight:700;font-size:12px">📤 PDF / واتساب</button>
           </div>
           <div id="con-log-wrap"><div class="loading"><div class="spinner"></div></div></div>
@@ -1412,6 +1457,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
             <button class="bal-tab active" onclick="switchBalTab('warehouse')" id="tab-warehouse">🏭 رصيد المخزن</button>
             <button class="bal-tab" onclick="switchBalTab('field')" id="tab-field">🏗️ رصيد في الأرض</button>
             <button class="bal-tab" onclick="switchBalTab('total')" id="tab-total">📊 أرصدة القطاع</button>
+            <button class="bal-tab" onclick="switchBalTab('unified')" id="tab-unified">📋 الجدول الموحد</button>
           </div>
           <button class="btn btn-primary btn-sm" onclick="go('mv-main')" style="white-space:nowrap">➕ حركة مخزن</button>
           <button class="btn btn-ghost btn-sm" onclick="go('mv-internal')" style="white-space:nowrap">➕ حركة مقاول</button>
@@ -1784,6 +1830,96 @@ tr:hover td{background:rgba(255,255,255,.02);}
         </div>
       </div>
 
+      <!-- ══ INVENTORY DASHBOARD PAGE ══ -->
+      <div class="page" id="page-inv-dashboard">
+        <div class="page-title">📈 داشبورد المخزون التفصيلي</div>
+
+        <!-- Filter Bar -->
+        <div class="card card-body" style="padding:18px 22px;margin-bottom:16px">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+            <div class="rpt-date-fg"><label>من</label><input type="date" id="idb-from" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit"></div>
+            <div class="rpt-date-fg"><label>إلى</label><input type="date" id="idb-to" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit"></div>
+            <div class="rpt-date-fg" style="min-width:200px">
+              <label>الموقع</label>
+              <select id="idb-site" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit;min-width:200px"><option value="">كل المواقع</option></select>
+            </div>
+            <div class="rpt-date-fg" style="min-width:160px">
+              <label>الصنف</label>
+              <select id="idb-item" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit;min-width:160px"><option value="">كل الأصناف</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="loadInvDashboard()">📈 تحديث</button>
+            <button class="btn btn-ghost" onclick="exportInvDashboard()" style="background:rgba(39,174,96,.12);border-color:rgba(39,174,96,.35);color:#2ecc71">⬇️ Excel</button>
+            <button class="btn btn-ghost" onclick="printInvDashboard()" style="background:rgba(220,50,50,.12);border-color:rgba(220,50,50,.35);color:#ff6b6b">📄 PDF</button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div id="idb-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px"></div>
+
+        <!-- Top 10 items chart (SVG) -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><h3>📊 أعلى 10 أصناف بالرصيد الحالي</h3></div>
+          <div id="idb-chart" style="padding:16px 20px;overflow-x:auto"></div>
+        </div>
+
+        <!-- Main unified table -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h3>📋 الجدول التفصيلي الموحد</h3>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="text" id="idb-search" oninput="filterInvDashboard()" placeholder="🔍 بحث..." style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit;font-size:13px;width:160px">
+              <span id="idb-count" style="font-size:12px;color:var(--text2)"></span>
+            </div>
+          </div>
+          <div id="idb-table" style="overflow-x:auto"><div class="empty-state">اضغط "تحديث" لتحميل البيانات</div></div>
+        </div>
+      </div>
+
+      <!-- ══ DAILY REPORT PAGE ══ -->
+      <div class="page" id="page-daily-report">
+        <div class="page-title">📋 التقرير اليومي</div>
+
+        <!-- Filter Bar -->
+        <div class="card card-body" style="padding:20px 24px;margin-bottom:16px">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+            <div class="rpt-date-fg">
+              <label>التاريخ</label>
+              <input type="date" id="dr-date" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit">
+            </div>
+            <div class="rpt-date-fg" style="min-width:200px">
+              <label>الموقع</label>
+              <select id="dr-site" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font-family:inherit;min-width:200px">
+                <option value="">كل المواقع</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="loadDailyReport()">📋 عرض التقرير</button>
+            <button class="btn btn-ghost" onclick="exportDailyReportExcel()" style="background:rgba(39,174,96,.12);border-color:rgba(39,174,96,.35);color:#2ecc71">⬇️ Excel</button>
+            <button class="btn btn-ghost" onclick="exportDailyReportPDF()" style="background:rgba(220,50,50,.12);border-color:rgba(220,50,50,.35);color:#ff6b6b">📄 PDF</button>
+            <button class="btn btn-ghost" onclick="shareDailyReportWA()" style="background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.35);color:#25d366">💬 واتساب</button>
+          </div>
+        </div>
+
+        <!-- صف اختيار الأعمدة -->
+        <div class="card card-body" style="padding:14px 20px;margin-bottom:16px">
+          <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:10px">📌 اختر الأعمدة المعروضة:</div>
+          <div id="dr-col-selector" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+
+        <!-- KPIs -->
+        <div id="dr-kpis" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px"></div>
+
+        <!-- Table -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+            <h3>📊 بيانات التقرير اليومي</h3>
+            <span id="dr-row-count" style="font-size:12px;color:var(--text2)"></span>
+          </div>
+          <div id="dr-table-wrap" style="overflow-x:auto">
+            <div class="empty-state">اختر التاريخ واضغط عرض التقرير</div>
+          </div>
+        </div>
+      </div>
+
     </div><!-- /main -->
   </div><!-- /layout -->
 
@@ -1805,7 +1941,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v9.7.2';
+const APP_VER = 'v13.0';
 async function forceUpdate(){
   const btn=document.getElementById('update-btn');
   if(btn){btn.textContent='⏳';btn.disabled=true;}
@@ -1903,6 +2039,73 @@ async function api(method,path,body){
   const t=await r.text();return t?JSON.parse(t):[];
 }
 const GET=p=>api('GET',p);
+// بحث عربي مرن: يتجاهل التشكيل واختلاف (ي/ى) (ا/أ/إ/آ) (ه/ة) والمسافات الزائدة، ويطابق كل كلمة على حدة
+const NA=v=>String(v==null?'':v).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
+const NM=(text,q)=>{const t=NA(text);return NA(q).split(' ').filter(Boolean).every(w=>t.includes(w));};
+
+
+// ═══════════════════════════════════════════════════════════
+// المنطق الموحّد لتصنيف الحركات — مصدر واحد لكل الصفحات والتقارير
+//   المخزن (المشون) = ما في المخزن فعلاً   |   الأرض = مع المقاولين + أعمال الموقع
+//   الإجمالي = المخزن + الأرض  (لا يتغير بحركات المقاولين أو صرف الموقع)
+// ═══════════════════════════════════════════════════════════
+function mvKind(r){
+  const mt=(r.movement_type||'').trim(), dir=(r.direction||'').trim(), note=r.note||'';
+  if(mt==='opening_balance'||mt==='افتتاحي') return 'open';
+  if(mt==='صرف موقع') return 'siteWd';
+  if(dir==='داخلي'||r.contractor_id){
+    if(mt==='صادر'||mt==='خصم'||mt==='withdrawal'||mt.startsWith('صادر')) return 'conOut';
+    return 'conIn';                       // وارد (سداد) / مرتجع / return / وارد مرتجع مقاول
+  }
+  if(dir==='تحويل') return mt==='صادر'?'xOut':'xIn';
+  if(mt==='مرتجع'&&note.startsWith('مرتجع موقع')) return 'siteRet';
+  if(mt==='صادر') return 'out';
+  if(mt==='وارد'||mt==='مرتجع'||mt==='تسوية'||mt==='return') return 'in';
+  return 'other';
+}
+function mvEffect(r){                      // أثر الحركة على {المخزن, الأرض} + تقسيم الأرض (مقاولين / أعمال موقع)
+  const q=Number(r.quantity)||0;
+  switch(mvKind(r)){
+    case 'open': case 'in': case 'xIn': return {wh:q,fd:0,fdCon:0,fdWork:0};
+    case 'out': case 'xOut':            return {wh:-q,fd:0,fdCon:0,fdWork:0};
+    case 'conOut':                      return {wh:-q,fd:q,fdCon:q,fdWork:0};
+    case 'siteWd':                      return {wh:-q,fd:q,fdCon:0,fdWork:q};
+    case 'conIn':                       return {wh:q,fd:-q,fdCon:-q,fdWork:0};
+    case 'siteRet':                     return {wh:q,fd:-q,fdCon:0,fdWork:-q};
+  }
+  return {wh:0,fd:0,fdCon:0,fdWork:0};
+}
+function rptAgg(rows){                     // تجميع فترة: وارد/صادر/مرتجع/تحويل/مقاولين/صرف موقع + أثرها على المخزن
+  const A={inn:0,opn:0,tsv:0,ret:0,out:0,xin:0,xout:0,conOut:0,conIn:0,siteWd:0,siteRet:0,wh:0,fd:0,count:rows.length};
+  rows.forEach(r=>{
+    const q=Number(r.quantity)||0, k=mvKind(r), mt=(r.movement_type||'').trim(), e=mvEffect(r);
+    A.wh+=e.wh; A.fd+=e.fd;
+    if(k==='open')A.opn+=q;
+    else if(k==='in'){ if(mt==='تسوية')A.tsv+=q; else if(mt==='وارد')A.inn+=q; else A.ret+=q; }
+    else if(k==='out')A.out+=q;
+    else if(k==='xIn')A.xin+=q; else if(k==='xOut')A.xout+=q;
+    else if(k==='conOut')A.conOut+=q; else if(k==='conIn')A.conIn+=q;
+    else if(k==='siteWd')A.siteWd+=q; else if(k==='siteRet')A.siteRet+=q;
+  });
+  return A;
+}
+function rptKpiVals(rows){
+  const A=rptAgg(rows);
+  return {A,inn:A.inn+A.opn,out:A.out+A.siteWd,ret:A.ret+A.siteRet,tr:A.xout,intl:A.conOut,net:A.wh};
+}
+// جلب كل الصفوف على دفعات (الخادم يحدّ الرد بـ 1000 صف مهما كان limit)
+const GETALL=async p=>{
+  let base=p.replace(/&limit=\d+/,'').replace(/&offset=\d+/,'');
+  base=/[?&]order=/.test(base)?base.replace(/([?&]order=[^&]*)/,'$1,id.asc'):base+'&order=id.asc';
+  let out=[],off=0;
+  while(off<100000){
+    const part=await api('GET',base+`&limit=1000&offset=${off}`)||[];
+    out=out.concat(part);
+    if(part.length<1000)break;
+    off+=1000;
+  }
+  return out;
+};
 const POST=(p,b)=>api('POST',p,b);
 const PATCH=(p,b)=>api('PATCH',p,b);
 const DEL=p=>api('DELETE',p);
@@ -2038,6 +2241,7 @@ async function boot(profile){
   const mobAcc=document.getElementById('mob-account');
   if(mobAcc) mobAcc.textContent=fullName;
   updateTopbarDate();
+  if(typeof uxFab==='function')uxFab();
 
   if(ROLE!=='admin'){
     document.getElementById('adm-sec').style.display='none';
@@ -2180,7 +2384,7 @@ async function loadDash(){
     if(toVal) dateFilter+=`&movement_date=lte.${toVal}`;
 
     const [mvs,sites,items,cons]=await Promise.all([
-      GET(`/rest/v1/movements?select=movement_type,quantity,direction,movement_date,item_id,site_id${sf}${dateFilter}&limit=5000`),
+      GETALL(`/rest/v1/movements?select=movement_type,quantity,direction,movement_date,item_id,site_id,contractor_id,note${sf}${dateFilter}`),
       ROLE==='admin'
         ?GET('/rest/v1/sites?select=id,name,supervisor_name,supervisor_phone,maps_url')
         :GET(`/rest/v1/sites?select=id,name,supervisor_name,supervisor_phone,maps_url&id=eq.${SITE_ID}`),
@@ -2193,9 +2397,10 @@ async function loadDash(){
     document.getElementById('hs-mvs').textContent=mvs.length;
 
     // ── KPI counts ──
-    const inn=mvs.filter(r=>r.movement_type==='وارد'&&r.direction==='رئيسي').reduce((a,r)=>a+(r.quantity||0),0);
-    const out=mvs.filter(r=>r.movement_type==='صادر'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
-    const ret=mvs.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
+    const _dA=rptAgg(mvs);
+    const inn=_dA.inn+_dA.opn;
+    const out=_dA.out+_dA.siteWd;
+    const ret=_dA.ret+_dA.siteRet;
     const tr=mvs.filter(r=>r.direction==='تحويل').length/2;
     const intl=mvs.filter(r=>r.direction==='داخلي'||r.contractor_id).length;
     const ded=mvs.filter(r=>r.movement_type==='خصم').length;
@@ -2210,14 +2415,8 @@ async function loadDash(){
     // ── Top items by warehouse balance ──
     const itemTotals={};
     mvs.forEach(r=>{
-      // استثني حركات المقاولين من حساب رصيد المخزن
-      if(r.direction==='داخلي'||r.contractor_id) return;
       const iid=r.item_id||'';
-      if(!itemTotals[iid]) itemTotals[iid]=0;
-      if(r.movement_type==='وارد'||r.movement_type==='مرتجع'||r.movement_type==='افتتاحي'||r.movement_type==='تسوية')
-        itemTotals[iid]+=(r.quantity||0);
-      else if(r.movement_type==='صادر'||r.movement_type==='خصم')
-        itemTotals[iid]-=(r.quantity||0);
+      itemTotals[iid]=(itemTotals[iid]||0)+mvEffect(r).wh;
     });
     const itemMap={};
     items.forEach(i=>itemMap[i.id]=i.name||i.id);
@@ -2249,7 +2448,7 @@ async function loadDash(){
     if(!last||!last.length){
       actHtml='<div class="empty" style="padding:20px"><p>لا توجد حركات</p></div>';
     } else {
-      const colorMap={'وارد':'var(--green2)','صادر':'#ff7070','مرتجع':'var(--amber)','تحويل':'var(--blue2)','داخلي':'#c084fc','تسوية':'var(--text3)','خصم':'#ff7070'};
+      const colorMap={'وارد':'var(--green2)','صادر':'#ff7070','مرتجع':'var(--amber)','تحويل':'var(--blue2)','داخلي':'#c084fc','تسوية':'var(--text3)','خصم':'#ff7070','صرف موقع':'#86efac'};
       last.forEach(r=>{
         const col=colorMap[r.movement_type]||'var(--text3)';
         actHtml+=`<div class="activity-row">
@@ -2399,15 +2598,103 @@ async function loadContractorLog(){
   if(!wrap)return;
   wrap.innerHTML='<div class="loading"><div class="spinner"></div></div>';
   try{
-    let p='/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null&order=movement_date.desc,created_at.desc&limit=200';
     const from=document.getElementById('mi-log-from')?.value;
     const to=document.getElementById('mi-log-to')?.value;
-    if(from)p+=`&movement_date=gte.${from}`;
-    if(to)p+=`&movement_date=lte.${to}`;
-    if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
-    const rows=await GET(p)||[];
-    wrap.innerHTML=renderMvTable(rows,false,true);
+    let dateQ='';
+    if(from)dateQ+=`&movement_date=gte.${from}`;
+    if(to)dateQ+=`&movement_date=lte.${to}`;
+    const siteQ=(ROLE!=='admin'&&SITE_ID)?`&site_id=eq.${SITE_ID}`:'';
+    // جلب حركات المقاولين (direction=داخلي أو contractor_id not null)
+    let p1=`/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&direction=eq.داخلي&order=movement_date.desc,created_at.desc${dateQ}${siteQ}`;
+    // جلب صرف الأعمال (movement_type=صرف موقع)
+    let p2=`/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&movement_type=eq.صرف موقع&order=movement_date.desc,created_at.desc${dateQ}${siteQ}`;
+    // مرتجع أعمال الموقع (يخصم من الأرض)
+    let p3=`/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&movement_type=eq.مرتجع&note=like.${encodeURIComponent('مرتجع موقع*')}&order=movement_date.desc,created_at.desc${dateQ}${siteQ}`;
+    const [r1,r2,r3]=await Promise.all([GETALL(p1),GETALL(p2),GETALL(p3)]);
+    const rows=[...r1,...r2,...r3].sort((a,b)=>b.movement_date>a.movement_date?1:-1);
+    if(!rows.length){wrap.innerHTML='<div class="empty-state">لا توجد حركات داخلية في هذه الفترة</div>';return;}
+    wrap.innerHTML=renderInternalLog(rows);
   }catch(e){wrap.innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
+}
+
+let _ilRows=[], _ilFilter='';
+function setIlFilter(k){
+  _ilFilter=(_ilFilter===k||k==='field')?'':k;     // الضغط مرة ثانية أو على "الإجمالي" يلغي الفلتر
+  const w=document.getElementById('con-log-wrap'); if(w)w.innerHTML=renderInternalLog(_ilRows);
+}
+function renderInternalLog(rows){
+  _ilRows=rows;
+  const f=n=>n.toLocaleString('ar-EG');
+  // إحصاء الإجماليات (المنطق الموحّد)
+  let totalConOut=0,totalConIn=0,totalSiteWd=0,totalSiteRet=0;
+  rows.forEach(r=>{
+    const q=Number(r.quantity)||0, k=mvKind(r);
+    if(k==='siteWd') totalSiteWd+=q; else if(k==='siteRet') totalSiteRet+=q;
+    else if(k==='conOut') totalConOut+=q; else if(k==='conIn') totalConIn+=q;
+  });
+  const totalField=(totalConOut-totalConIn)+(totalSiteWd-totalSiteRet);
+  const FL={conOut:'👷 صادر للمقاولين',conIn:'↩️ مرتجع من المقاولين',siteWd:'🏗️ صرف أعمال موقع',siteRet:'↩️ مرتجع أعمال الموقع'};
+  const cnt=k=>rows.filter(r=>mvKind(r)===k).length;
+  const view=_ilFilter?rows.filter(r=>mvKind(r)===_ilFilter):rows;
+  const box=(k,bg,bd,col,label,val,extra='')=>`<div class="summary-card" onclick="setIlFilter('${k}')" style="cursor:pointer;background:${bg};border:${_ilFilter===k?'3px solid '+col:bd};${_ilFilter===k?'box-shadow:0 0 0 3px '+col+'33;':''}transition:.15s" title="اضغط لعرض حركات هذا المربع فقط">
+      <div class="sc-label">${label}</div>
+      <div class="sc-val" style="color:${col}${extra}">${f(val)}</div>
+      ${k!=='field'?`<div style="font-size:10px;color:var(--text3)">${f(cnt(k))} حركة</div>`:`<div style="font-size:10px;color:var(--text3)">مقاولين + أعمال (صافي)</div>`}
+    </div>`;
+  let html=`
+  <div class="summary-row" style="margin-bottom:10px">
+    ${box('conOut','rgba(240,165,0,.1)','1px solid rgba(240,165,0,.3)','var(--amber)',FL.conOut,totalConOut)}
+    ${box('conIn','rgba(74,222,128,.1)','1px solid rgba(74,222,128,.3)','var(--green2)',FL.conIn,totalConIn)}
+    ${box('siteWd','rgba(96,180,255,.1)','1px solid rgba(96,180,255,.3)','var(--blue2)',FL.siteWd,totalSiteWd)}
+    ${box('siteRet','rgba(96,180,255,.06)','1px solid rgba(96,180,255,.25)','var(--blue2)',FL.siteRet,totalSiteRet)}
+    ${box('field','rgba(248,113,113,.12)','2px solid var(--red2)','var(--red2)','🔴 إجمالي على الأرض',totalField,';font-size:28px;font-weight:900')}
+  </div>
+  ${_ilFilter?`<div style="margin:0 0 12px;padding:8px 14px;border-radius:10px;background:rgba(240,165,0,.12);border:1px solid rgba(240,165,0,.4);display:flex;justify-content:space-between;align-items:center;font-size:13px"><span>🔎 المعروض: <strong>${FL[_ilFilter]}</strong> — ${f(view.length)} حركة</span><button class="btn btn-ghost btn-xs" onclick="setIlFilter('${_ilFilter}')">✕ إلغاء الفلتر</button></div>`:`<div style="margin:0 0 10px;font-size:11px;color:var(--text3)">💡 اضغط على أي مربع لعرض الحركات المكوّنة لرقمه فقط</div>`}
+  <div class="desk-table"><table>
+    <thead><tr>
+      <th>التاريخ</th><th>الموقع</th><th>الصنف</th>
+      <th>النوع</th><th>المقاول / الأعمال</th>
+      <th>الكمية</th><th>ملاحظات</th>
+    </tr></thead><tbody>`;
+  let mob='<div class="mob-card-list">';
+  if(!view.length) html+='<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:18px">لا توجد حركات</td></tr>';
+  view.forEach(r=>{
+    const kd=mvKind(r);
+    const isSiteWd=kd==='siteWd'||kd==='siteRet';
+    const isSadar=kd==='conOut';
+    const qty=r.quantity||0;
+    const party=isSiteWd
+      ? `<span style="color:var(--blue2);font-size:12px">🏗️ ${kd==='siteRet'?'أعمال موقع':((r.note||'').replace('[صرف موقع] ','').split(' — ')[0]||'أعمال موقع')}</span>`
+      : `<span style="color:var(--amber);font-size:12px">👷 ${r.contractor?.name||'—'}</span>`;
+    const badgeColor=isSiteWd?'#1565c0':isSadar?'#4a1010':'#1a4d2e';
+    const badgeText=kd==='siteRet'?'↩️ مرتجع أعمال':isSiteWd?'🏗️ صرف أعمال':isSadar?'📤 صادر مقاول':'📥 وارد مقاول';
+    const amtColor=isSiteWd?'var(--blue2)':isSadar?'var(--amber)':'var(--green2)';
+    const noteClean=isSiteWd?(r.note||'').replace('[صرف موقع] ',''):(r.note||'—');
+    html+=`<tr>
+      <td>${r.movement_date||'—'}</td>
+      <td>${r.site?.name||'—'}</td>
+      <td>${r.item?.name||'—'}</td>
+      <td><span class="badge" style="background:${badgeColor};color:${amtColor};border:1px solid ${amtColor};font-size:11px">${badgeText}</span></td>
+      <td>${party}</td>
+      <td style="color:${amtColor};font-weight:900;font-size:15px">${f(qty)}</td>
+      <td style="font-size:11px;color:var(--text3)">${noteClean}</td>
+    </tr>`;
+    mob+=`<div class="mob-card-item">
+      <div class="mob-card-header">
+        <div>
+          <div class="mob-card-title">${r.movement_date||'—'} — ${r.site?.name||''}</div>
+          <div class="mob-card-sub">${badgeText}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">${r.item?.name||''} ${isSiteWd?`· ${(r.note||'').replace('[صرف موقع] ','').split(' — ')[0]}`:`· ${r.contractor?.name||''}`}</div>
+        </div>
+        <div style="text-align:left">
+          <div style="font-size:22px;font-weight:900;color:${amtColor}">${f(qty)}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+='</tbody></table></div>';
+  mob+='</div>';
+  return html+mob;
 }
 
 async function loadMvDaftary(){
@@ -2556,18 +2843,29 @@ async function saveMvInternal(){
   const qty=parseInt(document.getElementById('mi-qty').value);
   const date=document.getElementById('mi-date').value;
   const note=document.getElementById('mi-note').value.trim();
-  if(!siteId||!conId||!itemId||!qty||!date){toast('يرجى ملء جميع الحقول','err');return;}
+  const worksDesc=(document.getElementById('mi-works-desc')?.value||'').trim();
+  const isSiteWithdrawal = type==='صرف موقع';
+  if(!siteId||!itemId||!qty||!date){toast('يرجى ملء جميع الحقول','err');return;}
+  if(!isSiteWithdrawal&&!conId){toast('يرجى اختيار المقاول','err');return;}
+  if(isSiteWithdrawal&&!worksDesc){toast('يرجى كتابة وصف الأعمال','err');return;}
   try{
     const attUrl = await uploadAttachment('mi');
+    // وصف الأعمال يتحفظ في الـ note مع علامة مميزة
+    const finalNote = isSiteWithdrawal
+      ? `[صرف موقع] ${worksDesc}${note?` — ${note}`:''}`
+      : (note||null);
     await POST('/rest/v1/movements',[{
-      site_id:siteId,item_id:itemId,movement_type:type,
-      quantity:qty,movement_date:date,note:note||null,
-      direction:'داخلي',contractor_id:conId,
+      site_id:siteId,item_id:itemId,
+      movement_type: isSiteWithdrawal ? 'صرف موقع' : type,
+      quantity:qty,movement_date:date,
+      note:finalNote,
+      direction: isSiteWithdrawal ? 'رئيسي' : 'داخلي',
+      contractor_id: isSiteWithdrawal ? null : conId,
       attachment_url:attUrl||null
     }]);
-    toastSound(`تم تسجيل ${type} داخلي للمقاول ✅`,'ok');
+    toastSound(isSiteWithdrawal ? `تم تسجيل صرف الأعمال ✅` : `تم تسجيل ${type} للمقاول ✅`,'ok');
     resetForm('mi');
-    showContractorBalance(conId);
+    if(!isSiteWithdrawal) showContractorBalance(conId);
     loadDash();
   }catch(e){toast('خطأ: '+e.message,'err');}
 }
@@ -2616,15 +2914,13 @@ async function loadInventory(){
   const summWrap=document.getElementById('inv-summary-wrap');
   if(summWrap)summWrap.innerHTML='';
   try{
-    let p='/rest/v1/movements?select=site_id,item_id,movement_type,quantity,direction,site:site_id(name),item:item_id(name)';
-    const site=document.getElementById('inv-site').value;
-    if(site)p+=`&site_id=eq.${site}`;
-    if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
+    const siteF=document.getElementById('inv-site').value;
     const invFromD=document.getElementById('inv-from')?.value;
     const invToD=document.getElementById('inv-to')?.value;
-    if(invFromD)p+=`&movement_date=gte.${invFromD}`;
-    if(invToD)p+=`&movement_date=lte.${invToD}`;
-    const rows=await GET(p)||[];
+    let siteQ=''; if(siteF)siteQ=`&site_id=eq.${siteF}`; if(ROLE!=='admin'&&SITE_ID)siteQ=`&site_id=eq.${SITE_ID}`;
+    let dateQ=''; if(invFromD)dateQ+=`&movement_date=gte.${invFromD}`; if(invToD)dateQ+=`&movement_date=lte.${invToD}`;
+    const base=`/rest/v1/movements?select=site_id,item_id,movement_type,quantity,direction,note,site:site_id(name),item:item_id(name)${siteQ}${dateQ}&limit=5000`;
+    const rows=await GETALL(base)||[];
 
     // warehouse balance: وارد/افتتاحي/تسوية = +qty, صادر (non-internal) = -qty
     const wh={};
@@ -2633,23 +2929,32 @@ async function loadInventory(){
 
     rows.forEach(r=>{
       const k=`${r.site_id}|${r.item_id}`;
-      const isInternal=r.direction==='داخلي';
-
-      if(!isInternal){
-        // Warehouse movements
-        if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
-        if(['وارد','تسوية','افتتاحي','مرتجع'].includes(r.movement_type))wh[k].qty+=(r.quantity||0);
-        else if(r.movement_type==='صادر')wh[k].qty-=(r.quantity||0);
-      } else {
-        // Field (with contractors) movements
-        if(!fd[k])fd[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
-        if(r.movement_type==='صادر'||r.movement_type==='خصم')fd[k].qty+=(r.quantity||0);
-        else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')fd[k].qty-=(r.quantity||0);
-      }
+      const e=mvEffect(r);
+      if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,item_id:r.item_id,qty:0};
+      if(!fd[k])fd[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,item_id:r.item_id,qty:0,con:0,work:0};
+      wh[k].qty+=e.wh; fd[k].qty+=e.fd; fd[k].con+=e.fdCon; fd[k].work+=e.fdWork;
     });
 
     invDataAll.warehouse=Object.values(wh).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
-    invDataAll.field=Object.values(fd).filter(b=>b.qty>0).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
+    invDataAll.field=Object.values(fd).map(b=>{const con=Math.max(0,b.con),work=Math.max(0,b.work);return {...b,con,work,qty:con+work};}).filter(b=>b.qty>0).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
+
+    // بناء الجدول الموحد: لكل موقع+صنف: رصيد المخزن + مع المقاولين + الحالي الصافي
+    const unifiedMap={};
+    // من المخزن
+    Object.values(wh).forEach(r=>{
+      const k=`${r.site_id}|${r.item_id||r.item}`;
+      if(!unifiedMap[k])unifiedMap[k]={site:r.site,item:r.item,site_id:r.site_id,item_id:r.item_id,wh_bal:0,con_bal:0};
+      unifiedMap[k].wh_bal=r.qty;
+    });
+    // من الأرض (مقاولين + أعمال الموقع)
+    invDataAll.field.forEach(r=>{
+      const k=`${r.site_id}|${r.item_id||r.item}`;
+      if(!unifiedMap[k])unifiedMap[k]={site:r.site,item:r.item,site_id:r.site_id,item_id:r.item_id,wh_bal:0,con_bal:0};
+      unifiedMap[k].con_bal=r.qty; unifiedMap[k].fd_con=r.con; unifiedMap[k].fd_work=r.work;
+    });
+    // الإجمالي = رصيد المخزن + رصيد الأرض
+    Object.values(unifiedMap).forEach(r=>{ r.net_bal=r.wh_bal+r.con_bal; });
+    invDataAll.unified=Object.values(unifiedMap).filter(r=>r.wh_bal!==0||r.con_bal!==0).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar')||(a.item||'').localeCompare(b.item||'','ar'));
 
     // Build summary totals per item
     const totWh={},totFd={};
@@ -2657,12 +2962,13 @@ async function loadInventory(){
     invDataAll.field.forEach(r=>{if(!totFd[r.item])totFd[r.item]=0;totFd[r.item]+=r.qty;});
     const whTotal=Object.values(totWh).reduce((a,v)=>a+v,0);
     const fdTotal=Object.values(totFd).reduce((a,v)=>a+v,0);
+    const fdConTotal=invDataAll.field.reduce((a,r)=>a+r.con,0), fdWorkTotal=invDataAll.field.reduce((a,r)=>a+r.work,0);
     const grandTotal=whTotal+fdTotal;
 
     if(summWrap){
       summWrap.innerHTML=`<div class="summary-row">
         <div class="summary-card warehouse"><div class="sc-label">🏭 رصيد المخزن</div><div class="sc-val">${whTotal.toLocaleString('ar')}</div><div class="sc-unit">وحدة في المخزن</div></div>
-        <div class="summary-card field"><div class="sc-label">🏗️ رصيد في الأرض</div><div class="sc-val">${fdTotal.toLocaleString('ar')}</div><div class="sc-unit">وحدة مع المقاولين</div></div>
+        <div class="summary-card field"><div class="sc-label">🏗️ رصيد في الأرض</div><div class="sc-val">${fdTotal.toLocaleString('ar')}</div><div class="sc-unit">مقاولين ${fdConTotal.toLocaleString('ar')} · أعمال الموقع ${fdWorkTotal.toLocaleString('ar')}</div></div>
         <div class="summary-card total"><div class="sc-label">📊 الإجمالي الكلي</div><div class="sc-val">${grandTotal.toLocaleString('ar')}</div><div class="sc-unit">إجمالي الوحدات</div></div>
       </div>`;
     }
@@ -2691,26 +2997,67 @@ function switchBalTab(tab){
   const sq=document.getElementById('inv-site-search')?.value?.toLowerCase()||'';
   let filtered=invData;
   if(tab==='total'){
-    if(q)filtered=filtered.filter(r=>(r.item||'').toLowerCase().includes(q));
+    if(q)filtered=filtered.filter(r=>NM(r.item,q));
     renderInvTotal(filtered);
+  }else if(tab==='unified'){
+    if(sq)filtered=filtered.filter(r=>NM(r.site,sq));
+    if(q)filtered=filtered.filter(r=>NM(r.item,q)||NM(r.site,q));
+    renderInvUnified(filtered);
   }else{
-    if(sq)filtered=filtered.filter(r=>(r.site||'').toLowerCase().includes(sq));
-    if(q)filtered=filtered.filter(r=>(r.item||'').toLowerCase().includes(q)||(r.site||'').toLowerCase().includes(q));
+    if(sq)filtered=filtered.filter(r=>NM(r.site,sq));
+    if(q)filtered=filtered.filter(r=>NM(r.item,q)||NM(r.site,q));
     renderInv(filtered);
   }
+}
+
+function renderInvUnified(data){
+  if(!data||!data.length){document.getElementById('inv-wrap').innerHTML='<div class="empty"><div class="e-icon">📋</div><p>لا توجد بيانات</p></div>';return;}
+  let html=`<div class="desk-table"><table><thead><tr>
+    <th>الموقع</th><th>الصنف</th>
+    <th style="color:var(--blue2)">🏭 رصيد المخزن</th>
+    <th style="color:var(--rust)">🏗️ رصيد الأرض (مقاولين + أعمال)</th>
+    <th style="color:var(--green2)">✅ الإجمالي</th>
+  </tr></thead><tbody>`;
+  let mob='<div class="mob-card-list">';
+  data.forEach(r=>{
+    const cw=r.wh_bal>0?'var(--blue2)':r.wh_bal<0?'var(--red2)':'var(--text3)';
+    const cc=r.con_bal>0?'var(--rust)':'var(--text3)';
+    const cn=r.net_bal>0?'var(--green2)':r.net_bal<0?'var(--red2)':'var(--text3)';
+    html+=`<tr>
+      <td>${r.site||'—'}</td><td>${r.item||'—'}</td>
+      <td style="color:${cw};font-weight:700">${r.wh_bal.toLocaleString('ar-EG')}</td>
+      <td style="color:${cc};font-weight:700">${r.con_bal>0?r.con_bal.toLocaleString('ar-EG'):'—'}${r.con_bal>0?`<div style="font-size:10px;color:var(--text3);font-weight:400">مقاولين ${(r.fd_con||0).toLocaleString('ar-EG')} · أعمال ${(r.fd_work||0).toLocaleString('ar-EG')}</div>`:''}</td>
+      <td style="color:${cn};font-weight:900;font-size:15px">${r.net_bal.toLocaleString('ar-EG')}</td>
+    </tr>`;
+    mob+=`<div class="mob-card-item"><div class="mob-card-header">
+      <div><div class="mob-card-title">${r.item||'—'}</div><div class="mob-card-sub">${r.site||'—'}</div></div>
+      <div style="text-align:left;display:flex;flex-direction:column;gap:2px">
+        <div style="font-size:11px;color:var(--blue2)">🏭 ${r.wh_bal.toLocaleString('ar-EG')}</div>
+        ${r.con_bal>0?`<div style="font-size:11px;color:var(--rust)">🏗️ ${r.con_bal.toLocaleString('ar-EG')}</div>`:''}
+        <div style="font-size:18px;font-weight:900;color:${cn}">${r.net_bal.toLocaleString('ar-EG')}</div>
+      </div>
+    </div></div>`;
+  });
+  html+='</tbody></table></div>';
+  mob+='</div>';
+  document.getElementById('inv-wrap').innerHTML=html+mob;
 }
 
 function renderInv(data){
   if(!data||!data.length){document.getElementById('inv-wrap').innerHTML='<div class="empty"><div class="e-icon">📦</div><p>لا توجد بيانات</p></div>';return;}
   const isField=invBalTab==='field';
-  const col3=isField?'رصيد الأرض (مع المقاولين)':'رصيد المخزن';
+  const col3=isField?'رصيد الأرض':'رصيد المخزن';
   const editTh=(!isField&&ROLE==='admin')?'<th></th>':'<th></th>';
-  let desk=`<div class="desk-table"><table><thead><tr><th>الموقع</th><th>الصنف</th><th>${col3}</th>${editTh}</tr></thead><tbody>`;
+  let desk=isField
+    ?`<div class="desk-table"><table><thead><tr><th>الموقع</th><th>الصنف</th><th style="color:var(--rust)">👷 مع المقاولين</th><th style="color:var(--blue2)">🏗️ أعمال الموقع</th><th>${col3} (الإجمالي)</th></tr></thead><tbody>`
+    :`<div class="desk-table"><table><thead><tr><th>الموقع</th><th>الصنف</th><th>${col3}</th>${editTh}</tr></thead><tbody>`;
   let mob='<div class="mob-card-list">';
   data.forEach(r=>{
     const c=r.qty>0?'var(--green2)':r.qty<0?'var(--red2)':'var(--text3)';
     const editBtnDesk=(!isField&&ROLE==='admin')?`<td><button class="btn btn-ghost btn-xs" onclick="openEbModal('${r.site_id}','${r.item_id}','${(r.site||'').replace(/'/g,"\\'")}','${(r.item||'').replace(/'/g,"\\'")}',${r.qty})">✏️</button></td>`:'<td></td>';
-    desk+=`<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900;font-size:16px">${r.qty.toLocaleString('ar')}</td>${editBtnDesk}</tr>`;
+    desk+=isField
+      ?`<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:var(--rust);font-weight:700">${r.con>0?r.con.toLocaleString('ar'):'—'}</td><td style="color:var(--blue2);font-weight:700">${r.work>0?r.work.toLocaleString('ar'):'—'}</td><td style="color:${c};font-weight:900;font-size:16px">${r.qty.toLocaleString('ar')}</td></tr>`
+      :`<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900;font-size:16px">${r.qty.toLocaleString('ar')}</td>${editBtnDesk}</tr>`;
     mob+=`<div class="mob-card-item">
       <div class="mob-card-header">
         <div>
@@ -2720,6 +3067,7 @@ function renderInv(data){
         <div style="text-align:left">
           <div style="font-size:9px;color:var(--text3);margin-bottom:2px">${isField?'🏗️ في الأرض':'🏭 المخزن'}</div>
           <div style="font-size:22px;font-weight:900;color:${c}">${r.qty.toLocaleString('ar')}</div>
+          ${isField?`<div style="font-size:11px;color:var(--text3);margin-top:2px">👷 ${(r.con||0).toLocaleString('ar')} · 🏗️ ${(r.work||0).toLocaleString('ar')}</div>`:''}
         </div>
       </div>
     </div>`;
@@ -2733,11 +3081,16 @@ function filterInv(){
   const sq=(document.getElementById('inv-site-search')?.value||'').toLowerCase();
   let filtered=invData;
   if(invBalTab==='total'){
-    if(q)filtered=filtered.filter(r=>(r.item||'').toLowerCase().includes(q));
+    if(q)filtered=filtered.filter(r=>NM(r.item,q));
     renderInvTotal(filtered);return;
   }
-  if(sq)filtered=filtered.filter(r=>(r.site||'').toLowerCase().includes(sq));
-  if(q)filtered=filtered.filter(r=>(r.item||'').toLowerCase().includes(q)||(r.site||'').toLowerCase().includes(q));
+  if(invBalTab==='unified'){
+    if(sq)filtered=filtered.filter(r=>NM(r.site,sq));
+    if(q)filtered=filtered.filter(r=>NM(r.item,q)||NM(r.site,q));
+    renderInvUnified(filtered);return;
+  }
+  if(sq)filtered=filtered.filter(r=>NM(r.site,sq));
+  if(q)filtered=filtered.filter(r=>NM(r.item,q)||NM(r.site,q));
   renderInv(filtered);
 }
 
@@ -2901,34 +3254,76 @@ async function loadContractorsBal(){
   const summWrap=document.getElementById('cb-summary-wrap');
   if(summWrap)summWrap.innerHTML='';
   try{
-    let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,movement_date,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null';
     const cbFromD=document.getElementById('cb-from')?.value;
     const cbToD=document.getElementById('cb-to')?.value;
+    const siteFilter=document.getElementById('cb-site').value;
+    const conFilter=document.getElementById('cb-con').value;
+    const cbItem=document.getElementById('cb-item')?.value||'';
+    const activeSiteId=siteFilter||(ROLE!=='admin'?SITE_ID:'')||'';
+
+    // 1) جلب كل المقاولين (بدون فلتر موقع)
+    const allConsRows=await GET('/rest/v1/contractors?select=id,name,site_id,site:site_id(name)')||[];
+
+    // 2) جلب كل الحركات لكل المواقع (لاكتشاف تعاملات مواقع أخرى)
+    let allMovP='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,movement_date,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null';
+    if(cbFromD)allMovP+=`&movement_date=gte.${cbFromD}`;
+    if(cbToD)allMovP+=`&movement_date=lte.${cbToD}`;
+    if(conFilter)allMovP+=`&contractor_id=eq.${conFilter}`;
+    if(cbItem)allMovP+=`&item_id=eq.${cbItem}`;
+    const allRows=await GET(allMovP)||[];
+
+    // 3) اكتشاف مواقع إضافية لكل مقاول
+    const conSiteSet={};
+    allRows.forEach(r=>{
+      if(!r.contractor_id)return;
+      if(!conSiteSet[r.contractor_id])conSiteSet[r.contractor_id]=new Set();
+      conSiteSet[r.contractor_id].add(JSON.stringify({id:r.site_id,name:r.site?.name||r.site_id}));
+    });
+    const conOtherSites={};
+    Object.entries(conSiteSet).forEach(([cid,siteSet])=>{
+      const others=[...siteSet].map(s=>JSON.parse(s)).filter(s=>activeSiteId&&s.id!==activeSiteId);
+      if(others.length>0)conOtherSites[cid]=others.map(s=>s.name);
+    });
+
+    // 4) جلب حركات الموقع المحدد فقط (للرصيد المعروض)
+    let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,movement_date,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&contractor_id=not.is.null';
     if(cbFromD)p+=`&movement_date=gte.${cbFromD}`;
     if(cbToD)p+=`&movement_date=lte.${cbToD}`;
-    const site=document.getElementById('cb-site').value;
-    const con=document.getElementById('cb-con').value;
-    const cbItem=document.getElementById('cb-item')?.value||'';
-    if(site)p+=`&site_id=eq.${site}`;
-    else if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
-    if(con)p+=`&contractor_id=eq.${con}`;
+    if(activeSiteId)p+=`&site_id=eq.${activeSiteId}`;
+    if(conFilter)p+=`&contractor_id=eq.${conFilter}`;
     if(cbItem)p+=`&item_id=eq.${cbItem}`;
     const rows=await GET(p)||[];
-    _cbRawRows=rows; // حفظ للمودال التفصيلي
+    _cbRawRows=rows;
+
+    // 5) حساب الرصيد للموقع المحدد
     const bal={};
     rows.forEach(r=>{
       if(!r.contractor_id)return;
       const k=`${r.contractor_id}|${r.item_id}`;
       if(!bal[k])bal[k]={site:r.site?.name,con:r.contractor?.name,con_id:r.contractor_id,item:r.item?.name,qty:0};
-      if(r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].qty+=(r.quantity||0);
-      else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].qty-=(r.quantity||0);
+      if(['withdrawal','صادر','خصم','صادر للمقاول (دين عليه)'].includes(r.movement_type))bal[k].qty+=(r.quantity||0);
+      else if(['return','وارد','مرتجع','وارد مرتجع مقاول (رد عليه)'].includes(r.movement_type))bal[k].qty-=(r.quantity||0);
     });
+
+    // 6) إضافة المقاولين بدون حركات في الموقع (يظهرون بـ 0)
+    const consToShow=conFilter?allConsRows.filter(c=>c.id===conFilter):allConsRows;
+    consToShow.forEach(c=>{
+      const hasMovement=Object.values(bal).some(b=>b.con_id===c.id);
+      if(!hasMovement){
+        bal[`${c.id}|__noitem__`]={site:c.site?.name||'—',con:c.name,con_id:c.id,item:null,qty:0,noMovements:true};
+      }
+    });
+
     const data=Object.values(bal);
 
-    // Build summary: total debt per contractor
+    // Build summary
     const conTotals={};
     data.forEach(r=>{
-      if(!conTotals[r.con])conTotals[r.con]={name:r.con,total:0,items:0};
+      if(r.noMovements){
+        if(!conTotals[r.con])conTotals[r.con]={name:r.con,con_id:r.con_id,total:0,items:0};
+        return;
+      }
+      if(!conTotals[r.con])conTotals[r.con]={name:r.con,con_id:r.con_id,total:0,items:0};
       if(r.qty>0){conTotals[r.con].total+=r.qty;conTotals[r.con].items++;}
     });
     const conArr=Object.values(conTotals).filter(c=>c.total>0).sort((a,b)=>b.total-a.total);
@@ -2939,7 +3334,6 @@ async function loadContractorsBal(){
         <div class="summary-card field"><div class="sc-label">👷 عدد المقاولين المدينين</div><div class="sc-val">${conArr.length}</div><div class="sc-unit">مقاول</div></div>
         <div class="summary-card total"><div class="sc-label">📦 إجمالي المديونيات</div><div class="sc-val">${grandDebt.toLocaleString('ar')}</div><div class="sc-unit">وحدة في الأرض</div></div>
       </div>`;
-      // Top contractors breakdown
       if(conArr.length>0){
         sc+='<div class="summary-row">';
         conArr.slice(0,4).forEach(c=>{
@@ -2954,23 +3348,42 @@ async function loadContractorsBal(){
       summWrap.innerHTML=sc;
     }
 
-    if(!data.length){document.getElementById('cb-wrap').innerHTML='<div class="empty"><div class="e-icon">✅</div><p>لا توجد مديونيات</p></div>';return;}
-    let desk='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>المقاول</th><th>الصنف</th><th>المديونية</th></tr></thead><tbody>';
+    if(!data.length){document.getElementById('cb-wrap').innerHTML='<div class="empty"><div class="e-icon">✅</div><p>لا توجد بيانات</p></div>';return;}
+    let desk='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>المقاول</th><th>الصنف</th><th>الرصيد</th></tr></thead><tbody>';
     let mob='<div class="mob-card-list">';
-    // Group by contractor for better readability
     const byConName={};
     data.forEach(r=>{if(!byConName[r.con])byConName[r.con]=[];byConName[r.con].push(r);});
-    Object.entries(byConName).sort((a,b)=>a[0].localeCompare(b[0],'ar')).forEach(([cname,rows])=>{
-      const conDebt=rows.reduce((a,r)=>a+(r.qty>0?r.qty:0),0);
-      rows.forEach(r=>{
+    Object.entries(byConName).sort((a,b)=>a[0].localeCompare(b[0],'ar')).forEach(([cname,crows])=>{
+      const con_id=crows[0]?.con_id;
+      const otherSites=con_id&&conOtherSites[con_id]?conOtherSites[con_id]:[];
+      const otherBadge=otherSites.length>0
+        ?`<span title="له تعاملات في: ${otherSites.join('، ')}" style="display:inline-block;background:#f59e0b;color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-right:4px;cursor:help">🔁 ${otherSites.length} موقع آخر</span>`
+        :'';
+      crows.forEach(r=>{
+        if(r.noMovements){
+          desk+=`<tr style="opacity:.55"><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong> ${otherBadge}</td><td style="color:var(--text3);font-style:italic">لا توجد حركات</td><td style="color:var(--text3)">0 — متصفي</td></tr>`;
+          mob+=`<div class="mob-card-item" style="opacity:.55">
+            <div class="mob-card-header">
+              <div>
+                <div class="mob-card-title">${r.con||'—'} ${otherBadge}</div>
+                <div class="mob-card-sub">${r.site||'—'} · لا توجد حركات</div>
+              </div>
+              <div style="text-align:left">
+                <div style="font-size:11px;color:var(--text3)">⚪ متصفي</div>
+                <div style="font-size:20px;font-weight:900;color:var(--text3);margin-top:2px">0</div>
+              </div>
+            </div>
+          </div>`;
+          return;
+        }
         const c=r.qty>0?'var(--red2)':r.qty<0?'var(--green2)':'var(--text3)';
         const lbl=r.qty>0?'دين عليه':r.qty<0?'له فضل':'متصفي';
         const ico=r.qty>0?'🔴':r.qty<0?'🟢':'⚪';
-        desk+=`<tr><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong></td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900">${Math.abs(r.qty).toLocaleString('ar')} — ${lbl}</td></tr>`;
+        desk+=`<tr><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong> ${otherBadge}</td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900">${Math.abs(r.qty).toLocaleString('ar')} — ${lbl}</td></tr>`;
         mob+=`<div class="mob-card-item">
           <div class="mob-card-header">
             <div>
-              <div class="mob-card-title">${r.con||'—'}</div>
+              <div class="mob-card-title">${r.con||'—'} ${otherBadge}</div>
               <div class="mob-card-sub">${r.item||'—'} · ${r.site||'—'}</div>
             </div>
             <div style="text-align:left">
@@ -3034,8 +3447,8 @@ function renderCbDetail(){
     if(!r.contractor_id)return;
     const k=`${r.contractor_id}|${r.item_id}`;
     if(!bal[k])bal[k]={con:r.contractor?.name||'—',item:r.item?.name||'—',mashoubat:0,mortagaat:0};
-    if(r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].mashoubat+=(r.quantity||0);
-    else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].mortagaat+=(r.quantity||0);
+    if(['withdrawal','صادر','خصم','صادر للمقاول (دين عليه)'].includes(r.movement_type))bal[k].mashoubat+=(r.quantity||0);
+    else if(['return','وارد','مرتجع','وارد مرتجع مقاول (رد عليه)'].includes(r.movement_type))bal[k].mortagaat+=(r.quantity||0);
   });
   const data=Object.values(bal).map(r=>({...r,rased:r.mashoubat-r.mortagaat}));
   data.sort((a,b)=>a.con.localeCompare(b.con,'ar')||a.item.localeCompare(b.item,'ar'));
@@ -3312,9 +3725,26 @@ function go(name){
   else if(name==='import-excel')resetImport();
   else if(name==='mv-deduct'){fillDeductSelects();loadDeductLog();}
   else if(name==='maintenance'){fillMaintSelects();loadMaintenanceStore();}
+  else if(name==='daily-report')initDailyReport();
 }
 
 // ══════════════ MM DESTINATION LOGIC ══════════════
+function toggleMiFields(){
+  const type = document.getElementById('mi-type').value;
+  const conWrap   = document.getElementById('mi-contractor-wrap');
+  const worksWrap = document.getElementById('mi-works-wrap');
+  if(!conWrap||!worksWrap) return;
+  const isSiteWd = type === 'صرف موقع';
+  conWrap.style.display   = isSiteWd ? 'none' : '';
+  worksWrap.style.display = isSiteWd ? '' : 'none';
+  if(isSiteWd){
+    document.getElementById('mi-contractor').value='';
+  } else {
+    document.getElementById('mi-works-desc').value='';
+  }
+  showPreMvBalance('mi');
+}
+
 function toggleMmDestination(){
   const type = document.getElementById('mm-type').value;
   const wrap = document.getElementById('mm-dest-wrap');
@@ -3420,22 +3850,12 @@ async function loadSiteDetailBalance(){
   const wrap = document.getElementById('sd-balance');
   wrap.innerHTML = '<div class="loading" style="padding:12px"><div class="spinner"></div></div>';
   try{
-    const rows = await GET(`/rest/v1/movements?select=movement_type,quantity,direction,contractor_id,item:item_id(name)&site_id=eq.${siteId}`)||[];
-    // Warehouse balance per item
-    // حركة داخلية = direction='داخلي' OR contractor_id IS NOT NULL
+    const rows = await GETALL(`/rest/v1/movements?select=movement_type,quantity,direction,contractor_id,note,item:item_id(name)&site_id=eq.${siteId}`)||[];
     const wh = {}, fd = {};
     rows.forEach(r=>{
       const item = r.item?.name||'غير محدد';
-      const isInternal = r.direction==='داخلي' || !!r.contractor_id;
-      if(!isInternal){
-        if(!wh[item]) wh[item]=0;
-        if(['وارد','تسوية','افتتاحي','مرتجع'].includes(r.movement_type)) wh[item]+=(r.quantity||0);
-        else if(r.movement_type==='صادر') wh[item]-=(r.quantity||0);
-      } else {
-        if(!fd[item]) fd[item]=0;
-        if(r.movement_type==='صادر'||r.movement_type==='خصم') fd[item]+=(r.quantity||0);
-        else if(r.movement_type==='وارد'||r.movement_type==='مرتجع') fd[item]-=(r.quantity||0);
-      }
+      const e = mvEffect(r);
+      wh[item]=(wh[item]||0)+e.wh; fd[item]=(fd[item]||0)+e.fd;
     });
     const whTotal = Object.values(wh).reduce((a,v)=>a+v,0);
     const fdTotal = Object.values(fd).filter(v=>v>0).reduce((a,v)=>a+v,0);
@@ -3933,7 +4353,7 @@ async function loadMaintenanceStore(){
 
 function filterMaintStore(){
   const q=(document.getElementById('maint-search').value||'').toLowerCase();
-  const filtered=maintStoreAll.filter(r=>(r.item?.name||'').toLowerCase().includes(q)||(r.site?.name||'').toLowerCase().includes(q));
+  const filtered=maintStoreAll.filter(r=>NM(r.item?.name,q)||NM(r.site?.name,q));
   renderMaintStore(filtered);
 }
 
@@ -4096,7 +4516,7 @@ async function loadReport(){
   document.getElementById('rpt-kpis').innerHTML='';
 
   try{
-    let p=`/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)`
+    let p=`/rest/v1/movements?select=*,site:site_id(name),item:item_id(name,unit),contractor:contractor_id(name)`
          +`&movement_date=gte.${from}&movement_date=lte.${to}&order=movement_date.desc`;
     if(siteF) p+=`&site_id=eq.${siteF}`;
     if(itemF) p+=`&item_id=eq.${itemF}`;
@@ -4105,15 +4525,15 @@ async function loadReport(){
     if(ROLE!=='admin'&&SITE_ID) p+=`&site_id=eq.${SITE_ID}`;
     p+='&limit=5000';
 
-    _rptData = await GET(p) || [];
+    _rptData = await GETALL(p) || [];
 
     // Also get opening balances (all time, before the period start)
-    let balP=`/rest/v1/movements?select=site_id,item_id,movement_type,quantity,direction&movement_date=lt.${from}`;
+    let balP=`/rest/v1/movements?select=site_id,item_id,movement_type,quantity,direction,contractor_id,note&movement_date=lt.${from}`;
     if(siteF) balP+=`&site_id=eq.${siteF}`;
     if(itemF) balP+=`&item_id=eq.${itemF}`;
     if(ROLE!=='admin'&&SITE_ID) balP+=`&site_id=eq.${SITE_ID}`;
     balP+='&limit=10000';
-    const prevMvs = await GET(balP) || [];
+    const prevMvs = await GETALL(balP) || [];
 
     renderRptKpis(_rptData, from, to);
     renderRptSummary(_rptData, prevMvs, from, to, siteF, itemF);
@@ -4132,12 +4552,7 @@ async function loadReport(){
 
 // ── KPIs ──────────────────────────────────────
 function renderRptKpis(rows, from, to){
-  const inn   = rows.filter(r=>r.movement_type==='وارد'&&r.direction==='رئيسي').reduce((a,r)=>a+(r.quantity||0),0);
-  const out   = rows.filter(r=>r.movement_type==='صادر'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
-  const ret   = rows.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
-  const tr    = rows.filter(r=>r.direction==='تحويل'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const intl  = rows.filter(r=>(r.direction==='داخلي'||r.contractor_id)&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const net   = inn - out + ret;
+  const {inn,out,ret,tr,intl,net}=rptKpiVals(rows);
   const total = rows.length;
 
   const kpis=[
@@ -4161,48 +4576,38 @@ function renderRptKpis(rows, from, to){
 
 // ── Summary ───────────────────────────────────
 function calcBalance(rows){
-  // warehouse balance = رئيسي movements only (exclude داخلي and contractor movements)
-  let bal=0;
-  rows.forEach(r=>{
-    if(r.direction==='داخلي'||r.contractor_id) return;
-    const q=r.quantity||0;
-    if(r.movement_type==='وارد'&&r.direction==='رئيسي') bal+=q;
-    else if(r.movement_type==='مرتجع'||r.movement_type==='افتتاحي'||r.movement_type==='تسوية') bal+=q;
-    else if(r.movement_type==='صادر') bal-=q;
-  });
-  return bal;
+  // رصيد المخزن الفعلي = مجموع أثر كل الحركات على المخزن (يشمل المقاولين وصرف الموقع)
+  return rows.reduce((a,r)=>a+mvEffect(r).wh,0);
 }
 
 function renderRptSummary(rows, prevMvs, from, to, siteF, itemF){
   const wrap = document.getElementById('rpt-summary-wrap');
   const openingBal = calcBalance(prevMvs);
-  const inn  = rows.filter(r=>r.movement_type==='وارد'&&r.direction==='رئيسي').reduce((a,r)=>a+(r.quantity||0),0);
-  const out  = rows.filter(r=>r.movement_type==='صادر'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
-  const ret  = rows.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
-  const tsv  = rows.filter(r=>r.movement_type==='تسوية').reduce((a,r)=>a+(r.quantity||0),0);
-  const tr   = rows.filter(r=>r.direction==='تحويل'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const intl = rows.filter(r=>(r.direction==='داخلي'||r.contractor_id)&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const intlRet = rows.filter(r=>(r.direction==='داخلي'||r.contractor_id)&&r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
-  const closingBal = openingBal + inn + ret - out;
+  const A = rptAgg(rows);
+  const closingBal = openingBal + A.wh;
   const fmtAr = n => n.toLocaleString('ar-EG');
   const signClass = n => n>=0?'num-grn':'num-red';
-
+  const line=(label,val,sign,note,bg)=>`<tr${bg?` style="background:${bg}"`:''}><td>${label}</td><td class="${sign==='-'?'num-red':sign==='+'?'num-grn':''} num">${sign==='-'?'-':sign==='+'?'+':''}${fmtAr(val)}</td><td style="color:var(--text3);font-size:11px">${note||''}</td></tr>`;
   const dateLabel = `${from} ← ${to}`;
   wrap.innerHTML = `
     <div class="rpt-period-label">📅 الفترة: ${dateLabel}</div>
     <div class="desk-table"><table class="rpt-summary-tbl">
       <thead><tr><th>البيان</th><th>الكمية</th><th>ملاحظة</th></tr></thead>
       <tbody>
-        <tr><td>🔵 الرصيد الافتتاحي (قبل الفترة)</td><td class="${signClass(openingBal)} num">${fmtAr(openingBal)}</td><td style="color:var(--text3);font-size:11px">رصيد المخزن قبل ${from}</td></tr>
-        <tr style="background:rgba(0,255,120,.03)"><td>📥 إجمالي الوارد</td><td class="num-grn num">+${fmtAr(inn)}</td><td style="color:var(--text3);font-size:11px">مواد دخلت المخزن</td></tr>
-        <tr style="background:rgba(255,80,80,.03)"><td>📤 إجمالي الصادر</td><td class="num-red num">-${fmtAr(out)}</td><td style="color:var(--text3);font-size:11px">مواد خرجت من المخزن</td></tr>
-        <tr><td>🔄 المرتجعات</td><td class="num-grn num">+${fmtAr(ret)}</td><td></td></tr>
-        <tr><td>⚖️ تسويات</td><td class="num">${fmtAr(tsv)}</td><td></td></tr>
-        <tr><td>↔️ تحويلات بين المواقع</td><td class="num">${fmtAr(tr)}</td><td style="color:var(--text3);font-size:11px">لا تؤثر على الإجمالي</td></tr>
-        <tr style="border-top:2px solid var(--amber)"><td style="font-weight:900">📦 الرصيد الختامي للمخزن</td><td class="${signClass(closingBal)} num" style="font-size:16px">${fmtAr(closingBal)}</td><td></td></tr>
-        <tr style="background:rgba(240,165,0,.03)"><td>👷 صرف للمقاولين (داخلي)</td><td class="num-red num">-${fmtAr(intl)}</td><td style="color:var(--text3);font-size:11px">يخصم من رصيد المقاولين</td></tr>
-        <tr style="background:rgba(240,165,0,.03)"><td>👷 مرتجع من المقاولين</td><td class="num-grn num">+${fmtAr(intlRet)}</td><td></td></tr>
-        <tr style="background:rgba(240,165,0,.03);border-top:1px solid rgba(240,165,0,.2)"><td style="font-weight:900">🤝 صافي رصيد المقاولين</td><td class="${signClass(intl-intlRet)} num">${fmtAr(intl-intlRet)}</td><td style="color:var(--text3);font-size:11px">مواد في عهدة المقاولين</td></tr>
+        <tr><td>🔵 رصيد المخزن قبل الفترة</td><td class="${signClass(openingBal)} num">${fmtAr(openingBal)}</td><td style="color:var(--text3);font-size:11px">الموجود فعلاً في المخزن (بعد خصم ما مع المقاولين وصرف الموقع)</td></tr>
+        ${line('📥 وارد من الخارج',A.inn,'+','مواد دخلت المخزن','rgba(0,255,120,.03)')}
+        ${A.opn?line('🧾 رصيد افتتاحي مسجّل',A.opn,'+','','rgba(0,255,120,.03)'):''}
+        ${A.tsv?line('⚖️ تسويات',A.tsv,'+',''):''}
+        ${line('🔄 مرتجعات من الخارج',A.ret,'+','')}
+        ${A.xin?line('↔️ تحويل وارد من موقع آخر',A.xin,'+',''):''}
+        ${line('📤 صادر للخارج',A.out,'-','مواد خرجت من المخزن','rgba(255,80,80,.03)')}
+        ${A.xout?line('↔️ تحويل صادر لموقع آخر',A.xout,'-',''):''}
+        ${line('👷 صرف للمقاولين',A.conOut,'-','يخصم من المخزن ويُسجَّل دين على المقاول','rgba(240,165,0,.03)')}
+        ${line('👷 مرتجع من المقاولين',A.conIn,'+','يعود للمخزن','rgba(240,165,0,.03)')}
+        ${line('🏗️ صرف لأعمال الموقع',A.siteWd,'-','يخصم من المخزن ويُضاف لرصيد الأرض','rgba(96,180,255,.04)')}
+        ${line('🏗️ مرتجع أعمال الموقع',A.siteRet,'+','يعود للمخزن','rgba(96,180,255,.04)')}
+        <tr style="border-top:2px solid var(--amber)"><td style="font-weight:900">📦 رصيد المخزن بعد الفترة</td><td class="${signClass(closingBal)} num" style="font-size:16px">${fmtAr(closingBal)}</td><td style="color:var(--text3);font-size:11px">= الرصيد قبل الفترة + أثر كل الحركات</td></tr>
+        <tr style="background:rgba(240,165,0,.03);border-top:1px solid rgba(240,165,0,.2)"><td style="font-weight:900">🤝 صافي الفترة مع المقاولين</td><td class="${signClass(A.conOut-A.conIn)} num">${fmtAr(A.conOut-A.conIn)}</td><td style="color:var(--text3);font-size:11px">صرف − مرتجع</td></tr>
         <tr><td style="font-weight:900;color:var(--text3);font-size:12px">إجمالي عدد الحركات</td><td class="num">${fmtAr(rows.length)}</td><td></td></tr>
       </tbody>
     </table></div>`;
@@ -4214,18 +4619,12 @@ function renderRptBySite(rows){
   if(!rows.length){ wrap.innerHTML='<div class="empty-state">لا توجد حركات في هذه الفترة</div>'; return; }
   
   // Group by site
+  const grp = {};
+  rows.forEach(r=>{ const name=r.site?.name||'غير محدد'; (grp[name]=grp[name]||[]).push(r); });
   const sites = {};
-  rows.forEach(r=>{
-    const name = r.site?.name||'غير محدد';
-    if(!sites[name]) sites[name]={inn:0,out:0,ret:0,tr:0,intl:0,count:0};
-    const q=r.quantity||0;
-    const s=sites[name];
-    s.count++;
-    if(r.direction==='داخلي'){ if(r.movement_type==='صادر') s.intl+=q; return; }
-    if(r.direction==='تحويل'){ if(r.movement_type==='صادر') s.tr+=q; return; }
-    if(r.movement_type==='وارد'||r.movement_type==='افتتاحي') s.inn+=q;
-    else if(r.movement_type==='صادر') s.out+=q;
-    else if(r.movement_type==='مرتجع') s.ret+=q;
+  Object.entries(grp).forEach(([name,rs])=>{
+    const A=rptAgg(rs);
+    sites[name]={inn:A.inn+A.opn+A.tsv+A.xin,out:A.out+A.siteWd,ret:A.ret+A.siteRet,tr:A.xout,intl:A.conOut-A.conIn,net:A.wh,count:rs.length};
   });
 
   const fmtAr = n => n.toLocaleString('ar-EG');
@@ -4233,7 +4632,7 @@ function renderRptBySite(rows){
     <thead><tr><th>الموقع</th><th>وارد</th><th>صادر</th><th>مرتجع</th><th>تحويلات</th><th>مقاولين</th><th>صافي</th><th>حركات</th></tr></thead><tbody>`;
   
   Object.entries(sites).sort((a,b)=>(b[1].inn+b[1].out)-(a[1].inn+a[1].out)).forEach(([name,s])=>{
-    const net=s.inn+s.ret-s.out;
+    const net=s.net;
     html+=`<tr>
       <td style="font-weight:700">📍 ${name}</td>
       <td class="num-grn">${fmtAr(s.inn)}</td>
@@ -4254,18 +4653,12 @@ function renderRptByItem(rows){
   const wrap = document.getElementById('rpt-byitem-wrap');
   if(!rows.length){ wrap.innerHTML='<div class="empty-state">لا توجد حركات في هذه الفترة</div>'; return; }
 
+  const grpI = {};
+  rows.forEach(r=>{ const name=r.item?.name||'غير محدد'; (grpI[name]=grpI[name]||[]).push(r); });
   const items = {};
-  rows.forEach(r=>{
-    const name=r.item?.name||'غير محدد';
-    if(!items[name]) items[name]={inn:0,out:0,ret:0,intl:0,count:0};
-    const q=r.quantity||0;
-    const s=items[name];
-    s.count++;
-    if(r.direction==='داخلي'){ if(r.movement_type==='صادر') s.intl+=q; return; }
-    if(r.direction==='تحويل') return;
-    if(r.movement_type==='وارد'||r.movement_type==='افتتاحي') s.inn+=q;
-    else if(r.movement_type==='صادر') s.out+=q;
-    else if(r.movement_type==='مرتجع') s.ret+=q;
+  Object.entries(grpI).forEach(([name,rs])=>{
+    const A=rptAgg(rs);
+    items[name]={inn:A.inn+A.opn+A.tsv+A.xin,out:A.out+A.siteWd+A.xout,ret:A.ret+A.siteRet,intl:A.conOut-A.conIn,net:A.wh,count:rs.length};
   });
 
   const fmtAr = n => n.toLocaleString('ar-EG');
@@ -4273,7 +4666,7 @@ function renderRptByItem(rows){
     <thead><tr><th>الصنف</th><th>وارد</th><th>صادر</th><th>مرتجع</th><th>مقاولين</th><th>صافي المخزن</th><th>حركات</th></tr></thead><tbody>`;
 
   Object.entries(items).sort((a,b)=>(b[1].inn+b[1].out)-(a[1].inn+a[1].out)).forEach(([name,s])=>{
-    const net=s.inn+s.ret-s.out;
+    const net=s.net;
     html+=`<tr>
       <td style="font-weight:700">📦 ${name}</td>
       <td class="num-grn">${fmtAr(s.inn)}</td>
@@ -4306,12 +4699,7 @@ function exportReportPDF(){
   const itemName = document.getElementById('rpt-item')?.selectedOptions?.[0]?.text || 'جميع الأصناف';
 
   // KPIs
-  const inn  = _rptData.filter(r=>r.movement_type==='وارد'&&r.direction==='رئيسي').reduce((a,r)=>a+(r.quantity||0),0);
-  const out  = _rptData.filter(r=>r.movement_type==='صادر'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
-  const ret  = _rptData.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
-  const tr   = _rptData.filter(r=>r.direction==='تحويل'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const intl = _rptData.filter(r=>r.direction==='داخلي'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const net  = inn - out + ret;
+  const {inn,out,ret,tr,intl,net}=rptKpiVals(_rptData);
   const fmtN = n => n.toLocaleString('ar-EG');
 
   // Build rows HTML
@@ -4435,12 +4823,7 @@ function shareReportWhatsApp(){
   const to   = document.getElementById('rpt-to').value   || '';
   const siteName = document.getElementById('rpt-site')?.selectedOptions?.[0]?.text || 'جميع المواقع';
 
-  const inn  = _rptData.filter(r=>r.movement_type==='وارد'&&r.direction==='رئيسي').reduce((a,r)=>a+(r.quantity||0),0);
-  const out  = _rptData.filter(r=>r.movement_type==='صادر'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
-  const ret  = _rptData.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
-  const tr   = _rptData.filter(r=>r.direction==='تحويل'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const intl = _rptData.filter(r=>r.direction==='داخلي'&&r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const net  = inn - out + ret;
+  const {inn,out,ret,tr,intl,net}=rptKpiVals(_rptData);
   const fmtN = n => n.toLocaleString('ar-EG');
   const printDate = new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
 
@@ -4494,14 +4877,13 @@ function exportReportExcel(){
   ]);
 
   // Summary totals
-  const totalIn=_rptData.filter(r=>r.movement_type==='وارد'||r.movement_type==='افتتاحي').reduce((a,r)=>a+(r.quantity||0),0);
-  const totalOut=_rptData.filter(r=>r.movement_type==='صادر').reduce((a,r)=>a+(r.quantity||0),0);
-  const totalRet=_rptData.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
+  const _xk=rptKpiVals(_rptData);
+  const totalIn=_xk.inn, totalOut=_xk.out, totalRet=_xk.ret;
 
   const summaryRows=[
     ['','','','','','','',''],
     ['الإجماليات','','','','','','',''],
-    [`إجمالي الوارد: ${totalIn}`,`إجمالي الصادر: ${totalOut}`,`إجمالي المرتجع: ${totalRet}`,`صافي: ${totalIn-totalOut+totalRet}`,'','','',''],
+    [`إجمالي الوارد: ${totalIn}`,`إجمالي الصادر: ${totalOut}`,`إجمالي المرتجع: ${totalRet}`,`صافي أثر المخزن: ${_xk.net}`,'','','',''],
     [`عدد الحركات: ${_rptData.length}`,'','','','','','','']
   ];
 
@@ -4655,47 +5037,66 @@ async function showPreMvBalance(prefix){
   wrap.style.display='block';
   wrap.innerHTML='<div style="padding:14px;text-align:center;color:var(--text3)">⏳ جارٍ حساب الرصيد...</div>';
   try{
-    const rows=await GET(`/rest/v1/movements?select=movement_type,quantity,direction,contractor_id&site_id=eq.${siteId}&item_id=eq.${itemId}&limit=9999`)||[];
-    // رصيد المخزن الكلي للموقع (رئيسي + تحويلات واردة/صادرة)
-    let whBal=0;
+    const rows=await GETALL(`/rest/v1/movements?select=movement_type,quantity,direction,contractor_id,note&site_id=eq.${siteId}&item_id=eq.${itemId}`)||[];
+    // المنطق الموحّد: المخزن الفعلي = Σ wh ، الأرض = مقاولين + أعمال الموقع
+    let netWh=0, conAllBal=0, fdCon=0, fdWork=0, conBal=0;
     rows.forEach(r=>{
-      const q=r.quantity||0;
-      const mt=(r.movement_type||'').trim();
-      const dir=(r.direction||'رئيسي').trim();
-      if(dir==='داخلي') return; // المقاولين محسوبين منفصل
-      // رئيسي وتحويل كلاهم يأثر على رصيد الموقع
-      // استثني الحركات المقاولين من حساب المخزن
-      if(r.direction==='داخلي'||r.contractor_id) return;
-      if(mt==='وارد'||mt==='افتتاحي'||mt==='مرتجع'||mt==='تسوية') whBal+=q;
-      else if(mt==='صادر') whBal-=q;
+      const e=mvEffect(r);
+      netWh+=e.wh; fdCon+=e.fdCon; fdWork+=e.fdWork;
+      if(conId&&r.contractor_id===conId) conBal+=e.fdCon;   // دين مقاول محدد
     });
-    // رصيد المقاولين الكلي لهذا الموقع والصنف (ما خرج لهم ولم يرجع)
-    // حركة مقاول = direction='داخلي' OR contractor_id IS NOT NULL
-    const isConRow=r=>r.direction==='داخلي'||!!r.contractor_id;
-    const conAllOut=rows.filter(r=>isConRow(r)&&((r.movement_type||'').includes('صادر')||(r.movement_type||'').includes('خصم'))).reduce((a,r)=>a+(r.quantity||0),0);
-    const conAllIn=rows.filter(r=>isConRow(r)&&((r.movement_type||'').includes('وارد')||(r.movement_type||'').includes('مرتجع'))).reduce((a,r)=>a+(r.quantity||0),0);
-    const conAllBal=conAllOut-conAllIn; // إجمالي ما لدى المقاولين (دين عليهم)
-    // صافي المخزن الفعلي المتاح = whBal - conAllBal
-    const netWh=whBal-conAllBal;
-
-    // رصيد مقاول محدد (للحركة الداخلية)
-    let conBal=0;
-    if(conId){
-      const cOut=rows.filter(r=>isConRow(r)&&r.contractor_id===conId&&((r.movement_type||'').includes('صادر')||(r.movement_type||'').includes('خصم'))).reduce((a,r)=>a+(r.quantity||0),0);
-      const cIn=rows.filter(r=>isConRow(r)&&r.contractor_id===conId&&((r.movement_type||'').includes('وارد')||(r.movement_type||'').includes('مرتجع'))).reduce((a,r)=>a+(r.quantity||0),0);
-      conBal=cOut-cIn;
-    }
-
+    conAllBal=fdCon+fdWork;                 // إجمالي الأرض
+    const whBal=netWh+conAllBal;            // الرصيد الدفتري الكلي للموقع
     const siteName=SITES.find(s=>s.id===siteId)?.name||'الموقع';
     const itemName=ITEMS.find(i=>i.id===itemId)?.name||'الصنف';
     const conName=conId?(CONS.find(c=>c.id===conId)?.name||'المقاول'):'';
 
     // حفظ في الكاش
-    _balCache[prefix]={whBal,conAllBal,netWh,conBal,siteId,itemId,conId};
+    _balCache[prefix]={whBal,conAllBal,fdCon,fdWork,netWh,conBal,siteId,itemId,conId};
 
     const f=n=>n.toLocaleString('ar-EG');
     const c=n=>n>0?'var(--green2)':n<0?'var(--red2)':'var(--text3)';
 
+    // للصفحة الداخلية (mi): عرض مميز بقبل/بعد الصرف
+    if(prefix==='mi'){
+      const qty=parseInt(document.getElementById('mi-qty')?.value)||0;
+      const type=(document.getElementById('mi-type')?.value||'').trim();
+      const isSadar=type==='صادر'||type==='صرف موقع'||type==='خصم';
+      const isRadd=type==='وارد'||type==='مرتجع';
+      let afterBal=netWh;
+      if(isSadar&&qty>0) afterBal=netWh-qty;
+      else if(isRadd&&qty>0) afterBal=netWh+qty;
+      const shortfall=isSadar&&qty>0&&qty>netWh;
+      wrap.innerHTML=`
+      <div style="border-radius:14px;overflow:hidden;border:2px solid ${shortfall?'var(--red2)':'rgba(96,180,255,.3)'};margin-top:8px">
+        <div style="background:rgba(96,180,255,.12);padding:10px 16px;font-size:13px;font-weight:800;color:var(--amber);display:flex;justify-content:space-between;align-items:center">
+          <span>📊 ${itemName} — ${siteName}</span>
+          <span style="font-size:10px;color:var(--text3);font-weight:400">رصيد المخزن</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr${conId?' 1fr':''}">
+          <div style="padding:12px 16px;border-left:1px solid rgba(255,255,255,.08);text-align:center">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">🏭 الرصيد الحالي</div>
+            <div style="font-size:24px;font-weight:900;color:${netWh>0?'var(--blue2)':netWh<0?'var(--red2)':'var(--text3)'}">${f(netWh)}</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px">قبل الحركة</div>
+          </div>
+          <div style="padding:12px 16px;border-left:1px solid rgba(255,255,255,.08);text-align:center;background:rgba(240,165,0,.06)">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">${isSadar?'📤 بعد الصرف':'📥 بعد الإضافة'}</div>
+            <div style="font-size:24px;font-weight:900;color:${afterBal>0?'var(--green2)':afterBal<0?'var(--red2)':'var(--text3)'}">${f(afterBal)}</div>
+            <div style="font-size:10px;color:${shortfall?'var(--red2)':'var(--text3)'};margin-top:3px">${shortfall?'⚠️ عجز!':'بعد الحركة'}</div>
+          </div>
+          <div style="padding:12px 16px;border-left:1px solid rgba(255,255,255,.08);text-align:center">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">🏗️ على الأرض</div>
+            <div style="font-size:24px;font-weight:900;color:${conAllBal>0?'var(--amber)':'var(--text3)'}">${f(conAllBal)}</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px">مقاولين ${f(fdCon)} • أعمال ${f(fdWork)}</div>
+          </div>
+          ${conId?`<div style="padding:12px 16px;text-align:center;background:rgba(240,165,0,.07)">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">👤 دين ${conName}</div>
+            <div style="font-size:22px;font-weight:900;color:${conBal>0?'var(--red2)':conBal===0?'var(--green2)':'var(--amber)'}">${f(conBal)}</div>
+            <div style="font-size:10px;color:${conBal>0?'var(--red2)':conBal===0?'var(--green2)':'var(--amber)'};">${conBal>0?'دين عليه':conBal===0?'✅ متصفي':'⚠️ له فضل'}</div>
+          </div>`:''}
+        </div>
+      </div>`;
+    } else {
     wrap.innerHTML=`
     <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(96,180,255,.3);margin-top:4px">
       <div style="background:rgba(96,180,255,.12);padding:8px 14px;font-size:12px;font-weight:800;color:var(--amber);display:flex;justify-content:space-between;align-items:center">
@@ -4725,6 +5126,7 @@ async function showPreMvBalance(prefix){
         </div>`:''}
       </div>
     </div>`;
+    }
     // تحديث تنبيه الكمية لو كانت مكتوبة
     checkQtyWarn(prefix);
   }catch(e){wrap.innerHTML='<span style="color:var(--red2)">خطأ في تحميل الرصيد</span>';}
@@ -4741,7 +5143,7 @@ function checkQtyWarn(prefix){
   if(!bal||qty<=0||!type){warnEl.style.display='none';return;}
 
   // هل الحركة صادرة (تخصم من المخزن أو تزيد دين المقاول)؟
-  const isOut=(type==='صادر'||type==='خصم'||(prefix==='mi'&&type==='صادر'));
+  const isOut=(type==='صادر'||type==='خصم'||type==='صرف موقع');
   if(!isOut){warnEl.style.display='none';return;}
 
   // للرئيسي: قارن بالرصيد الفعلي للمخزن
@@ -4777,10 +5179,11 @@ async function saveMvMainConfirm(){
 async function saveMvInternalConfirm(){
   const qty=parseInt(document.getElementById('mi-qty').value)||0;
   const type=document.getElementById('mi-type').value;
+  const isSiteWithdrawal = type==='صرف موقع';
   const bal=_balCache['mi'];
   const conName=document.getElementById('mi-contractor');
   const conLabel=CONS.find(c=>c.id===conName?.value)?.name||'المقاول';
-  if(bal&&qty>0&&type==='صادر'){
+  if(!isSiteWithdrawal&&bal&&qty>0&&type==='صادر'){
     const afterConBal=bal.conBal+qty;
     const afterWh=bal.netWh-qty;
     const ok=confirm(`📋 ملخص الحركة:\n\n👷 دين ${conLabel}:\n   قبل: ${bal.conBal.toLocaleString('ar-EG')}\n   بعد: ${afterConBal.toLocaleString('ar-EG')}\n\n🏭 صافي المخزن:\n   قبل: ${bal.netWh.toLocaleString('ar-EG')}\n   بعد: ${afterWh.toLocaleString('ar-EG')}${qty>bal.netWh?'\n\n⚠️ تحذير: سيحدث عجز في المخزن!':''}\n\nهل تريد المتابعة؟`);
@@ -4897,14 +5300,8 @@ function renderConRpt(){
     html+='</tbody></table></div>';
 
     // Now get warehouse balance for this site+item from ALL data (rئيسي)
-    const whRows=_rptData.filter(r=>r.direction!=='داخلي'&&r.direction!=='تحويل'&&
-      r.site?.name===g.site&&r.item?.name===g.item);
-    const whBal=whRows.reduce((a,r)=>{
-      const q=r.quantity||0;
-      if(r.movement_type==='وارد'||r.movement_type==='افتتاحي'||r.movement_type==='مرتجع'||r.movement_type==='تسوية')return a+q;
-      if(r.movement_type==='صادر')return a-q;
-      return a;
-    },0);
+    const whRows=_rptData.filter(r=>r.site?.name===g.site&&r.item?.name===g.item);
+    const whBal=whRows.reduce((a,r)=>a+mvEffect(r).wh,0);
     const whC=whBal>0?'var(--green2)':whBal<0?'var(--red2)':'var(--text3)';
     html+=`<div style="padding:10px 16px;background:rgba(96,180,255,.07);border-top:1px solid rgba(96,180,255,.2);font-size:13px;border-radius:0 0 10px 10px">
       🏭 رصيد المخزن لهذا الصنف في الموقع (خلال الفترة): <strong style="color:${whC};font-size:15px">${fmtAr(whBal)}</strong>
@@ -5051,7 +5448,7 @@ function makeSearchable(sel){
       div.className='ss-opt'+(opt.selected?' selected':'');
       div.textContent=opt.text;
       div.dataset.val=opt.value;
-      if(filter&&!opt.text.toLowerCase().includes(filter.toLowerCase())&&!opt.value.toLowerCase().includes(filter.toLowerCase()))
+      if(filter&&!NM(opt.text,filter)&&!NM(opt.value,filter))
         div.classList.add('hidden');
       div.addEventListener('click',e=>{
         e.stopPropagation();
@@ -5785,7 +6182,7 @@ function renderSiteStock(){
   const itemMap={};
   rows.forEach(r=>{
     const iid=r.item_id;
-    if(!itemMap[iid])itemMap[iid]={id:iid,name:r.item_name||r.item_id,unit:r.unit||'',mvs:[],whIn:0,whOut:0,conOut:0,conIn:0,xferIn:0,xferOut:0};
+    if(!itemMap[iid])itemMap[iid]={id:iid,name:r.item?.name||r.item_name||r.item_id,unit:r.item?.unit||r.unit||'',mvs:[],whIn:0,whOut:0,conOut:0,conIn:0,xferIn:0,xferOut:0};
     itemMap[iid].mvs.push(r);
     const dir=(r.direction||'رئيسي').trim();
     const mt=(r.movement_type||'').trim();
@@ -5797,8 +6194,8 @@ function renderSiteStock(){
       if(mt==='صادر')itemMap[iid].xferOut+=q;
       else itemMap[iid].xferIn+=q;
     } else {
-      if(mt==='وارد'||mt==='افتتاحي'||mt==='مرتجع'||mt==='تسوية')itemMap[iid].whIn+=q;
-      else if(mt==='صادر')itemMap[iid].whOut+=q;
+      if(mt==='وارد'||['افتتاحي','opening_balance'].includes(mt)||mt==='مرتجع'||mt==='تسوية')itemMap[iid].whIn+=q;
+      else if(mt==='صادر'||mt==='صرف موقع')itemMap[iid].whOut+=q;
     }
   });
 
@@ -5971,13 +6368,13 @@ function shareWhatsappSiteStock(){
   const itemMap={};
   rows.forEach(r=>{
     const iid=r.item_id;
-    if(!itemMap[iid])itemMap[iid]={name:r.item_name||r.item_id,unit:r.unit||'',whIn:0,whOut:0,conOut:0,conIn:0,xferIn:0};
+    if(!itemMap[iid])itemMap[iid]={name:r.item?.name||r.item_name||r.item_id,unit:r.item?.unit||r.unit||'',whIn:0,whOut:0,conOut:0,conIn:0,xferIn:0};
     const dir=(r.direction||'رئيسي').trim();
     const mt=(r.movement_type||'').trim();
     const q=parseFloat(r.quantity)||0;
     if(dir==='داخلي'){if(mt==='صادر'||mt.includes('صادر')||mt==='خصم')itemMap[iid].conOut+=q;else itemMap[iid].conIn+=q;}
     else if(dir==='تحويل'){if(mt!=='صادر')itemMap[iid].xferIn+=q;}
-    else{if(mt==='وارد'||mt==='افتتاحي'||mt==='مرتجع'||mt==='تسوية')itemMap[iid].whIn+=q;else if(mt==='صادر')itemMap[iid].whOut+=q;}
+    else{if(mt==='وارد'||['افتتاحي','opening_balance'].includes(mt)||mt==='مرتجع'||mt==='تسوية')itemMap[iid].whIn+=q;else if(mt==='صادر'||mt==='صرف موقع')itemMap[iid].whOut+=q;}
   });
 
   const items=Object.values(itemMap);
@@ -6000,7 +6397,695 @@ function shareWhatsappSiteStock(){
     openWaDialog(msg);
   }
 }
+
+
+// ══════════════ INVENTORY DASHBOARD ══════════════
+let _idbData = [];
+let _idbFiltered = [];
+
+function initInvDashboard(){
+  // Populate sites & items from existing selects
+  const idbSite = document.getElementById('idb-site');
+  const idbItem = document.getElementById('idb-item');
+  if(idbSite && idbSite.options.length <= 1){
+    const src = document.getElementById('inv-site');
+    if(src) Array.from(src.options).forEach(o=>{ if(o.value) idbSite.appendChild(new Option(o.text,o.value)); });
+  }
+  if(idbItem && idbItem.options.length <= 1){
+    const src = document.getElementById('rpt-item');
+    if(src) Array.from(src.options).forEach(o=>{ if(o.value) idbItem.appendChild(new Option(o.text,o.value)); });
+  }
+  loadInvDashboard();
+}
+
+async function loadInvDashboard(){
+  const kpisEl  = document.getElementById('idb-kpis');
+  const chartEl = document.getElementById('idb-chart');
+  const tableEl = document.getElementById('idb-table');
+  kpisEl.innerHTML  = '<div style="grid-column:1/-1;padding:20px;text-align:center"><div class="spinner"></div></div>';
+  chartEl.innerHTML = '';
+  tableEl.innerHTML = '<div class="empty-state">جاري التحميل...</div>';
+
+  try {
+    const siteId  = document.getElementById('idb-site')?.value||'';
+    const itemId  = document.getElementById('idb-item')?.value||'';
+    const fromD   = document.getElementById('idb-from')?.value||'';
+    const toD     = document.getElementById('idb-to')?.value||'';
+
+    let p = '/rest/v1/movements?select=site_id,item_id,movement_type,direction,quantity,movement_date,contractor_id,note,site:site_id(name),item:item_id(name,unit),contractor:contractor_id(name)';
+    if(siteId) p += `&site_id=eq.${siteId}`;
+    if(itemId) p += `&item_id=eq.${itemId}`;
+    if(ROLE!=='admin'&&SITE_ID) p += `&site_id=eq.${SITE_ID}`;
+    if(fromD)  p += `&movement_date=gte.${fromD}`;
+    if(toD)    p += `&movement_date=lte.${toD}`;
+    const rows = await GETALL(p) || [];
+
+    // Aggregate per site+item
+    const map = {};
+    rows.forEach(r => {
+      const k = (r.site_id||'') + '|' + (r.item_id||'');
+      if(!map[k]) map[k] = {
+        site: r.site?.name||r.site_id||'—',
+        item: r.item?.name||r.item_id||'—',
+        unit: r.item?.unit||'',
+        site_id: r.site_id, item_id: r.item_id,
+        open_bal:0, wh_in:0, wh_out:0,
+        con_out:0, con_in:0,
+        xfer_in:0, xfer_out:0,
+        mv_count:0
+      };
+      const e = map[k];
+      const q   = parseFloat(r.quantity)||0;
+      e.mv_count++;
+      // الإجمالي (مخزن+أرض) = افتتاحي + وارد − صادر ± تحويل ؛ والأرض = مقاولين + أعمال الموقع
+      switch(mvKind(r)){
+        case 'open':   e.open_bal += q; break;
+        case 'in':     e.wh_in    += q; break;
+        case 'out':    e.wh_out   += q; break;
+        case 'xIn':    e.xfer_in  += q; break;
+        case 'xOut':   e.xfer_out += q; break;
+        case 'conOut': case 'siteWd':  e.con_out += q; break;
+        case 'conIn':  case 'siteRet': e.con_in  += q; break;
+      }
+    });
+
+    // Compute balances
+    _idbData = Object.values(map).map(e => ({
+      ...e,
+      wh_bal:  e.open_bal + e.wh_in - e.wh_out + e.xfer_in - e.xfer_out,
+      con_bal: e.con_out - e.con_in,
+      net_bal: (e.open_bal + e.wh_in - e.wh_out + e.xfer_in - e.xfer_out) - (e.con_out - e.con_in)
+    })).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar')||(a.item||'').localeCompare(b.item||'','ar'));
+
+    _idbFiltered = [..._idbData];
+
+    // ── KPIs ──
+    const totalItems   = _idbData.length;
+    const totalWHBal   = _idbData.reduce((s,r)=>s+r.wh_bal,0);
+    const totalConBal  = _idbData.reduce((s,r)=>s+r.con_bal,0);
+    const totalNetBal  = _idbData.reduce((s,r)=>s+r.net_bal,0);
+    const totalWHIn    = _idbData.reduce((s,r)=>s+r.wh_in,0);
+    const totalWHOut   = _idbData.reduce((s,r)=>s+r.wh_out,0);
+    const totalConOut  = _idbData.reduce((s,r)=>s+r.con_out,0);
+    const totalConIn   = _idbData.reduce((s,r)=>s+r.con_in,0);
+    const totalXferIn  = _idbData.reduce((s,r)=>s+r.xfer_in,0);
+    const negItems     = _idbData.filter(r=>r.net_bal<0).length;
+
+    const kpiDefs = [
+      {label:'إجمالي الرصيد (مخزن + أرض)', val:totalWHBal,  color:'var(--blue2)',  icon:'🏭'},
+      {label:'في الأرض (مقاولين + أعمال)', val:totalConBal, color:'var(--rust)',   icon:'👷'},
+      {label:'رصيد المخزن الفعلي', val:totalNetBal, color:'var(--green)', icon:'✅'},
+      {label:'وارد المخزن',     val:totalWHIn,   color:'var(--green2)', icon:'📥'},
+      {label:'صادر المخزن',     val:totalWHOut,  color:'var(--red2)',   icon:'📤'},
+      {label:'مسحوبات مقاولين', val:totalConOut, color:'var(--amber)',  icon:'🔶'},
+      {label:'مرتجع مقاولين',   val:totalConIn,  color:'var(--teal)',   icon:'↩️'},
+      {label:'تحويلات واردة',   val:totalXferIn, color:'var(--purple)', icon:'↔️'},
+      {label:'أصناف بعجز ⚠️',   val:negItems,    color:'var(--red2)',   icon:'🚨', noFormat:true},
+    ];
+    kpisEl.innerHTML = kpiDefs.map(k=>`
+      <div style="background:var(--card);border-radius:12px;padding:14px 16px;border:1px solid var(--border);border-top:3px solid ${k.color}">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">${k.icon} ${k.label}</div>
+        <div style="font-size:22px;font-weight:900;color:${k.color}">${k.noFormat ? k.val : k.val.toLocaleString('ar-EG')}</div>
+      </div>`).join('');
+
+    // ── Bar Chart: Top 10 items by net balance ──
+    const top10 = [..._idbData].sort((a,b)=>b.net_bal-a.net_bal).slice(0,10);
+    const maxVal = Math.max(...top10.map(r=>Math.abs(r.net_bal)),1);
+    chartEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;min-width:400px">${
+      top10.map(r=>{
+        const pct = Math.round((Math.abs(r.net_bal)/maxVal)*100);
+        const color = r.net_bal>=0 ? 'var(--green)' : 'var(--red2)';
+        return `<div style="display:flex;align-items:center;gap:10px">
+          <div style="width:140px;font-size:12px;color:var(--text1);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.item} — ${r.site}">${r.item}</div>
+          <div style="flex:1;background:var(--navy3);border-radius:4px;height:24px;position:relative">
+            <div style="width:${pct}%;background:${color};height:100%;border-radius:4px;transition:width .4s"></div>
+          </div>
+          <div style="width:80px;font-size:13px;font-weight:900;color:${color};text-align:left">${r.net_bal.toLocaleString('ar-EG')}</div>
+          <div style="width:120px;font-size:11px;color:var(--text2);white-space:nowrap">${r.site}</div>
+        </div>`;
+      }).join('')
+    }</div>`;
+
+    renderInvDashboardTable(_idbFiltered);
+
+  } catch(e) {
+    kpisEl.innerHTML = '';
+    tableEl.innerHTML = `<div class="empty-state">خطأ: ${e.message}</div>`;
+  }
+}
+
+function filterInvDashboard(){
+  const q = (document.getElementById('idb-search')?.value||'').toLowerCase();
+  _idbFiltered = q
+    ? _idbData.filter(r=>NM(r.item,q)||NM(r.site,q))
+    : [..._idbData];
+  renderInvDashboardTable(_idbFiltered);
+}
+
+function renderInvDashboardTable(data){
+  const tableEl = document.getElementById('idb-table');
+  const countEl = document.getElementById('idb-count');
+  if(countEl) countEl.textContent = `${data.length} صنف`;
+  if(!data.length){ tableEl.innerHTML='<div class="empty-state">لا توجد بيانات</div>'; return; }
+
+  let html = `<table class="mv-table" style="min-width:900px"><thead><tr>
+    <th>الموقع</th><th>الصنف</th><th>الوحدة</th>
+    <th style="color:var(--text2)">الرصيد الافتتاحي</th>
+    <th style="color:var(--green2)">📥 وارد</th>
+    <th style="color:var(--red2)">📤 صادر</th>
+    <th style="color:var(--blue2)">🏭 رصيد المخزن</th>
+    <th style="color:var(--rust)">👷 مع المقاولين</th>
+    <th style="color:var(--purple)">↔️ تحويل وارد</th>
+    <th style="color:var(--green);font-weight:900">✅ الرصيد الحالي</th>
+    <th>الحركات</th>
+  </tr></thead><tbody>`;
+
+  let prevSite = '';
+  data.forEach(r => {
+    if(r.site !== prevSite){
+      html += `<tr style="background:var(--navy3)"><td colspan="11" style="font-weight:900;color:var(--amber);padding:6px 12px">📍 ${r.site}</td></tr>`;
+      prevSite = r.site;
+    }
+    const cn = r.net_bal>0?'var(--green)':r.net_bal<0?'var(--red2)':'var(--text3)';
+    const cw = r.wh_bal>0?'var(--blue2)':r.wh_bal<0?'var(--red2)':'var(--text3)';
+    html += `<tr>
+      <td style="font-size:11px;color:var(--text2)">${r.site}</td>
+      <td><strong>${r.item}</strong></td>
+      <td style="font-size:11px;color:var(--text3)">${r.unit||''}</td>
+      <td style="color:var(--text2)">${r.open_bal||''}</td>
+      <td style="color:var(--green2)">${r.wh_in||''}</td>
+      <td style="color:var(--red2)">${r.wh_out||''}</td>
+      <td style="color:${cw};font-weight:700">${r.wh_bal.toLocaleString('ar-EG')}</td>
+      <td style="color:var(--rust)">${r.con_bal>0?r.con_bal.toLocaleString('ar-EG'):'—'}</td>
+      <td style="color:var(--purple)">${r.xfer_in||''}</td>
+      <td style="color:${cn};font-weight:900;font-size:15px">${r.net_bal.toLocaleString('ar-EG')}</td>
+      <td style="font-size:11px;color:var(--text3)">${r.mv_count}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  tableEl.innerHTML = html;
+}
+
+function exportInvDashboard(){
+  if(!_idbData.length){ toast('لا توجد بيانات','err'); return; }
+  const header = ['الموقع','الصنف','الوحدة','الرصيد الافتتاحي','وارد','صادر','رصيد المخزن','مع المقاولين','تحويل وارد','الرصيد الحالي','عدد الحركات'];
+  const csvRows = [header];
+  _idbData.forEach(r => csvRows.push([r.site,r.item,r.unit,r.open_bal,r.wh_in,r.wh_out,r.wh_bal,r.con_bal,r.xfer_in,r.net_bal,r.mv_count]));
+  const csv = '﻿' + csvRows.map(row=>row.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download = `داشبورد_المخزون_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('تم التصدير ✅','ok');
+}
+
+function printInvDashboard(){
+  const tableEl = document.getElementById('idb-table');
+  if(!tableEl||!_idbData.length){ toast('لا توجد بيانات','err'); return; }
+  const today = new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  const w = window.open('','_blank','width=1100,height=750');
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>داشبورد المخزون</title>
+  <style>body{font-family:Cairo,Arial,sans-serif;padding:20px;font-size:12px}
+  h1{font-size:16px;color:#1a2d42}table{width:100%;border-collapse:collapse}
+  th{background:#1a2d42;color:#fff;padding:6px 8px;font-size:11px}
+  td{padding:5px 8px;border-bottom:1px solid #dde;font-size:11px}
+  tr:nth-child(even)td{background:#f8faff}
+  .site-row td{background:#e8edf5;font-weight:900;color:#1a2d42}
+  .footer{text-align:center;font-size:10px;color:#888;margin-top:16px}</style></head><body>
+  <h1>📈 داشبورد المخزون التفصيلي</h1>
+  <p style="font-size:11px;color:#555">🗓️ ${today}</p>
+  ${tableEl.innerHTML}
+  <div class="footer">منظومة الشدة المعدنية — GIECO</div>
+  </body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),400);
+}
+
+// ══════════════ التقرير اليومي ══════════════
+let _drData = [];
+let _drCols = [];
+let _drAllCols = [
+  {id:'movement_date', label:'التاريخ', always:true},
+  {id:'site_name',     label:'الموقع',   always:false},
+  {id:'item_name',     label:'الصنف',    always:true},
+  {id:'movement_type', label:'نوع الحركة', always:false},
+  {id:'direction',     label:'الاتجاه',  always:false},
+  {id:'quantity',      label:'الكمية',   always:true},
+  {id:'contractor_name',label:'المقاول', always:false},
+  {id:'notes',         label:'ملاحظات',  always:false},
+  {id:'opening_bal',   label:'الرصيد الافتتاحي', always:false},
+  {id:'wh_in',         label:'وارد المخزن', always:false},
+  {id:'wh_out',        label:'صادر المخزن', always:false},
+  {id:'con_out',       label:'مسحوبات المقاولين', always:false},
+  {id:'con_in',        label:'مرتجعات المقاولين', always:false},
+  {id:'transfer_in',   label:'تحويل وارد', always:false},
+  {id:'transfer_out',  label:'تحويل صادر', always:false},
+  {id:'net_balance',   label:'الرصيد الحالي', always:true},
+];
+
+function initDailyReport(){
+  // Set today's date
+  const today = new Date().toISOString().slice(0,10);
+  const dateEl = document.getElementById('dr-date');
+  if(dateEl && !dateEl.value) dateEl.value = today;
+
+  // Populate sites
+  const sel = document.getElementById('dr-site');
+  if(sel && sel.options.length <= 1){
+    const rptSite = document.getElementById('rpt-site');
+    if(rptSite){
+      Array.from(rptSite.options).forEach(o => {
+        if(o.value) sel.appendChild(new Option(o.text, o.value));
+      });
+    }
+  }
+
+  // Build column selector
+  buildDrColSelector();
+}
+
+function buildDrColSelector(){
+  const wrap = document.getElementById('dr-col-selector');
+  if(!wrap) return;
+  wrap.innerHTML = '';
+  _drAllCols.forEach(col => {
+    const checked = col.always || ['site_name','movement_type','direction','contractor_name','opening_bal','wh_in','wh_out','con_out','con_in','net_balance'].includes(col.id);
+    const btn = document.createElement('label');
+    btn.style.cssText = 'display:flex;align-items:center;gap:5px;cursor:pointer;padding:5px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--card);font-size:12px;font-weight:600;color:var(--text1);user-select:none';
+    btn.innerHTML = `<input type="checkbox" id="drcol-${col.id}" ${checked?'checked':''} ${col.always?'disabled':''} style="accent-color:var(--amber)"> ${col.label}`;
+    if(col.always) btn.style.opacity = '0.6';
+    wrap.appendChild(btn);
+  });
+}
+
+async function loadDailyReport(){
+  const dateVal = document.getElementById('dr-date')?.value;
+  const siteId  = document.getElementById('dr-site')?.value || '';
+  const wrap    = document.getElementById('dr-table-wrap');
+  const kpisEl  = document.getElementById('dr-kpis');
+  if(!dateVal){ toast('اختر التاريخ أولاً','err'); return; }
+
+  wrap.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  kpisEl.innerHTML = '';
+
+  try {
+    // Fetch ALL movements for the selected date (and site if chosen)
+    let p = `/rest/v1/movements?select=id,movement_date,movement_type,direction,quantity,note,site_id,site:site_id(id,name),item_id,item:item_id(id,name,unit),contractor_id,contractor:contractor_id(id,name)&movement_date=eq.${dateVal}&order=movement_date.asc,site_id.asc,item_id.asc`;
+    if(siteId) p += `&site_id=eq.${siteId}`;
+    const rows = await GET(p) || [];
+    _drData = rows;
+
+    if(!rows.length){
+      wrap.innerHTML = '<div class="empty-state">لا توجد حركات في هذا التاريخ</div>';
+      return;
+    }
+
+    // Fetch ALL movements up to dateVal for net balance calc
+    let allP = `/rest/v1/movements?select=site_id,item_id,movement_type,direction,quantity,contractor_id,note&movement_date=lte.${dateVal}`;
+    if(siteId) allP += `&site_id=eq.${siteId}`;
+    const allRows = await GETALL(allP) || [];
+
+    // Compute per site+item balances
+    const balMap = {}; // key = siteId|itemId
+    allRows.forEach(r => {
+      const k = r.site_id + '|' + r.item_id;
+      if(!balMap[k]) balMap[k] = {open:0, whIn:0, whOut:0, conOut:0, conIn:0, xferIn:0, xferOut:0};
+      const mt = (r.movement_type||'').trim();
+      const dir = (r.direction||'رئيسي').trim();
+      const q = parseFloat(r.quantity)||0;
+      switch(mvKind(r)){
+        case 'open':   balMap[k].open += q; break;
+        case 'in':     balMap[k].whIn += q; break;
+        case 'out':    balMap[k].whOut += q; break;
+        case 'xIn':    balMap[k].xferIn += q; break;
+        case 'xOut':   balMap[k].xferOut += q; break;
+        case 'conOut': case 'siteWd':  balMap[k].conOut += q; break;
+        case 'conIn':  case 'siteRet': balMap[k].conIn += q; break;
+      }
+    });
+
+    // Build table rows grouped by site then item
+    // Aggregate today's movements per site+item
+    const todayMap = {};
+    rows.forEach(r => {
+      const k = (r.site?.id||r.site_id) + '|' + (r.item?.id||r.item_id);
+      if(!todayMap[k]){
+        todayMap[k] = {
+          site_id: r.site?.id||r.site_id,
+          site_name: r.site?.name||r.site_id,
+          item_id: r.item?.id||r.item_id,
+          item_name: r.item?.name||r.item_id,
+          unit: r.item?.unit||'',
+          wh_in:0, wh_out:0, con_out:0, con_in:0, xfer_in:0, xfer_out:0,
+          movements:[],
+        };
+      }
+      const td = todayMap[k];
+      const mt = (r.movement_type||'').trim();
+      const dir = (r.direction||'رئيسي').trim();
+      const q = parseFloat(r.quantity)||0;
+      switch(mvKind(r)){
+        case 'open':   td.open_in = (td.open_in||0) + q; td.wh_in += q; break;
+        case 'in':     td.wh_in += q; break;
+        case 'out':    td.wh_out += q; break;
+        case 'xIn':    td.xfer_in += q; break;
+        case 'xOut':   td.xfer_out += q; break;
+        case 'conOut': case 'siteWd':  td.con_out += q; break;
+        case 'conIn':  case 'siteRet': td.con_in += q; break;
+      }
+      td.movements.push({
+        movement_type: mt, direction: dir, quantity: q,
+        contractor: r.contractor?.name||'',
+        notes: r.note||'',
+      });
+    });
+
+    // Compute opening bal and net for each row
+    const tableRows = Object.values(todayMap).map(td => {
+      const bk = td.site_id + '|' + td.item_id;
+      // Opening bal = balance BEFORE today = all movements up to yesterday
+      const prevP = balMap[bk] || {open:0,whIn:0,whOut:0,conOut:0,conIn:0,xferIn:0,xferOut:0};
+      // Net up to and including today
+      const net = prevP.open + prevP.whIn - prevP.whOut + prevP.xferIn - prevP.xferOut - prevP.conOut + prevP.conIn;  // = رصيد المخزن الفعلي
+      // Opening = net before today's movements
+      const todayDelta = td.wh_in - td.wh_out + td.xfer_in - td.xfer_out - td.con_out + td.con_in;
+      const openingBal = net - todayDelta;
+      return { ...td, opening_bal: openingBal, net_balance: net };
+    });
+
+    tableRows.sort((a,b) => (a.site_name||'').localeCompare(b.site_name||'', 'ar') || (a.item_name||'').localeCompare(b.item_name||'', 'ar'));
+
+    // KPIs
+    const totalItems = tableRows.length;
+    const totalWHIn  = tableRows.reduce((s,r)=>s+r.wh_in,0);
+    const totalWHOut = tableRows.reduce((s,r)=>s+r.wh_out,0);
+    const totalConOut= tableRows.reduce((s,r)=>s+r.con_out,0);
+    const totalXfer  = tableRows.reduce((s,r)=>s+r.xfer_in,0);
+    kpisEl.innerHTML = `
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">عدد الأصناف</div>
+        <div style="font-size:24px;font-weight:900;color:var(--amber)">${totalItems}</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">وارد المخزن</div>
+        <div style="font-size:24px;font-weight:900;color:var(--green)">${totalWHIn.toLocaleString('ar-EG')}</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">صادر المخزن</div>
+        <div style="font-size:24px;font-weight:900;color:var(--red2)">${totalWHOut.toLocaleString('ar-EG')}</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">مسحوبات مقاولين</div>
+        <div style="font-size:24px;font-weight:900;color:var(--rust)">${totalConOut.toLocaleString('ar-EG')}</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:var(--card);border-radius:12px;padding:14px 18px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">تحويلات واردة</div>
+        <div style="font-size:24px;font-weight:900;color:var(--blue2)">${totalXfer.toLocaleString('ar-EG')}</div>
+      </div>`;
+
+    // Get selected columns
+    const selCols = _drAllCols.filter(c => {
+      const cb = document.getElementById('drcol-'+c.id);
+      return cb && cb.checked;
+    });
+
+    // Build HTML table
+    let html = '<table class="mv-table" style="min-width:600px"><thead><tr>';
+    selCols.forEach(c => { html += `<th>${c.label}</th>`; });
+    html += '</tr></thead><tbody>';
+
+    tableRows.forEach(r => {
+      html += '<tr>';
+      selCols.forEach(c => {
+        let val = '';
+        switch(c.id){
+          case 'movement_date': val = r.movements[0] ? dateVal : ''; break;
+          case 'site_name':     val = r.site_name||''; break;
+          case 'item_name':     val = r.item_name+(r.unit?` (${r.unit})`:''); break;
+          case 'movement_type': val = r.movements.map(m=>m.movement_type).filter((v,i,a)=>a.indexOf(v)===i).join('، '); break;
+          case 'direction':     val = r.movements.map(m=>m.direction).filter((v,i,a)=>a.indexOf(v)===i).join('، '); break;
+          case 'quantity':      val = r.movements.reduce((s,m)=>s+m.quantity,0).toLocaleString('ar-EG'); break;
+          case 'contractor_name': val = r.movements.map(m=>m.contractor).filter(v=>v).filter((v,i,a)=>a.indexOf(v)===i).join('، '); break;
+          case 'notes':         val = r.movements.map(m=>m.notes).filter(v=>v).join(' | '); break;
+          case 'opening_bal':   val = r.opening_bal.toLocaleString('ar-EG'); break;
+          case 'wh_in':         val = r.wh_in || ''; break;
+          case 'wh_out':        val = r.wh_out || ''; break;
+          case 'con_out':       val = r.con_out || ''; break;
+          case 'con_in':        val = r.con_in || ''; break;
+          case 'transfer_in':   val = r.xfer_in || ''; break;
+          case 'transfer_out':  val = r.xfer_out || ''; break;
+          case 'net_balance':
+            const netColor = r.net_balance < 0 ? 'var(--red2)' : r.net_balance === 0 ? 'var(--text2)' : 'var(--green)';
+            val = `<span style="font-weight:900;color:${netColor}">${r.net_balance.toLocaleString('ar-EG')}</span>`;
+            break;
+        }
+        html += `<td>${val}</td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+    document.getElementById('dr-row-count').textContent = `${tableRows.length} صنف / ${rows.length} حركة`;
+
+  } catch(e){ toast('خطأ في التقرير اليومي: '+e.message,'err'); wrap.innerHTML='<div class="empty-state">خطأ في التحميل</div>'; }
+}
+
+function exportDailyReportExcel(){
+  if(!_drData.length){ toast('لا توجد بيانات — اضغط عرض التقرير أولاً','err'); return; }
+  const dateVal = document.getElementById('dr-date')?.value||'';
+  const header = ['التاريخ','الموقع','الصنف','الوحدة','نوع الحركة','الكمية','المقاول','ملاحظات'];
+  const csvRows = [header];
+  _drData.forEach(r => {
+    csvRows.push([
+      r.movement_date,
+      r.site?.name||r.site_id,
+      r.item?.name||r.item_id,
+      r.item?.unit||'',
+      r.movement_type,
+      r.quantity,
+      r.contractor?.name||'',
+      r.notes||''
+    ]);
+  });
+  const csv = '﻿' + csvRows.map(row => row.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download = `التقرير_اليومي_${dateVal}.csv`;
+  a.click();
+  toast('تم تصدير التقرير ✅','ok');
+}
+
+function exportDailyReportPDF(){
+  const dateVal = document.getElementById('dr-date')?.value||'';
+  const siteName = document.getElementById('dr-site')?.selectedOptions[0]?.text||'كل المواقع';
+  const wrap = document.getElementById('dr-table-wrap');
+  if(!wrap || wrap.querySelector('.empty-state')){ toast('لا توجد بيانات — اضغط عرض التقرير أولاً','err'); return; }
+  const w = window.open('','_blank','width=900,height=700');
+  const today = new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقرير اليومي ${dateVal}</title>
+  <style>body{font-family:Cairo,Arial,sans-serif;padding:20px}h1{font-size:18px;color:#1a2d42}table{width:100%;border-collapse:collapse;font-size:12px}th{background:#1a2d42;color:#fff;padding:7px 10px}td{padding:6px 10px;border-bottom:1px solid #dde}tr:nth-child(even)td{background:#f8faff}
+  .footer{text-align:center;font-size:11px;color:#888;margin-top:20px;border-top:1px solid #dde;padding-top:10px}</style></head><body>
+  <h1>📋 التقرير اليومي — ${dateVal}</h1>
+  <p style="font-size:12px;color:#555">📍 الموقع: ${siteName} | 🖨️ تاريخ الطباعة: ${today}</p>
+  ${wrap.innerHTML}
+  <div class="footer">منظومة الشدة المعدنية — GIECO</div>
+  </body></html>`);
+  w.document.close();
+  setTimeout(()=>{w.print();},400);
+}
+
+function shareDailyReportWA(){
+  const dateVal = document.getElementById('dr-date')?.value||'';
+  const siteName = document.getElementById('dr-site')?.selectedOptions[0]?.text||'كل المواقع';
+  if(!_drData.length){ toast('لا توجد بيانات — اضغط عرض التقرير أولاً','err'); return; }
+  const today = new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  // Aggregate per item
+  const iMap = {};
+  _drData.forEach(r => {
+    const iid = r.item?.id||r.item_id;
+    if(!iMap[iid]) iMap[iid] = {name:r.item?.name||r.item_id, unit:r.item?.unit||'', qty:0};
+    iMap[iid].qty += parseFloat(r.quantity)||0;
+  });
+  let lines = '';
+  Object.values(iMap).forEach((it,i) => {
+    lines += `\n${i+1}. ${it.name} ${it.unit}: *${it.qty.toLocaleString('ar-EG')}*`;
+  });
+  const msg = `📋 *التقرير اليومي — منظومة الشدة المعدنية*\n📅 التاريخ: ${dateVal}\n📍 الموقع: ${siteName}\n🖨️ ${today}\n${'─'.repeat(30)}${lines}\n${'─'.repeat(30)}\n_تم التصدير من منظومة GIECO_`;
+  if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){
+    navigator.share({title:'التقرير اليومي',text:msg}).catch(()=>{});
+  } else {
+    openWaDialog(msg);
+  }
+}
 </script>
 
+<script id="ux13js">
+// ═════ v13: فلاتر المربعات + طباعة/PDF لأي صفحة + واتساب ═════
+function goLog(type,dir){
+  ['fl-item','fl-con','fl-from','fl-to'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});
+  if(ROLE==='admin'){const sEl=document.getElementById('fl-site');if(sEl)sEl.value='';}
+  const t=document.getElementById('fl-type'),d=document.getElementById('fl-dir');
+  if(t)t.value=type||''; if(d)d.value=dir||'';
+  go('mv-log');
+}
+const UX_KW=[['وارد','وارد'],['صادر','صادر'],['مرتجع','مرتجع'],['تسوية','تسوية'],['تحويل','تحويل'],['افتتاح','افتتاحي'],['صرف','صرف'],['خصم','خصم']];
+let _cf=null, _cfBusy=false;
+function uxClearCF(){
+  _cf=null;
+  document.querySelectorAll('[data-cfh]').forEach(e=>{e.style.display='';e.removeAttribute('data-cfh');});
+  document.querySelectorAll('.cf-active').forEach(e=>e.classList.remove('cf-active'));
+}
+function uxApplyCF(quiet){
+  if(!_cf)return;
+  const pg=document.getElementById(_cf.pg); if(!pg){uxClearCF();return;}
+  _cfBusy=true;
+  let shown=0;
+  pg.querySelectorAll('tbody tr, .mob-card-item').forEach(r=>{
+    if(r.closest('form'))return;
+    const ok=NA(r.textContent).includes(NA(_cf.kw));
+    if(ok){r.style.display='';r.removeAttribute('data-cfh');if(r.tagName==='TR')shown++;}
+    else{r.style.display='none';r.setAttribute('data-cfh','1');}
+  });
+  pg.querySelectorAll('.summary-card,.kpi-card').forEach(c=>{
+    const l=(c.querySelector('.sc-label,.kc-lbl')?.textContent||'').trim();
+    c.classList.toggle('cf-active',l===_cf.lbl);
+  });
+  setTimeout(()=>{_cfBusy=false;},0);
+  if(!quiet){
+    if(shown===0){toast('لا توجد صفوف مطابقة لهذا المربع في هذه الصفحة','err');uxClearCF();}
+    else toast(`🔎 المعروض: ${_cf.lbl} — ${shown} صف (اضغط المربع تاني للإلغاء)`,'ok');
+  }
+}
+document.addEventListener('click',e=>{
+  const card=e.target.closest('.summary-card,.kpi-card'); if(!card||card.hasAttribute('onclick'))return;
+  const pg=card.closest('.page'); if(!pg)return;
+  const lbl=(card.querySelector('.sc-label,.kc-lbl')?.textContent||'').trim();
+  if(pg.id==='page-inventory'){
+    uxClearCF();
+    if(card.classList.contains('warehouse'))switchBalTab('warehouse');
+    else if(card.classList.contains('field'))switchBalTab('field');
+    else switchBalTab('unified');
+    return;
+  }
+  if(pg.id==='page-maintenance'){
+    const sel=document.getElementById('maint-status-filter'); if(!sel)return;
+    sel.value=lbl.includes('مكتملة')?'صيانة مكتملة':lbl.includes('تكهين')?'تكهين':lbl.includes('الصيانة')?'في الصيانة':'';
+    loadMaintenanceStore(); return;
+  }
+  if(_cf&&_cf.pg===pg.id&&_cf.lbl===lbl){uxClearCF();toast('تم إلغاء الفلتر','ok');return;}   // ضغطة ثانية = إلغاء
+  const hit=UX_KW.find(([k])=>lbl.includes(k));
+  uxClearCF();
+  if(!hit){toast('هذا المربع إجمالي عام — لا يوجد فلتر له','ok');return;}
+  _cf={pg:pg.id,lbl,kw:hit[1]};
+  uxApplyCF(false);
+});
+new MutationObserver(()=>{ if(_cf&&!_cfBusy){clearTimeout(window._cfT);window._cfT=setTimeout(()=>uxApplyCF(true),80);} }).observe(document.documentElement,{childList:true,subtree:true});
+
+// ── جمع محتوى الصفحة الحالية (مربعات + جداول) ──
+function _pgCollect(){
+  const pg=document.querySelector('.page.active'); if(!pg)return null;
+  const title=(pg.querySelector('.page-title')?.textContent||document.title).trim();
+  const cards=[...pg.querySelectorAll('.summary-card,.kpi-card')].map(c=>({
+    l:(c.querySelector('.sc-label,.kc-lbl')?.textContent||'').trim(),
+    v:(c.querySelector('.sc-val,.kc-val')?.textContent||'').trim(),
+    u:(c.querySelector('.sc-unit')?.textContent||'').trim()})).filter(c=>c.l&&c.v&&c.v!=='—');
+  const tables=[...pg.querySelectorAll('table')].filter(t=>!t.closest('form')&&t.tBodies[0]&&t.tBodies[0].rows.length).map(t=>{
+    const cap=(t.closest('.card')?.querySelector('.card-header h3,.form-section-title')?.textContent||'').trim();
+    const head=[...((t.tHead&&t.tHead.rows[0])?t.tHead.rows[0].cells:[])].map(c=>c.innerText.replace(/\s+/g,' ').trim());
+    const rows=[...t.tBodies[0].rows].filter(r=>r.style.display!=='none'&&!r.hasAttribute('data-cfh')).map(r=>[...r.cells].map(c=>c.innerText.replace(/\s+/g,' ').trim()));
+    const n=Math.max(head.length,...rows.map(r=>r.length),0);
+    const keep=[];for(let i=0;i<n;i++){ if((head[i]||'').length||rows.some(r=>(r[i]||'').length>3)) keep.push(i); }
+    return {cap,head:keep.map(i=>head[i]||''),rows:rows.map(r=>keep.map(i=>r[i]||''))};
+  }).filter(t=>t.rows.length);
+  return {title,cards,tables};
+}
+function _pgCss(R){return `
+${R} *{box-sizing:border-box;margin:0;padding:0}
+${R}{font-family:'Cairo',Arial,sans-serif;color:#111;background:#fff;direction:rtl}
+${R} .h{text-align:center;border-bottom:3px solid #1a1a2e;padding-bottom:10px;margin-bottom:14px}${R} .h h1{font-size:20px;font-weight:900;color:#1a1a2e}${R} .h p{font-size:11px;color:#555;margin-top:3px}
+${R} .cards{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}${R} .c{flex:1;min-width:120px;border:1px solid #ccc;border-radius:8px;padding:8px;text-align:center}${R} .l{font-size:10px;color:#666}${R} .v{font-size:17px;font-weight:900;color:#1a1a2e}${R} .u{font-size:9px;color:#888}
+${R} .st{font-size:13px;font-weight:800;border-right:4px solid #f39c12;padding-right:8px;margin:12px 0 6px}
+${R} table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px}${R} th{background:#1a1a2e;color:#fff;padding:6px;text-align:right}${R} td{padding:5px 6px;border:1px solid #ddd}${R} tr:nth-child(even) td{background:#f7f7f7}${R} tr{page-break-inside:avoid}
+${R} .f{margin-top:14px;text-align:center;font-size:10px;color:#999;border-top:1px solid #eee;padding-top:8px}`;}
+function _pgBody(d){
+  const esc=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const who=document.getElementById('u-name')?.textContent||'';
+  const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  const cardsH=d.cards.length?`<div class="cards">${d.cards.map(c=>`<div class="c"><div class="l">${esc(c.l)}</div><div class="v">${esc(c.v)}</div>${c.u?`<div class="u">${esc(c.u)}</div>`:''}</div>`).join('')}</div>`:'';
+  const tabH=d.tables.map(t=>`${t.cap?`<div class="st">${esc(t.cap)}</div>`:''}<table>${t.head.some(h=>h)?`<thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>`:''}<tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('');
+  return `<div class="h"><h1>${esc(d.title)}</h1><p>منظومة الشدة المعدنية — ${esc(today)}${who?' — '+esc(who):''}</p></div>${cardsH}${tabH}<div class="f">منظومة الشدة المعدنية | ${esc(APP_VER)}</div>`;
+}
+function printPagePDF(){
+  const d=_pgCollect(); if(!d||(!d.tables.length&&!d.cards.length)){toast('لا توجد بيانات في هذه الصفحة للطباعة','err');return;}
+  const html=`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${String(d.title).replace(/[<>&]/g,'')}</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+body{padding:18px}${_pgCss('body')}
+@media print{body{padding:0}thead{display:table-header-group}}
+</style></head><body>${_pgBody(d)}
+<script>if(document.fonts){document.fonts.ready.then(()=>setTimeout(()=>window.print(),350))}else{setTimeout(()=>window.print(),700)}<\/script></body></html>`;
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const w=window.open(url,'_blank');
+  if(!w)toast('اسمح بالنوافذ المنبثقة لتصدير PDF','err'); else toast('اختر "حفظ كـ PDF" من نافذة الطباعة ✅','ok');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function _loadHtml2pdf(){
+  return new Promise((res,rej)=>{
+    if(window.html2pdf)return res();
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    s.onload=()=>res(); s.onerror=()=>rej(new Error('تعذر تحميل مكتبة PDF — تحقق من الإنترنت'));
+    document.head.appendChild(s);
+  });
+}
+function _pgWaText(d){
+  let t=`🏗️ *${d.title}*\n📅 ${new Date().toLocaleDateString('ar-EG')}\n${'─'.repeat(24)}\n`;
+  d.cards.forEach(c=>{t+=`▪️ ${c.l}: *${c.v}*\n`;});
+  d.tables.forEach(tb=>{ if(tb.cap)t+=`\n*${tb.cap}*\n`; tb.rows.slice(0,25).forEach(r=>{t+='• '+r.filter(Boolean).join(' | ')+'\n';}); });
+  return (t+`${'─'.repeat(24)}\n_منظومة الشدة المعدنية_`).slice(0,3500);
+}
+// واتساب: يرسل ملف PDF حقيقي (قائمة المشاركة بالموبايل) — وعلى الكمبيوتر ينزّل الملف ويفتح واتساب لإرفاقه
+async function sharePageWA(){
+  const d=_pgCollect(); if(!d||(!d.tables.length&&!d.cards.length)){toast('لا توجد بيانات للمشاركة','err');return;}
+  toast('⏳ جارٍ تجهيز ملف PDF...','ok');
+  let host=null;
+  try{
+    await _loadHtml2pdf();
+    host=document.createElement('div'); host.id='pdf-host';
+    host.style.cssText='position:fixed;left:-10000px;top:0;width:794px;padding:14px;background:#fff';
+    host.innerHTML=`<style>${_pgCss('#pdf-host')}</style>${_pgBody(d)}`;
+    document.body.appendChild(host);
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const blob=await html2pdf().set({margin:6,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).from(host).outputPdf('blob');
+    host.remove(); host=null;
+    const name=(d.title.replace(/[^؀-ۿa-zA-Z0-9 ]/g,'').trim().replace(/\s+/g,'-')||'تقرير')+'-'+new Date().toISOString().slice(0,10)+'.pdf';
+    const file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:d.title});            // يفتح قائمة المشاركة → اختر واتساب
+      return;
+    }
+    // الكمبيوتر: تنزيل الملف + فتح واتساب لإرفاقه
+    const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast('تم تنزيل ملف الـ PDF — أرفقه في واتساب ✅','ok');
+    window.open('https://wa.me/?text='+encodeURIComponent(d.title+' — مرفق ملف PDF'),'_blank');
+  }catch(e){
+    if(host)host.remove();
+    if(e&&e.name==='AbortError')return;                                 // المستخدم أغلق قائمة المشاركة
+    toast('تعذر إنشاء PDF — سيتم إرسال ملخص نصي','err');
+    window.open('https://wa.me/?text='+encodeURIComponent(_pgWaText(d)),'_blank');
+  }
+}
+function uxFab(){
+  let f=document.getElementById('fab-tools');
+  if(!f){f=document.createElement('div');f.id='fab-tools';f.className='no-print';
+    f.innerHTML='<button onclick="printPagePDF()" title="طباعة / حفظ PDF">🖨️</button><button onclick="sharePageWA()" title="إرسال واتساب">💬</button>';
+    document.body.appendChild(f);}
+  f.style.display='flex';
+}
+(function(){
+  const __go=window.go;
+  window.go=function(){ uxClearCF(); const r=__go.apply(this,arguments); uxFab(); return r; };
+})();
+</script>
 </body>
 </html>
