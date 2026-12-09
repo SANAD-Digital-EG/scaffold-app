@@ -2014,6 +2014,18 @@ async function api(method,path,body){
   const t=await r.text();return t?JSON.parse(t):[];
 }
 const GET=p=>api('GET',p);
+// جلب كل الصفوف على دفعات (الخادم يحدّ الرد بـ 1000 صف مهما كان limit)
+const GETALL=async p=>{
+  const base=p.replace(/&limit=\d+/,'').replace(/&offset=\d+/,'')+(/[?&]order=/.test(p)?'':'&order=id.asc');
+  let out=[],off=0;
+  while(off<100000){
+    const part=await api('GET',base+`&limit=1000&offset=${off}`)||[];
+    out=out.concat(part);
+    if(part.length<1000)break;
+    off+=1000;
+  }
+  return out;
+};
 const POST=(p,b)=>api('POST',p,b);
 const PATCH=(p,b)=>api('PATCH',p,b);
 const DEL=p=>api('DELETE',p);
@@ -2291,7 +2303,7 @@ async function loadDash(){
     if(toVal) dateFilter+=`&movement_date=lte.${toVal}`;
 
     const [mvs,sites,items,cons]=await Promise.all([
-      GET(`/rest/v1/movements?select=movement_type,quantity,direction,movement_date,item_id,site_id${sf}${dateFilter}&limit=5000`),
+      GETALL(`/rest/v1/movements?select=movement_type,quantity,direction,movement_date,item_id,site_id${sf}${dateFilter}`),
       ROLE==='admin'
         ?GET('/rest/v1/sites?select=id,name,supervisor_name,supervisor_phone,maps_url')
         :GET(`/rest/v1/sites?select=id,name,supervisor_name,supervisor_phone,maps_url&id=eq.${SITE_ID}`),
@@ -2828,8 +2840,7 @@ async function loadInventory(){
     let siteQ=''; if(siteF)siteQ=`&site_id=eq.${siteF}`; if(ROLE!=='admin'&&SITE_ID)siteQ=`&site_id=eq.${SITE_ID}`;
     let dateQ=''; if(invFromD)dateQ+=`&movement_date=gte.${invFromD}`; if(invToD)dateQ+=`&movement_date=lte.${invToD}`;
     const base=`/rest/v1/movements?select=site_id,item_id,movement_type,quantity,direction,note,site:site_id(name),item:item_id(name)${siteQ}${dateQ}&limit=5000`;
-    const rows=await GET(base)||[];
-    console.log('[INV] total rows fetched:', rows.length, '| صرف موقع:', rows.filter(r=>r.movement_type==='صرف موقع').length, '| داخلي:', rows.filter(r=>r.direction==='داخلي').length);
+    const rows=await GETALL(base)||[];
 
     // warehouse balance: وارد/افتتاحي/تسوية = +qty, صادر (non-internal) = -qty
     const wh={};
