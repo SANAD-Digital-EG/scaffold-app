@@ -922,6 +922,12 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div class="nav-section">الصيانات</div>
       <div class="nav-item" onclick="go('maintenance')" id="n-maintenance"><span class="ico">🔧</span> مخزن الصيانات</div>
 
+      <div class="nav-section" id="sec-equip">المعدات</div>
+      <div class="nav-item" onclick="go('equipment')" id="n-equipment"><span class="ico">🚜</span> حصر المعدات</div>
+
+      <div class="nav-section" id="sec-inc">السلامة</div>
+      <div class="nav-item" onclick="go('incidents')" id="n-incidents"><span class="ico">🚨</span> سجل الحوادث</div>
+
       <div class="nav-section">التقارير</div>
       <div class="nav-item" onclick="go('reports')" id="n-reports"><span class="ico">📊</span> التقارير الدورية</div>
       <div class="nav-item" onclick="go('daily-report')" id="n-daily-report"><span class="ico">📋</span> التقرير اليومي</div>
@@ -1381,6 +1387,77 @@ tr:hover td{background:rgba(255,255,255,.02);}
           <div id="maint-store-wrap"><div class="loading"><div class="spinner"></div></div></div>
         </div>
       </div>
+      <!-- ══ EQUIPMENT ══ -->
+      <div class="page" id="page-equipment">
+        <div class="page-title">🚜 حصر المعدات</div>
+        <div class="filter-bar">
+          <select id="eq-site-filter" onchange="loadEquipment()"><option value="">كل المواقع</option></select>
+          <select id="eq-status-filter" onchange="loadEquipment()">
+            <option value="">كل الحالات</option><option>سليمة</option><option>تحت الصيانة</option><option>معطلة</option><option>خارج الخدمة</option>
+          </select>
+          <input type="text" id="eq-search" oninput="renderEquipment()" placeholder="🔍 بحث بالاسم أو الكود...">
+        </div>
+        <div class="summary-row" id="eq-summary" style="margin-bottom:12px"></div>
+        <div class="card" style="padding:20px;margin-bottom:12px">
+          <div class="form-section-title" id="eq-form-title" style="margin-bottom:12px">➕ إضافة معدة</div>
+          <input type="hidden" id="eq-id">
+          <div class="form-grid">
+            <div class="fg"><label>الموقع</label><select id="eq-site"><option value="">اختر الموقع</option></select></div>
+            <div class="fg"><label>اسم المعدة</label><input type="text" id="eq-name" placeholder="مثال: ونش 5 طن"></div>
+            <div class="fg"><label>التصنيف</label><input type="text" id="eq-category" placeholder="مثال: رفع / خرسانة / عدد يدوية"></div>
+            <div class="fg"><label>الكود / رقم اللوحة</label><input type="text" id="eq-code"></div>
+            <div class="fg"><label>العدد</label><input type="number" id="eq-qty" min="1" value="1"></div>
+            <div class="fg"><label>الحالة</label>
+              <select id="eq-status"><option>سليمة</option><option>تحت الصيانة</option><option>معطلة</option><option>خارج الخدمة</option></select></div>
+            <div class="fg"><label>مكان التواجد</label><input type="text" id="eq-location" placeholder="داخل الموقع / المخزن..."></div>
+          </div>
+          <div class="fg" style="margin-top:10px"><label>ملاحظات</label><textarea id="eq-note" rows="2"></textarea></div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveEquipment()">💾 حفظ</button>
+            <button class="btn btn-ghost" onclick="resetEquipForm()">إلغاء / جديد</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🚜 قائمة المعدات</h3></div>
+          <div id="eq-wrap"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+      </div>
+
+      <!-- ══ INCIDENTS ══ -->
+      <div class="page" id="page-incidents">
+        <div class="page-title">🚨 سجل الحوادث</div>
+        <div class="filter-bar">
+          <select id="inc-site-filter" onchange="loadIncidents()"><option value="">كل المواقع</option></select>
+          <select id="inc-status-filter" onchange="loadIncidents()">
+            <option value="">كل الحالات</option><option>مفتوح</option><option>تحت المعالجة</option><option>مغلق</option>
+          </select>
+        </div>
+        <div class="card" style="padding:20px;margin-bottom:12px">
+          <div class="form-section-title" id="inc-form-title" style="margin-bottom:12px">➕ تسجيل حادث</div>
+          <input type="hidden" id="inc-id">
+          <div class="form-grid">
+            <div class="fg"><label>تاريخ الحادث</label><input type="date" id="inc-date"></div>
+            <div class="fg"><label>الموقع</label><select id="inc-site"><option value="">اختر الموقع</option></select></div>
+            <div class="fg"><label>نوع الحادث</label>
+              <select id="inc-type"><option>إصابة عامل</option><option>سقوط شدة / سقالة</option><option>سقوط من ارتفاع</option><option>حريق</option><option>حادث معدة / مركبة</option><option>تلف ممتلكات</option><option>حادث وشيك (كاد أن يحدث)</option><option>أخرى</option></select></div>
+            <div class="fg"><label>الخطورة</label>
+              <select id="inc-severity"><option>بسيط</option><option>متوسط</option><option>جسيم</option></select></div>
+            <div class="fg"><label>الحالة</label>
+              <select id="inc-status"><option>مفتوح</option><option>تحت المعالجة</option><option>مغلق</option></select></div>
+          </div>
+          <div class="fg" style="margin-top:10px"><label>وصف الحادث</label><textarea id="inc-desc" rows="3" placeholder="ماذا حدث وأين وكيف..."></textarea></div>
+          <div class="fg" style="margin-top:10px"><label>الإصابات / الأضرار</label><textarea id="inc-injuries" rows="2"></textarea></div>
+          <div class="fg" style="margin-top:10px"><label>الإجراء المتخذ</label><textarea id="inc-action" rows="2"></textarea></div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveIncident()">💾 حفظ</button>
+            <button class="btn btn-ghost" onclick="resetIncForm()">إلغاء / جديد</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 id="inc-list-title">🚨 الحوادث المسجلة</h3></div>
+          <div id="inc-wrap"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+      </div>
       <div class="page" id="page-mv-log">
         <div class="page-title">🔄 سجل الحركات</div>
           <div class="filter-bar" style="flex-wrap:wrap;gap:8px">
@@ -1548,6 +1625,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
               <label>الدور</label>
               <select id="u-role-sel" onchange="toggleUserSiteField()">
                 <option value="supervisor">مشرف موقع</option>
+                <option value="observer">مراقب</option>
                 <option value="admin">أدمن</option>
               </select>
             </div>
@@ -2203,7 +2281,7 @@ async function boot(profile){
   }
   if(profile){ROLE=profile.role||'admin';SITE_ID=profile.site_id||null;}
 
-  document.getElementById('u-role').textContent=ROLE==='admin'?'أدمن':'مشرف';
+  document.getElementById('u-role').textContent=roleLabel(ROLE);
   const fullName=profile?.full_name||'حسن القاضي';
   document.getElementById('u-name').textContent=fullName;
   // populate topbar account
@@ -2213,6 +2291,12 @@ async function boot(profile){
   if(mobAcc) mobAcc.textContent=fullName;
   updateTopbarDate();
 
+  if(ROLE==='observer'){
+    document.querySelectorAll('#sidebar .nav-item,#sidebar .nav-section').forEach(el=>{
+      if(el.id!=='n-incidents'&&el.id!=='sec-inc')el.style.display='none';
+    });
+    document.querySelectorAll('#mob-nav .mob-nav-btn').forEach(b=>{b.style.display=b.id==='mn-inc'?'':'none';});
+  }
   if(ROLE!=='admin'){
     document.getElementById('adm-sec').style.display='none';
     ['n-users-mgmt','n-sites-mgmt','n-contractors-mgmt','n-items-mgmt','n-mv-transfer'].forEach(id=>{
@@ -2229,6 +2313,7 @@ async function boot(profile){
   await Promise.all([loadSites(),loadItems(),loadContractors()]);
   fillSelects();
   setDates();
+  if(ROLE==='observer'){document.getElementById('n-incidents')?.classList.add('active');document.getElementById('n-dash')?.classList.remove('active');go('incidents');return;}
   // supervisor: auto-load contractors for their site
   if(ROLE!=='admin'&&SITE_ID){await loadSiteContractors('mi');}
   await loadDash();
@@ -2452,7 +2537,7 @@ async function loadDash(){
 async function loadLog(){
   document.getElementById('log-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
   try{
-    let p='/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&order=movement_date.desc,created_at.desc&limit=500';
+    let p='/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&order=movement_date.desc,created_at.desc';
     const site=document.getElementById('fl-site')?.value||'';
     const type=document.getElementById('fl-type')?.value||'';
     const dir=document.getElementById('fl-dir')?.value||'';
@@ -2468,7 +2553,7 @@ async function loadLog(){
     if(from)p+=`&movement_date=gte.${from}`;
     if(to)p+=`&movement_date=lte.${to}`;
     if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
-    const rows=await GET(p);
+    const rows=await GETALL(p);
     document.getElementById('log-wrap').innerHTML=renderMvTable(rows,true,true);
     // إظهار ملخص الفلترة
     const hasFilter=site||type||dir||item||con||from||to;
@@ -3668,11 +3753,164 @@ async function loadItemsList(){
   document.getElementById('items-list-wrap').innerHTML=desk+mob;
 }
 
+
+// ══════════════ EQUIPMENT (أدمن + مشرف فقط) ══════════════
+let EQ_ROWS=[], INC_ROWS=[];
+const _h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function _fillSiteSel(id,withAll){
+  const el=document.getElementById(id); if(!el)return;
+  const sites=ROLE==='admin'?SITES:SITES.filter(x=>x.id===SITE_ID);
+  el.innerHTML=(withAll&&ROLE==='admin'?'<option value="">كل المواقع</option>':(withAll?'':'<option value="">اختر الموقع</option>'))+sites.map(x=>`<option value="${x.id}">${_h(x.name)}</option>`).join('');
+  if(ROLE!=='admin'&&SITE_ID){el.value=SITE_ID;el.disabled=true;}
+}
+function initEquipment(){
+  if(ROLE==='observer')return;
+  _fillSiteSel('eq-site-filter',true); _fillSiteSel('eq-site',false);
+  loadEquipment();
+}
+async function loadEquipment(){
+  const w=document.getElementById('eq-wrap');
+  try{
+    let p='/rest/v1/equipment?select=*,site:site_id(name)&order=created_at.desc';
+    const sf=document.getElementById('eq-site-filter')?.value, st=document.getElementById('eq-status-filter')?.value;
+    if(sf)p+=`&site_id=eq.${sf}`; if(st)p+=`&status=eq.${encodeURIComponent(st)}`;
+    if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
+    EQ_ROWS=await GETALL(p)||[]; renderEquipment();
+  }catch(e){w.innerHTML=`<div class="empty"><p>خطأ: ${_h(e.message)}</p></div>`;}
+}
+function renderEquipment(){
+  const q=(document.getElementById('eq-search')?.value||'').trim().toLowerCase();
+  const rows=EQ_ROWS.filter(r=>!q||(r.name||'').toLowerCase().includes(q)||(r.code||'').toLowerCase().includes(q));
+  const tot=rows.reduce((a,r)=>a+Number(r.quantity||0),0);
+  const by=st=>rows.filter(r=>r.status===st).reduce((a,r)=>a+Number(r.quantity||0),0);
+  document.getElementById('eq-summary').innerHTML=
+    `<div class="summary-card"><div class="sc-label">🚜 إجمالي المعدات</div><div class="sc-val">${tot.toLocaleString('ar')}</div><div class="sc-unit">${rows.length} بند</div></div>`+
+    `<div class="summary-card"><div class="sc-label">✅ سليمة</div><div class="sc-val">${by('سليمة').toLocaleString('ar')}</div></div>`+
+    `<div class="summary-card"><div class="sc-label">🔧 صيانة / معطلة</div><div class="sc-val">${(by('تحت الصيانة')+by('معطلة')+by('خارج الخدمة')).toLocaleString('ar')}</div></div>`;
+  if(!rows.length){document.getElementById('eq-wrap').innerHTML='<div class="empty"><p>لا توجد معدات مسجلة</p></div>';return;}
+  let d='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>المعدة</th><th>التصنيف</th><th>الكود</th><th>العدد</th><th>الحالة</th><th>المكان</th><th>ملاحظات</th><th></th></tr></thead><tbody>';
+  let m='<div class="mob-card-list">';
+  rows.forEach(r=>{
+    const btns=`<button class="btn btn-ghost btn-xs" onclick="editEquipment('${r.id}')">✏️</button> <button class="btn btn-ghost btn-xs" onclick="delEquipment('${r.id}')">🗑️</button>`;
+    d+=`<tr><td>${_h(r.site?.name||'—')}</td><td>${_h(r.name)}</td><td>${_h(r.category||'—')}</td><td>${_h(r.code||'—')}</td><td style="font-weight:800">${Number(r.quantity).toLocaleString('ar')}</td><td>${_h(r.status)}</td><td>${_h(r.location||'—')}</td><td>${_h(r.note||'')}</td><td>${btns}</td></tr>`;
+    m+=`<div class="mob-card-item"><div class="mob-card-row"><span class="mob-card-label">🚜 ${_h(r.name)}</span><span style="font-weight:900">${Number(r.quantity).toLocaleString('ar')}</span></div><div style="font-size:11px;color:var(--text3)">${_h(r.site?.name||'')} • ${_h(r.status)}${r.code?' • '+_h(r.code):''}${r.location?' • '+_h(r.location):''}</div><div style="margin-top:6px">${btns}</div></div>`;
+  });
+  document.getElementById('eq-wrap').innerHTML=d+'</tbody></table></div>'+m+'</div>';
+}
+function resetEquipForm(){
+  ['eq-id','eq-name','eq-category','eq-code','eq-location','eq-note'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('eq-qty').value=1; document.getElementById('eq-status').value='سليمة';
+  if(ROLE==='admin')document.getElementById('eq-site').value='';
+  document.getElementById('eq-form-title').textContent='➕ إضافة معدة';
+}
+function editEquipment(id){
+  const r=EQ_ROWS.find(x=>x.id===id); if(!r)return;
+  document.getElementById('eq-id').value=r.id; document.getElementById('eq-site').value=r.site_id||'';
+  document.getElementById('eq-name').value=r.name||''; document.getElementById('eq-category').value=r.category||'';
+  document.getElementById('eq-code').value=r.code||''; document.getElementById('eq-qty').value=r.quantity;
+  document.getElementById('eq-status').value=r.status; document.getElementById('eq-location').value=r.location||'';
+  document.getElementById('eq-note').value=r.note||'';
+  document.getElementById('eq-form-title').textContent='✏️ تعديل معدة';
+  document.getElementById('eq-form-title').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function saveEquipment(){
+  if(ROLE==='observer')return;
+  const id=document.getElementById('eq-id').value;
+  const site_id=(ROLE!=='admin'?SITE_ID:document.getElementById('eq-site').value)||null;
+  const name=document.getElementById('eq-name').value.trim();
+  if(!site_id){toast('اختر الموقع','err');return;}
+  if(!name){toast('أدخل اسم المعدة','err');return;}
+  const body={site_id,name,category:document.getElementById('eq-category').value.trim()||null,code:document.getElementById('eq-code').value.trim()||null,
+    quantity:Number(document.getElementById('eq-qty').value)||1,status:document.getElementById('eq-status').value,
+    location:document.getElementById('eq-location').value.trim()||null,note:document.getElementById('eq-note').value.trim()||null};
+  try{
+    if(id)await PATCH(`/rest/v1/equipment?id=eq.${id}`,body);
+    else await POST('/rest/v1/equipment',{...body,created_by:UID,created_by_name:document.getElementById('u-name')?.textContent||null});
+    toast('تم الحفظ ✅','ok'); resetEquipForm(); loadEquipment();
+  }catch(e){toast('خطأ: '+e.message,'err');}
+}
+async function delEquipment(id){
+  if(!confirm('حذف هذه المعدة؟'))return;
+  try{await DEL(`/rest/v1/equipment?id=eq.${id}`);toast('تم الحذف','ok');loadEquipment();}catch(e){toast('خطأ: '+e.message,'err');}
+}
+
+// ══════════════ INCIDENTS (المراقب يسجّل ويرى ويعدّل حوادثه) ══════════════
+function initIncidents(){
+  _fillSiteSel('inc-site-filter',true); _fillSiteSel('inc-site',false);
+  const t=document.getElementById('inc-list-title'); if(t)t.textContent=ROLE==='observer'?'🚨 الحوادث التي سجلتها':'🚨 الحوادث المسجلة';
+  if(ROLE==='observer'){const f=document.getElementById('inc-site-filter');if(f)f.style.display='none';}
+  if(!document.getElementById('inc-date').value)document.getElementById('inc-date').value=new Date().toISOString().split('T')[0];
+  loadIncidents();
+}
+async function loadIncidents(){
+  const w=document.getElementById('inc-wrap');
+  try{
+    let p='/rest/v1/incidents?select=*,site:site_id(name)&order=incident_date.desc,created_at.desc';
+    const sf=document.getElementById('inc-site-filter')?.value, st=document.getElementById('inc-status-filter')?.value;
+    if(sf)p+=`&site_id=eq.${sf}`; if(st)p+=`&status=eq.${encodeURIComponent(st)}`;
+    if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
+    if(ROLE==='observer')p+=`&created_by=eq.${UID}`;      // المراقب يرى تسجيلاته فقط
+    INC_ROWS=await GETALL(p)||[]; renderIncidents();
+  }catch(e){w.innerHTML=`<div class="empty"><p>خطأ: ${_h(e.message)}</p></div>`;}
+}
+function _canEditInc(r){return ROLE==='admin'||ROLE==='supervisor'||(ROLE==='observer'&&r.created_by===UID);}
+function renderIncidents(){
+  const rows=INC_ROWS;
+  if(!rows.length){document.getElementById('inc-wrap').innerHTML='<div class="empty"><p>لا توجد حوادث مسجلة</p></div>';return;}
+  const sev=v=>v==='جسيم'?'var(--red2)':v==='متوسط'?'var(--amber)':'var(--green2)';
+  let d='<div class="desk-table"><table><thead><tr><th>التاريخ</th><th>الموقع</th><th>النوع</th><th>الخطورة</th><th>الحالة</th><th>الوصف</th><th>الإجراء</th><th>سجّله</th><th></th></tr></thead><tbody>';
+  let m='<div class="mob-card-list">';
+  rows.forEach(r=>{
+    const btns=(_canEditInc(r)?`<button class="btn btn-ghost btn-xs" onclick="editIncident('${r.id}')">✏️ تعديل</button> `:'')+((ROLE==='admin'||ROLE==='supervisor')?`<button class="btn btn-ghost btn-xs" onclick="delIncident('${r.id}')">🗑️</button>`:'');
+    d+=`<tr><td>${_h(r.incident_date)}</td><td>${_h(r.site?.name||'—')}</td><td>${_h(r.incident_type||'—')}</td><td style="color:${sev(r.severity)};font-weight:800">${_h(r.severity)}</td><td>${_h(r.status)}</td><td style="max-width:260px;white-space:pre-wrap">${_h(r.description)}</td><td style="max-width:200px;white-space:pre-wrap">${_h(r.action_taken||'—')}</td><td>${_h(r.created_by_name||'—')}</td><td>${btns}</td></tr>`;
+    m+=`<div class="mob-card-item"><div class="mob-card-row"><span class="mob-card-label">🚨 ${_h(r.incident_type||'حادث')}</span><span style="color:${sev(r.severity)};font-weight:900">${_h(r.severity)}</span></div><div style="font-size:11px;color:var(--text3)">${_h(r.incident_date)} • ${_h(r.site?.name||'')} • ${_h(r.status)}</div><div style="font-size:12px;margin-top:4px;white-space:pre-wrap">${_h(r.description)}</div><div style="margin-top:6px">${btns}</div></div>`;
+  });
+  document.getElementById('inc-wrap').innerHTML=d+'</tbody></table></div>'+m+'</div>';
+}
+function resetIncForm(){
+  ['inc-id','inc-desc','inc-injuries','inc-action'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('inc-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('inc-type').selectedIndex=0; document.getElementById('inc-severity').value='بسيط'; document.getElementById('inc-status').value='مفتوح';
+  if(ROLE==='admin')document.getElementById('inc-site').value='';
+  document.getElementById('inc-form-title').textContent='➕ تسجيل حادث';
+}
+function editIncident(id){
+  const r=INC_ROWS.find(x=>x.id===id); if(!r||!_canEditInc(r))return;
+  document.getElementById('inc-id').value=r.id; document.getElementById('inc-date').value=r.incident_date;
+  document.getElementById('inc-site').value=r.site_id||''; document.getElementById('inc-type').value=r.incident_type||'أخرى';
+  document.getElementById('inc-severity').value=r.severity; document.getElementById('inc-status').value=r.status;
+  document.getElementById('inc-desc').value=r.description||''; document.getElementById('inc-injuries').value=r.injuries||''; document.getElementById('inc-action').value=r.action_taken||'';
+  document.getElementById('inc-form-title').textContent='✏️ تعديل حادث';
+  document.getElementById('inc-form-title').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function saveIncident(){
+  const id=document.getElementById('inc-id').value;
+  const site_id=(ROLE!=='admin'?SITE_ID:document.getElementById('inc-site').value)||null;
+  const description=document.getElementById('inc-desc').value.trim();
+  if(!site_id){toast('اختر الموقع','err');return;}
+  if(!description){toast('اكتب وصف الحادث','err');return;}
+  const body={site_id,incident_date:document.getElementById('inc-date').value||new Date().toISOString().split('T')[0],
+    incident_type:document.getElementById('inc-type').value,severity:document.getElementById('inc-severity').value,status:document.getElementById('inc-status').value,
+    description,injuries:document.getElementById('inc-injuries').value.trim()||null,action_taken:document.getElementById('inc-action').value.trim()||null};
+  try{
+    if(id){
+      const r=INC_ROWS.find(x=>x.id===id); if(!r||!_canEditInc(r)){toast('لا تملك صلاحية تعديل هذا الحادث','err');return;}
+      await PATCH(`/rest/v1/incidents?id=eq.${id}`,{...body,updated_at:new Date().toISOString()});
+    }else await POST('/rest/v1/incidents',{...body,created_by:UID,created_by_name:document.getElementById('u-name')?.textContent||null});
+    toast('تم الحفظ ✅','ok'); resetIncForm(); loadIncidents();
+  }catch(e){toast('خطأ: '+e.message,'err');}
+}
+async function delIncident(id){
+  if(!confirm('حذف هذا الحادث؟'))return;
+  try{await DEL(`/rest/v1/incidents?id=eq.${id}`);toast('تم الحذف','ok');loadIncidents();}catch(e){toast('خطأ: '+e.message,'err');}
+}
+
 // ══════════════ NAVIGATION ══════════════
 function go(name){
   // block admin-only sections for supervisor
   const adminOnly=['sites-mgmt','users-mgmt','contractors-mgmt','items-mgmt','mv-transfer'];
   if(ROLE!=='admin'&&adminOnly.includes(name)){toast('هذا القسم للأدمن فقط','err');return;}
+  if(ROLE==='observer'&&name!=='incidents'){toast('غير متاح للمراقب','err');name='incidents';}
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   if(name==='reports') setTimeout(initReportSelects,0);
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
@@ -3692,6 +3930,8 @@ function go(name){
   else if(name==='mv-deduct'){fillDeductSelects();loadDeductLog();}
   else if(name==='maintenance'){fillMaintSelects();loadMaintenanceStore();}
   else if(name==='daily-report')initDailyReport();
+  else if(name==='equipment')initEquipment();
+  else if(name==='incidents')initIncidents();
 }
 
 // ══════════════ MM DESTINATION LOGIC ══════════════
@@ -3937,9 +4177,10 @@ runSplash(()=>checkSession());
 updateTopbarDate();
 
 // ══════════════ USERS MANAGEMENT ══════════════
+function roleLabel(r){return r==='admin'?'أدمن':r==='observer'?'مراقب':'مشرف';}
 function toggleUserSiteField(){
   const role=document.getElementById('u-role-sel').value;
-  document.getElementById('u-site-field').style.display=role==='supervisor'?'':'none';
+  document.getElementById('u-site-field').style.display=(role==='supervisor'||role==='observer')?'':'none';
 }
 
 function fillUserSiteSelect(){
@@ -3975,7 +4216,7 @@ async function loadUsersList(){
       desk+=`<tr>
         <td>${u.full_name||'-'}</td>
         <td style="direction:ltr;text-align:right">${u.email||'-'}</td>
-        <td><span class="badge ${u.role==='admin'?'badge-warn':'badge-ok'}">${u.role==='admin'?'أدمن':'مشرف'}</span></td>
+        <td><span class="badge ${u.role==='admin'?'badge-warn':'badge-ok'}">${roleLabel(u.role)}</span></td>
         <td>${siteName}</td>
         <td>
           <button class="btn btn-ghost btn-sm" onclick="editUserById('${u.id}','${(u.full_name||'').replace(/'/g,"\\'")}','${u.email||''}','${u.role||'supervisor'}','${u.site_id||''}')">✏️</button>
@@ -3988,7 +4229,7 @@ async function loadUsersList(){
             <div class="mob-card-title">${u.full_name||'-'}</div>
             <div class="mob-card-sub" style="direction:ltr;text-align:right">${u.email||''}</div>
           </div>
-          <span class="badge ${u.role==='admin'?'badge-warn':'badge-ok'}">${u.role==='admin'?'أدمن':'مشرف'}</span>
+          <span class="badge ${u.role==='admin'?'badge-warn':'badge-ok'}">${roleLabel(u.role)}</span>
         </div>
         <div class="mob-card-row">
           <span class="mob-card-label">📍 الموقع</span>
@@ -4031,12 +4272,12 @@ async function saveUser(){
   if(!fullName){toast('أدخل الاسم الكامل','err');return;}
   if(!editId&&!email){toast('أدخل الإيميل','err');return;}
   if(!editId&&!pass){toast('أدخل كلمة السر','err');return;}
-  if(role==='supervisor'&&!siteId){toast('اختر الموقع للمشرف','err');return;}
+  if((role==='supervisor'||role==='observer')&&!siteId){toast('اختر الموقع للمشرف / المراقب','err');return;}
 
   try{
     const siteName=siteId?(SITES.find(s=>s.id===siteId)||{name:''}).name:'جميع المواقع';
     if(editId){
-      const upd={full_name:fullName,role,site_id:role==='supervisor'?siteId:null};
+      const upd={full_name:fullName,role,site_id:role!=='admin'?siteId:null};
       if(email)upd.email=email;
       if(pass){upd.password_hash=await hashPass(pass);}
       await api('PATCH',`/rest/v1/user_profiles?id=eq.${editId}`,upd);
@@ -4053,13 +4294,13 @@ async function saveUser(){
       const hashed=await hashPass(pass);
       const newUser={
         id:newId,full_name:fullName,email,password_hash:hashed,
-        role,site_id:role==='supervisor'?siteId:null
+        role,site_id:role!=='admin'?siteId:null
       };
       await api('POST','/rest/v1/user_profiles',[newUser]);
       toast('تم إنشاء المستخدم ✅','ok');
       if(phone){
         const wp='+20'+phone.replace(/^0/,'');
-        const siteLine=role==='supervisor'?`\n📋 صلاحياتك: مشاهدة وتسجيل حركات موقع ${siteName} فقط`:'\n📋 صلاحياتك: أدمن — جميع المواقع';
+        const siteLine=role==='observer'?`\n📋 صلاحياتك: تسجيل الحوادث لموقع ${siteName} فقط`:role==='supervisor'?`\n📋 صلاحياتك: مشاهدة وتسجيل حركات موقع ${siteName} فقط`:'\n📋 صلاحياتك: أدمن — جميع المواقع';
         const msg=`مرحباً ${fullName}،\nتم إنشاء حسابك في منظومة الشدة المعدنية.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${email}\n🔑 كلمة السر: ${pass}${siteLine}\n\nإشراف: حسن القاضي`;
         if(confirm('إرسال بيانات الدخول على واتساب؟'))window.open(`https://wa.me/${wp}?text=${encodeURIComponent(msg)}`,'_blank');
       }
@@ -4396,6 +4637,9 @@ function triggerInstall(){
 
 <!-- ══════════ MOBILE BOTTOM NAV ══════════ -->
 <div id="mob-nav">
+  <button class="mob-nav-btn" onclick="go('incidents');setMobNav(this)" id="mn-inc" style="display:none">
+    <span class="ico">🚨</span><span>الحوادث</span>
+  </button>
   <button class="mob-nav-btn active" onclick="go('dash');setMobNav(this)" id="mn-dash">
     <span class="ico">📊</span><span>الرئيسية</span>
   </button>
