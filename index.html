@@ -7015,70 +7015,153 @@ function _pgBody(d){
   const tabH=d.tables.map(t=>`${t.cap?`<div class="st">${esc(t.cap)}</div>`:''}<table>${t.head.some(h=>h)?`<thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>`:''}<tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('');
   return `<div class="h"><h1>${esc(d.title)}</h1><p>منظومة الشدة المعدنية — ${esc(today)}${who?' — '+esc(who):''}</p></div>${cardsH}${tabH}<div class="f">منظومة الشدة المعدنية | ${esc(APP_VER)}</div>`;
 }
+// ── مولّد PDF محلي: يرسم الجداول على canvas ويضمّها كصور JPEG داخل ملف PDF (بدون أي مكتبة خارجية) ──
+async function _pgPdfBlob(d,appVer){
+  const W=1240,H=1754,M=54,FONT="'Cairo','Segoe UI',Tahoma,'Noto Naskh Arabic',Arial,sans-serif";
+  try{ if(document.fonts){ await document.fonts.load('700 22px Cairo'); await document.fonts.load('400 20px Cairo'); } }catch(e){}
+  const pages=[]; let cv,ctx,y;
+  const newPage=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.direction='rtl';ctx.textBaseline='middle';pages.push(cv);y=M;};
+  const setF=(w,s)=>{ctx.font=w+' '+s+'px '+FONT;};
+  const wrap=(t,maxW,maxLines)=>{
+    const words=String(t).split(' '); const lines=[]; let cur='';
+    for(const w of words){
+      const test=cur?cur+' '+w:w;
+      if(ctx.measureText(test).width<=maxW||!cur){cur=test;}
+      else{lines.push(cur);cur=w;}
+    }
+    if(cur)lines.push(cur);
+    if(lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].replace(/.{0,2}$/,'…');}
+    return lines;
+  };
+  const date=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  newPage();
+  // العنوان
+  setF('900',44);ctx.fillStyle='#1a1a2e';ctx.textAlign='center';ctx.fillText(d.title,W/2,y+26);y+=58;
+  setF('400',22);ctx.fillStyle='#555';ctx.fillText('منظومة الشدة المعدنية — '+date,W/2,y+12);y+=34;
+  ctx.fillStyle='#1a1a2e';ctx.fillRect(M,y,W-2*M,4);y+=24;
+  // المربعات
+  if(d.cards.length){
+    const per=Math.min(4,d.cards.length),gap=14,cw=(W-2*M-gap*(per-1))/per,ch=96;
+    d.cards.forEach((c,i)=>{
+      if(i%per===0&&i>0)y+=ch+gap;
+      if(y+ch>H-M-60){newPage();}
+      const col=i%per,x=W-M-(col+1)*cw-col*gap;
+      ctx.strokeStyle='#bbb';ctx.lineWidth=2;ctx.strokeRect(x,y,cw,ch);
+      ctx.textAlign='center';setF('400',20);ctx.fillStyle='#666';ctx.fillText(wrap(c.l,cw-16,1)[0]||'',x+cw/2,y+26);
+      setF('900',34);ctx.fillStyle='#1a1a2e';ctx.fillText(String(c.v).slice(0,22),x+cw/2,y+64);
+    });
+    y+=ch+30;
+  }
+  // الجداول
+  for(const t of d.tables){
+    const n=t.head.length||(t.rows[0]||[]).length; if(!n)continue;
+    const weight=[];
+    for(let i=0;i<n;i++){
+      let m=(t.head[i]||'').length;
+      t.rows.slice(0,60).forEach(r=>{m=Math.max(m,Math.min((r[i]||'').length,40));});
+      weight.push(Math.max(5,Math.min(m,40)));
+    }
+    const sum=weight.reduce((a,b)=>a+b,0),tw=W-2*M;
+    const cw=weight.map(w=>tw*w/sum);
+    const drawHead=()=>{
+      if(!t.head.some(h=>h))return;
+      ctx.fillStyle='#1a1a2e';ctx.fillRect(M,y,tw,46);
+      setF('700',20);ctx.fillStyle='#fff';ctx.textAlign='right';
+      let x=W-M;
+      for(let i=0;i<n;i++){ctx.fillText(wrap(t.head[i]||'',cw[i]-16,1)[0]||'',x-8,y+23);x-=cw[i];}
+      y+=46;
+    };
+    if(y+120>H-M-50)newPage();
+    if(t.cap){setF('800',28);ctx.fillStyle='#1a1a2e';ctx.textAlign='right';
+      ctx.fillStyle='#f39c12';ctx.fillRect(W-M-6,y,6,34);ctx.fillStyle='#1a1a2e';ctx.fillText(t.cap.slice(0,70),W-M-20,y+17);y+=48;}
+    drawHead();
+    t.rows.forEach((r,ri)=>{
+      setF('400',19);
+      const cells=[];let maxL=1;
+      for(let i=0;i<n;i++){const ls=wrap(r[i]||'',cw[i]-16,3);cells.push(ls);maxL=Math.max(maxL,ls.length);}
+      const rh=maxL*28+14;
+      if(y+rh>H-M-50){newPage();drawHead();}
+      if(ri%2){ctx.fillStyle='#f4f4f6';ctx.fillRect(M,y,tw,rh);}
+      ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.strokeRect(M,y,tw,rh);
+      setF('400',19);ctx.fillStyle='#111';ctx.textAlign='right';
+      let x=W-M;
+      for(let i=0;i<n;i++){cells[i].forEach((ln,li)=>ctx.fillText(ln,x-8,y+7+14+li*28));x-=cw[i];}
+      y+=rh;
+    });
+    y+=26;
+  }
+  // تذييل + ترقيم
+  pages.forEach((c,i)=>{const g=c.getContext('2d');g.direction='rtl';g.textBaseline='middle';g.textAlign='center';
+    g.font='400 18px '+FONT;g.fillStyle='#999';g.fillText('منظومة الشدة المعدنية | '+(appVer||'')+' | صفحة '+(i+1)+' / '+pages.length,W/2,H-30);});
+  // JPEG → PDF
+  const jpgs=[];
+  for(const c of pages){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));jpgs.push(new Uint8Array(await b.arrayBuffer()));}
+  const enc=new TextEncoder(),parts=[],off=[];let pos=0;
+  const push=b=>{parts.push(b);pos+=b.byteLength;};
+  const S=s=>enc.encode(s);
+  push(S('%PDF-1.4\n'));
+  const N=pages.length,total=3+3*N;
+  off[1]=pos;push(S('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n'));
+  const kids=pages.map((_,i)=>(3+3*i)+' 0 R').join(' ');
+  off[2]=pos;push(S('2 0 obj\n<< /Type /Pages /Kids ['+kids+'] /Count '+N+' >>\nendobj\n'));
+  jpgs.forEach((j,i)=>{
+    const po=3+3*i,co=4+3*i,io=5+3*i,cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    off[po]=pos;push(S(po+' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+io+' 0 R >> >> /Contents '+co+' 0 R >>\nendobj\n'));
+    off[co]=pos;push(S(co+' 0 obj\n<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\nendobj\n'));
+    off[io]=pos;push(S(io+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.byteLength+' >>\nstream\n'));
+    push(j);push(S('\nendstream\nendobj\n'));
+  });
+  const xr=pos;let x='xref\n0 '+total+'\n0000000000 65535 f \n';
+  for(let i=1;i<total;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  push(S(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF'));
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+// ── يعمل داخل نافذة المعاينة ──
+function _previewRuntime(){
+  const $=id=>document.getElementById(id);
+  const d=JSON.parse($('pgdata').textContent), ver=document.body.getAttribute('data-ver')||'';
+  const msg=t=>{const m=$('msg');m.textContent=t||'';m.style.display=t?'block':'none';};
+  const fname=(d.title.replace(/[^؀-ۿa-zA-Z0-9 ]/g,'').trim().replace(/\s+/g,'-')||'report')+'-'+new Date().toISOString().slice(0,10)+'.pdf';
+  $('btn-print').onclick=function(){window.print();};
+  $('btn-wa').onclick=async function(){
+    msg('⏳ جارٍ تجهيز ملف PDF...');
+    try{
+      const blob=await _pgPdfBlob(d,ver), file=new File([blob],fname,{type:'application/pdf'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){msg('');await navigator.share({files:[file],title:d.title});return;}
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+      msg('✅ تم تنزيل ملف الـ PDF — أرفقه في محادثة واتساب');
+      window.open('https://wa.me/?text='+encodeURIComponent(d.title+' — مرفق ملف PDF'),'_blank');
+    }catch(e){ if(e&&e.name==='AbortError'){msg('');return;} msg('تعذر إنشاء الملف: '+((e&&e.message)||e)); }
+  };
+}
+// معاينة الصفحة الحالية + أزرار: طباعة/حفظ PDF و إرسال واتساب (ملف PDF)
 function printPagePDF(){
   const d=_pgCollect(); if(!d||(!d.tables.length&&!d.cards.length)){toast('لا توجد بيانات في هذه الصفحة للطباعة','err');return;}
-  const html=`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${String(d.title).replace(/[<>&]/g,'')}</title><style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
-body{padding:18px}${_pgCss('body')}
-@media print{body{padding:0}thead{display:table-header-group}}
-</style></head><body>${_pgBody(d)}
-<script>if(document.fonts){document.fonts.ready.then(()=>setTimeout(()=>window.print(),350))}else{setTimeout(()=>window.print(),700)}<\/script></body></html>`;
+  const json=JSON.stringify(d).replace(/</g,'\\u003c');
+  const html='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><meta name="viewport" content="width=820"><title>'+String(d.title).replace(/[<>&]/g,'')+'</title><style>'
+   +"@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');"
+   +'body{margin:0;background:#e9ebef;font-family:Cairo,Arial,sans-serif}'
+   +'#bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;justify-content:center;padding:10px;background:#1a1a2e}'
+   +'#bar button{font-family:inherit;font-size:16px;font-weight:800;padding:10px 20px;border:0;border-radius:10px;cursor:pointer}'
+   +'#btn-print{background:#f0a500;color:#1a1a2e}#btn-wa{background:#25d366;color:#fff}'
+   +'#msg{display:none;text-align:center;padding:8px;background:#fff8e1;color:#7d4800;font-weight:700}'
+   +'#sheet{width:794px;max-width:100%;margin:12px auto;background:#fff;padding:18px;box-sizing:border-box}'
+   +_pgCss('#sheet')
+   +'@media print{body{background:#fff}#bar,#msg{display:none!important}#sheet{margin:0;width:auto;padding:0}thead{display:table-header-group}}'
+   +'</style></head><body data-ver="'+APP_VER+'"><div id="bar"><button id="btn-print">🖨️ طباعة / حفظ PDF</button><button id="btn-wa">💬 إرسال واتساب (PDF)</button></div><div id="msg"></div>'
+   +'<div id="sheet">'+_pgBody(d)+'</div><script type="application/json" id="pgdata">'+json+'<\/script>'
+   +'<script>'+_pgPdfBlob.toString()+'\n('+_previewRuntime.toString()+')();<\/script></body></html>';
   const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
   const w=window.open(url,'_blank');
-  if(!w)toast('اسمح بالنوافذ المنبثقة لتصدير PDF','err'); else toast('اختر "حفظ كـ PDF" من نافذة الطباعة ✅','ok');
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-}
-function _loadHtml2pdf(){
-  return new Promise((res,rej)=>{
-    if(window.html2pdf)return res();
-    const s=document.createElement('script');
-    s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-    s.onload=()=>res(); s.onerror=()=>rej(new Error('تعذر تحميل مكتبة PDF — تحقق من الإنترنت'));
-    document.head.appendChild(s);
-  });
-}
-function _pgWaText(d){
-  let t=`🏗️ *${d.title}*\n📅 ${new Date().toLocaleDateString('ar-EG')}\n${'─'.repeat(24)}\n`;
-  d.cards.forEach(c=>{t+=`▪️ ${c.l}: *${c.v}*\n`;});
-  d.tables.forEach(tb=>{ if(tb.cap)t+=`\n*${tb.cap}*\n`; tb.rows.slice(0,25).forEach(r=>{t+='• '+r.filter(Boolean).join(' | ')+'\n';}); });
-  return (t+`${'─'.repeat(24)}\n_منظومة الشدة المعدنية_`).slice(0,3500);
-}
-// واتساب: يرسل ملف PDF حقيقي (قائمة المشاركة بالموبايل) — وعلى الكمبيوتر ينزّل الملف ويفتح واتساب لإرفاقه
-async function sharePageWA(){
-  const d=_pgCollect(); if(!d||(!d.tables.length&&!d.cards.length)){toast('لا توجد بيانات للمشاركة','err');return;}
-  toast('⏳ جارٍ تجهيز ملف PDF...','ok');
-  let host=null;
-  try{
-    await _loadHtml2pdf();
-    host=document.createElement('div'); host.id='pdf-host';
-    host.style.cssText='position:fixed;left:-10000px;top:0;width:794px;padding:14px;background:#fff';
-    host.innerHTML=`<style>${_pgCss('#pdf-host')}</style>${_pgBody(d)}`;
-    document.body.appendChild(host);
-    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    const blob=await html2pdf().set({margin:6,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).from(host).outputPdf('blob');
-    host.remove(); host=null;
-    const name=(d.title.replace(/[^؀-ۿa-zA-Z0-9 ]/g,'').trim().replace(/\s+/g,'-')||'تقرير')+'-'+new Date().toISOString().slice(0,10)+'.pdf';
-    const file=new File([blob],name,{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:d.title});            // يفتح قائمة المشاركة → اختر واتساب
-      return;
-    }
-    // الكمبيوتر: تنزيل الملف + فتح واتساب لإرفاقه
-    const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-    toast('تم تنزيل ملف الـ PDF — أرفقه في واتساب ✅','ok');
-    window.open('https://wa.me/?text='+encodeURIComponent(d.title+' — مرفق ملف PDF'),'_blank');
-  }catch(e){
-    if(host)host.remove();
-    if(e&&e.name==='AbortError')return;                                 // المستخدم أغلق قائمة المشاركة
-    toast('تعذر إنشاء PDF — سيتم إرسال ملخص نصي','err');
-    window.open('https://wa.me/?text='+encodeURIComponent(_pgWaText(d)),'_blank');
-  }
+  if(!w)toast('اسمح بالنوافذ المنبثقة لعرض المعاينة','err');
+  setTimeout(()=>URL.revokeObjectURL(url),600000);
 }
 function uxFab(){
   let f=document.getElementById('fab-tools');
   if(!f){f=document.createElement('div');f.id='fab-tools';f.className='no-print';
-    f.innerHTML='<button onclick="printPagePDF()" title="طباعة / حفظ PDF">🖨️</button><button onclick="sharePageWA()" title="إرسال واتساب">💬</button>';
+    f.innerHTML='<button onclick="printPagePDF()" title="معاينة وطباعة / إرسال PDF">🖨️</button>';
     document.body.appendChild(f);}
   f.style.display='flex';
 }
