@@ -2034,15 +2034,17 @@ function mvKind(r){
   if(mt==='وارد'||mt==='مرتجع'||mt==='تسوية'||mt==='return') return 'in';
   return 'other';
 }
-function mvEffect(r){                      // أثر الحركة على {المخزن, الأرض}
+function mvEffect(r){                      // أثر الحركة على {المخزن, الأرض} + تقسيم الأرض (مقاولين / أعمال موقع)
   const q=Number(r.quantity)||0;
   switch(mvKind(r)){
-    case 'open': case 'in': case 'xIn': return {wh:q,fd:0};
-    case 'out': case 'xOut':            return {wh:-q,fd:0};
-    case 'conOut': case 'siteWd':       return {wh:-q,fd:q};
-    case 'conIn':  case 'siteRet':      return {wh:q,fd:-q};
+    case 'open': case 'in': case 'xIn': return {wh:q,fd:0,fdCon:0,fdWork:0};
+    case 'out': case 'xOut':            return {wh:-q,fd:0,fdCon:0,fdWork:0};
+    case 'conOut':                      return {wh:-q,fd:q,fdCon:q,fdWork:0};
+    case 'siteWd':                      return {wh:-q,fd:q,fdCon:0,fdWork:q};
+    case 'conIn':                       return {wh:q,fd:-q,fdCon:-q,fdWork:0};
+    case 'siteRet':                     return {wh:q,fd:-q,fdCon:0,fdWork:-q};
   }
-  return {wh:0,fd:0};
+  return {wh:0,fd:0,fdCon:0,fdWork:0};
 }
 function rptAgg(rows){                     // تجميع فترة: وارد/صادر/مرتجع/تحويل/مقاولين/صرف موقع + أثرها على المخزن
   const A={inn:0,opn:0,tsv:0,ret:0,out:0,xin:0,xout:0,conOut:0,conIn:0,siteWd:0,siteRet:0,wh:0,fd:0,count:rows.length};
@@ -2894,13 +2896,13 @@ async function loadInventory(){
     rows.forEach(r=>{
       const k=`${r.site_id}|${r.item_id}`;
       const e=mvEffect(r);
-      if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
-      if(!fd[k])fd[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
-      wh[k].qty+=e.wh; fd[k].qty+=e.fd;
+      if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,item_id:r.item_id,qty:0};
+      if(!fd[k])fd[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,item_id:r.item_id,qty:0,con:0,work:0};
+      wh[k].qty+=e.wh; fd[k].qty+=e.fd; fd[k].con+=e.fdCon; fd[k].work+=e.fdWork;
     });
 
     invDataAll.warehouse=Object.values(wh).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
-    invDataAll.field=Object.values(fd).filter(b=>b.qty>0).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
+    invDataAll.field=Object.values(fd).map(b=>{const con=Math.max(0,b.con),work=Math.max(0,b.work);return {...b,con,work,qty:con+work};}).filter(b=>b.qty>0).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
 
     // بناء الجدول الموحد: لكل موقع+صنف: رصيد المخزن + مع المقاولين + الحالي الصافي
     const unifiedMap={};
@@ -2910,14 +2912,14 @@ async function loadInventory(){
       if(!unifiedMap[k])unifiedMap[k]={site:r.site,item:r.item,site_id:r.site_id,item_id:r.item_id,wh_bal:0,con_bal:0};
       unifiedMap[k].wh_bal=r.qty;
     });
-    // من المقاولين
-    Object.values(fd).forEach(r=>{
+    // من الأرض (مقاولين + أعمال الموقع)
+    invDataAll.field.forEach(r=>{
       const k=`${r.site_id}|${r.item_id||r.item}`;
       if(!unifiedMap[k])unifiedMap[k]={site:r.site,item:r.item,site_id:r.site_id,item_id:r.item_id,wh_bal:0,con_bal:0};
-      unifiedMap[k].con_bal=r.qty;
+      unifiedMap[k].con_bal=r.qty; unifiedMap[k].fd_con=r.con; unifiedMap[k].fd_work=r.work;
     });
-    // الحالي الصافي = رصيد المخزن - مع المقاولين
-    Object.values(unifiedMap).forEach(r=>{ r.net_bal=r.wh_bal-r.con_bal; });
+    // الإجمالي = رصيد المخزن + رصيد الأرض
+    Object.values(unifiedMap).forEach(r=>{ r.net_bal=r.wh_bal+r.con_bal; });
     invDataAll.unified=Object.values(unifiedMap).filter(r=>r.wh_bal!==0||r.con_bal!==0).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar')||(a.item||'').localeCompare(b.item||'','ar'));
 
     // Build summary totals per item
@@ -2926,12 +2928,13 @@ async function loadInventory(){
     invDataAll.field.forEach(r=>{if(!totFd[r.item])totFd[r.item]=0;totFd[r.item]+=r.qty;});
     const whTotal=Object.values(totWh).reduce((a,v)=>a+v,0);
     const fdTotal=Object.values(totFd).reduce((a,v)=>a+v,0);
+    const fdConTotal=invDataAll.field.reduce((a,r)=>a+r.con,0), fdWorkTotal=invDataAll.field.reduce((a,r)=>a+r.work,0);
     const grandTotal=whTotal+fdTotal;
 
     if(summWrap){
       summWrap.innerHTML=`<div class="summary-row">
         <div class="summary-card warehouse"><div class="sc-label">🏭 رصيد المخزن</div><div class="sc-val">${whTotal.toLocaleString('ar')}</div><div class="sc-unit">وحدة في المخزن</div></div>
-        <div class="summary-card field"><div class="sc-label">🏗️ رصيد في الأرض</div><div class="sc-val">${fdTotal.toLocaleString('ar')}</div><div class="sc-unit">وحدة مع المقاولين</div></div>
+        <div class="summary-card field"><div class="sc-label">🏗️ رصيد في الأرض</div><div class="sc-val">${fdTotal.toLocaleString('ar')}</div><div class="sc-unit">مقاولين ${fdConTotal.toLocaleString('ar')} · أعمال الموقع ${fdWorkTotal.toLocaleString('ar')}</div></div>
         <div class="summary-card total"><div class="sc-label">📊 الإجمالي الكلي</div><div class="sc-val">${grandTotal.toLocaleString('ar')}</div><div class="sc-unit">إجمالي الوحدات</div></div>
       </div>`;
     }
@@ -2978,8 +2981,8 @@ function renderInvUnified(data){
   let html=`<div class="desk-table"><table><thead><tr>
     <th>الموقع</th><th>الصنف</th>
     <th style="color:var(--blue2)">🏭 رصيد المخزن</th>
-    <th style="color:var(--rust)">👷 مع المقاولين</th>
-    <th style="color:var(--green2)">✅ الرصيد الحالي</th>
+    <th style="color:var(--rust)">🏗️ رصيد الأرض (مقاولين + أعمال)</th>
+    <th style="color:var(--green2)">✅ الإجمالي</th>
   </tr></thead><tbody>`;
   let mob='<div class="mob-card-list">';
   data.forEach(r=>{
@@ -2989,14 +2992,14 @@ function renderInvUnified(data){
     html+=`<tr>
       <td>${r.site||'—'}</td><td>${r.item||'—'}</td>
       <td style="color:${cw};font-weight:700">${r.wh_bal.toLocaleString('ar-EG')}</td>
-      <td style="color:${cc};font-weight:700">${r.con_bal>0?r.con_bal.toLocaleString('ar-EG'):'—'}</td>
+      <td style="color:${cc};font-weight:700">${r.con_bal>0?r.con_bal.toLocaleString('ar-EG'):'—'}${r.con_bal>0?`<div style="font-size:10px;color:var(--text3);font-weight:400">مقاولين ${(r.fd_con||0).toLocaleString('ar-EG')} · أعمال ${(r.fd_work||0).toLocaleString('ar-EG')}</div>`:''}</td>
       <td style="color:${cn};font-weight:900;font-size:15px">${r.net_bal.toLocaleString('ar-EG')}</td>
     </tr>`;
     mob+=`<div class="mob-card-item"><div class="mob-card-header">
       <div><div class="mob-card-title">${r.item||'—'}</div><div class="mob-card-sub">${r.site||'—'}</div></div>
       <div style="text-align:left;display:flex;flex-direction:column;gap:2px">
         <div style="font-size:11px;color:var(--blue2)">🏭 ${r.wh_bal.toLocaleString('ar-EG')}</div>
-        ${r.con_bal>0?`<div style="font-size:11px;color:var(--rust)">👷 ${r.con_bal.toLocaleString('ar-EG')}</div>`:''}
+        ${r.con_bal>0?`<div style="font-size:11px;color:var(--rust)">🏗️ ${r.con_bal.toLocaleString('ar-EG')}</div>`:''}
         <div style="font-size:18px;font-weight:900;color:${cn}">${r.net_bal.toLocaleString('ar-EG')}</div>
       </div>
     </div></div>`;
@@ -3009,14 +3012,18 @@ function renderInvUnified(data){
 function renderInv(data){
   if(!data||!data.length){document.getElementById('inv-wrap').innerHTML='<div class="empty"><div class="e-icon">📦</div><p>لا توجد بيانات</p></div>';return;}
   const isField=invBalTab==='field';
-  const col3=isField?'رصيد الأرض (مع المقاولين)':'رصيد المخزن';
+  const col3=isField?'رصيد الأرض':'رصيد المخزن';
   const editTh=(!isField&&ROLE==='admin')?'<th></th>':'<th></th>';
-  let desk=`<div class="desk-table"><table><thead><tr><th>الموقع</th><th>الصنف</th><th>${col3}</th>${editTh}</tr></thead><tbody>`;
+  let desk=isField
+    ?`<div class="desk-table"><table><thead><tr><th>الموقع</th><th>الصنف</th><th style="color:var(--rust)">👷 مع المقاولين</th><th style="color:var(--blue2)">🏗️ أعمال الموقع</th><th>${col3} (الإجمالي)</th></tr></thead><tbody>`
+    :`<div class="desk-table"><table><thead><tr><th>الموقع</th><th>الصنف</th><th>${col3}</th>${editTh}</tr></thead><tbody>`;
   let mob='<div class="mob-card-list">';
   data.forEach(r=>{
     const c=r.qty>0?'var(--green2)':r.qty<0?'var(--red2)':'var(--text3)';
     const editBtnDesk=(!isField&&ROLE==='admin')?`<td><button class="btn btn-ghost btn-xs" onclick="openEbModal('${r.site_id}','${r.item_id}','${(r.site||'').replace(/'/g,"\\'")}','${(r.item||'').replace(/'/g,"\\'")}',${r.qty})">✏️</button></td>`:'<td></td>';
-    desk+=`<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900;font-size:16px">${r.qty.toLocaleString('ar')}</td>${editBtnDesk}</tr>`;
+    desk+=isField
+      ?`<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:var(--rust);font-weight:700">${r.con>0?r.con.toLocaleString('ar'):'—'}</td><td style="color:var(--blue2);font-weight:700">${r.work>0?r.work.toLocaleString('ar'):'—'}</td><td style="color:${c};font-weight:900;font-size:16px">${r.qty.toLocaleString('ar')}</td></tr>`
+      :`<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900;font-size:16px">${r.qty.toLocaleString('ar')}</td>${editBtnDesk}</tr>`;
     mob+=`<div class="mob-card-item">
       <div class="mob-card-header">
         <div>
@@ -3026,6 +3033,7 @@ function renderInv(data){
         <div style="text-align:left">
           <div style="font-size:9px;color:var(--text3);margin-bottom:2px">${isField?'🏗️ في الأرض':'🏭 المخزن'}</div>
           <div style="font-size:22px;font-weight:900;color:${c}">${r.qty.toLocaleString('ar')}</div>
+          ${isField?`<div style="font-size:11px;color:var(--text3);margin-top:2px">👷 ${(r.con||0).toLocaleString('ar')} · 🏗️ ${(r.work||0).toLocaleString('ar')}</div>`:''}
         </div>
       </div>
     </div>`;
