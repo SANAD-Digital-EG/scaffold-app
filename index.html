@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>منظومة الشدة المعدنية v10 — حسن القاضي</title>
+<title>منظومة الشدة المعدنية v13 — حسن القاضي</title>
 <!-- PWA -->
 <meta name="application-name" content="منظومة الشدة">
 <meta name="description" content="منظومة إدارة الشدة المعدنية والسقالات — حسن شريف القاضي">
@@ -796,6 +796,31 @@ tr:hover td{background:rgba(255,255,255,.02);}
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.min.js"></script>
 
+<style id="ux13">
+/* ✨ إضاءة الأيقونات والأزرار */
+.nav-item .ico,.mob-nav-btn .ico,.kc-icon,.page-title,.mob-strip-ver{filter:drop-shadow(0 0 6px rgba(240,165,0,.7));}
+.nav-item.active .ico,.mob-nav-btn.active .ico{filter:drop-shadow(0 0 10px var(--amber)) brightness(1.25);animation:glowPulse 2.4s ease-in-out infinite;}
+.nav-item:hover .ico,.mob-nav-btn:hover .ico{filter:drop-shadow(0 0 10px var(--amber)) brightness(1.2);}
+.btn{box-shadow:0 0 10px rgba(240,165,0,.22);}
+.btn-primary{box-shadow:0 0 16px rgba(240,165,0,.6),inset 0 0 8px rgba(255,255,255,.2);}
+.btn-primary:hover{box-shadow:0 0 28px rgba(240,165,0,.95),inset 0 0 10px rgba(255,255,255,.3);}
+.btn-ghost{box-shadow:0 0 9px rgba(96,180,255,.3);border:1px solid rgba(96,180,255,.38);}
+.btn-ghost:hover{box-shadow:0 0 18px rgba(96,180,255,.7);}
+.btn-wa{box-shadow:0 0 14px rgba(37,211,102,.6);}
+[class*="btn-danger"],[class*="btn-red"]{box-shadow:0 0 14px rgba(248,113,113,.55);}
+.bal-tab,.rpt-tab{box-shadow:0 0 8px rgba(240,165,0,.18);}
+.bal-tab.active,.rpt-tab.active{box-shadow:0 0 16px rgba(240,165,0,.65);}
+.summary-card,.kpi-card{cursor:pointer;transition:box-shadow .18s,transform .18s;}
+.summary-card:hover,.kpi-card:hover{box-shadow:0 0 18px rgba(240,165,0,.55);transform:translateY(-2px);}
+.cf-active{outline:3px solid var(--amber);box-shadow:0 0 22px rgba(240,165,0,.85)!important;}
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 6px var(--amber)) brightness(1.15);}50%{filter:drop-shadow(0 0 14px var(--amber)) brightness(1.4);}}
+#fab-tools{position:fixed;left:14px;bottom:84px;z-index:350;display:none;flex-direction:column;gap:10px;}
+#fab-tools button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(240,165,0,.6);background:rgba(15,23,42,.92);font-size:22px;cursor:pointer;box-shadow:0 0 16px rgba(240,165,0,.75);transition:transform .15s,box-shadow .15s;}
+#fab-tools button:hover{transform:scale(1.1);box-shadow:0 0 26px rgba(240,165,0,1);}
+@media(min-width:900px){#fab-tools{bottom:22px;}}
+@media print{#fab-tools{display:none!important;}}
+@media(prefers-reduced-motion:reduce){.nav-item.active .ico,.mob-nav-btn.active .ico{animation:none;}}
+</style>
 </head>
 <body>
 
@@ -822,7 +847,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
     </div>
     <button class="login-btn" onclick="doLogin()">دخول إلى المنظومة</button>
     <div class="login-err" id="li-err"></div>
-    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v10.0</span></div>
+    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v13.0</span></div>
   </div>
 </div>
 
@@ -985,12 +1010,12 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
         <!-- KPI MEGA ROW -->
         <div class="kpi-mega" id="kpi-mega-row">
-          <div class="kpi-card c-amber" onclick="go('mv-main')" title="انتقل لحركة رئيسية"><div class="kc-glow"></div><span class="kc-icon">📥</span><div class="kc-val" id="k-in">—</div><div class="kc-lbl">إجمالي الوارد</div><div class="kc-delta" id="kd-in"></div></div>
-          <div class="kpi-card c-red" onclick="go('mv-log')" title="انتقل لسجل الحركات"><div class="kc-glow"></div><span class="kc-icon">📤</span><div class="kc-val" id="k-out">—</div><div class="kc-lbl">إجمالي الصادر</div><div class="kc-delta" id="kd-out"></div></div>
-          <div class="kpi-card c-green" onclick="go('mv-log')" title="انتقل لسجل الحركات"><div class="kc-glow"></div><span class="kc-icon">🔄</span><div class="kc-val" id="k-ret">—</div><div class="kc-lbl">مرتجع</div></div>
-          <div class="kpi-card c-blue" onclick="go('mv-transfer')" title="انتقل للتحويلات"><div class="kc-glow"></div><span class="kc-icon">↔️</span><div class="kc-val" id="k-tr">—</div><div class="kc-lbl">تحويلات</div></div>
-          <div class="kpi-card c-purple" onclick="go('mv-internal')" title="انتقل لحركة مقاولين"><div class="kc-glow"></div><span class="kc-icon">👷</span><div class="kc-val" id="k-int">—</div><div class="kc-lbl">حركات مقاولين</div></div>
-          <div class="kpi-card c-teal" onclick="go('mv-log')" title="انتقل لسجل الحركات"><div class="kc-glow"></div><span class="kc-icon">📋</span><div class="kc-val" id="k-ded">—</div><div class="kc-lbl">مذكرات خصم</div></div>
+          <div class="kpi-card c-amber" onclick="goLog('وارد','')" title="عرض حركات الوارد فقط"><div class="kc-glow"></div><span class="kc-icon">📥</span><div class="kc-val" id="k-in">—</div><div class="kc-lbl">إجمالي الوارد</div><div class="kc-delta" id="kd-in"></div></div>
+          <div class="kpi-card c-red" onclick="goLog('صادر','')" title="عرض حركات الصادر فقط"><div class="kc-glow"></div><span class="kc-icon">📤</span><div class="kc-val" id="k-out">—</div><div class="kc-lbl">إجمالي الصادر</div><div class="kc-delta" id="kd-out"></div></div>
+          <div class="kpi-card c-green" onclick="goLog('مرتجع','')" title="عرض المرتجعات فقط"><div class="kc-glow"></div><span class="kc-icon">🔄</span><div class="kc-val" id="k-ret">—</div><div class="kc-lbl">مرتجع</div></div>
+          <div class="kpi-card c-blue" onclick="goLog('','تحويل')" title="عرض التحويلات فقط"><div class="kc-glow"></div><span class="kc-icon">↔️</span><div class="kc-val" id="k-tr">—</div><div class="kc-lbl">تحويلات</div></div>
+          <div class="kpi-card c-purple" onclick="goLog('','داخلي')" title="عرض حركات المقاولين فقط"><div class="kc-glow"></div><span class="kc-icon">👷</span><div class="kc-val" id="k-int">—</div><div class="kc-lbl">حركات مقاولين</div></div>
+          <div class="kpi-card c-teal" onclick="goLog('خصم','')" title="عرض مذكرات الخصم فقط"><div class="kc-glow"></div><span class="kc-icon">📋</span><div class="kc-val" id="k-ded">—</div><div class="kc-lbl">مذكرات خصم</div></div>
         </div>
 
         <!-- DASH GRID: top items + activity -->
@@ -1916,7 +1941,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://fosjfchemcugdjiziazc.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZvc2pmY2hlbWN1Z2RqaXppYXpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODk5NjgsImV4cCI6MjExMjE2NTk2OH0.i6NRfBN8qk_3SS2lc7gHXrXYTzs22G0NPj6GfC7HqrY';
-const APP_VER = 'v10.0';
+const APP_VER = 'v13.0';
 async function forceUpdate(){
   const btn=document.getElementById('update-btn');
   if(btn){btn.textContent='⏳';btn.disabled=true;}
@@ -2216,6 +2241,7 @@ async function boot(profile){
   const mobAcc=document.getElementById('mob-account');
   if(mobAcc) mobAcc.textContent=fullName;
   updateTopbarDate();
+  if(typeof uxFab==='function')uxFab();
 
   if(ROLE!=='admin'){
     document.getElementById('adm-sec').style.display='none';
@@ -6893,5 +6919,132 @@ function shareDailyReportWA(){
 }
 </script>
 
+<script id="ux13js">
+// ═════ v13: فلاتر المربعات + طباعة/PDF لأي صفحة + واتساب ═════
+function goLog(type,dir){
+  ['fl-item','fl-con','fl-from','fl-to'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});
+  if(ROLE==='admin'){const sEl=document.getElementById('fl-site');if(sEl)sEl.value='';}
+  const t=document.getElementById('fl-type'),d=document.getElementById('fl-dir');
+  if(t)t.value=type||''; if(d)d.value=dir||'';
+  go('mv-log');
+}
+const UX_KW=[['وارد','وارد'],['صادر','صادر'],['مرتجع','مرتجع'],['تسوية','تسوية'],['تحويل','تحويل'],['افتتاح','افتتاحي'],['صرف','صرف'],['خصم','خصم']];
+let _cf=null, _cfBusy=false;
+function uxClearCF(){
+  _cf=null;
+  document.querySelectorAll('[data-cfh]').forEach(e=>{e.style.display='';e.removeAttribute('data-cfh');});
+  document.querySelectorAll('.cf-active').forEach(e=>e.classList.remove('cf-active'));
+}
+function uxApplyCF(quiet){
+  if(!_cf)return;
+  const pg=document.getElementById(_cf.pg); if(!pg){uxClearCF();return;}
+  _cfBusy=true;
+  let shown=0;
+  pg.querySelectorAll('tbody tr, .mob-card-item').forEach(r=>{
+    if(r.closest('form'))return;
+    const ok=NA(r.textContent).includes(NA(_cf.kw));
+    if(ok){r.style.display='';r.removeAttribute('data-cfh');if(r.tagName==='TR')shown++;}
+    else{r.style.display='none';r.setAttribute('data-cfh','1');}
+  });
+  pg.querySelectorAll('.summary-card,.kpi-card').forEach(c=>{
+    const l=(c.querySelector('.sc-label,.kc-lbl')?.textContent||'').trim();
+    c.classList.toggle('cf-active',l===_cf.lbl);
+  });
+  setTimeout(()=>{_cfBusy=false;},0);
+  if(!quiet){
+    if(shown===0){toast('لا توجد صفوف مطابقة لهذا المربع في هذه الصفحة','err');uxClearCF();}
+    else toast(`🔎 المعروض: ${_cf.lbl} — ${shown} صف (اضغط المربع تاني للإلغاء)`,'ok');
+  }
+}
+document.addEventListener('click',e=>{
+  const card=e.target.closest('.summary-card,.kpi-card'); if(!card||card.hasAttribute('onclick'))return;
+  const pg=card.closest('.page'); if(!pg)return;
+  const lbl=(card.querySelector('.sc-label,.kc-lbl')?.textContent||'').trim();
+  if(pg.id==='page-inventory'){
+    uxClearCF();
+    if(card.classList.contains('warehouse'))switchBalTab('warehouse');
+    else if(card.classList.contains('field'))switchBalTab('field');
+    else switchBalTab('unified');
+    return;
+  }
+  if(pg.id==='page-maintenance'){
+    const sel=document.getElementById('maint-status-filter'); if(!sel)return;
+    sel.value=lbl.includes('مكتملة')?'صيانة مكتملة':lbl.includes('تكهين')?'تكهين':lbl.includes('الصيانة')?'في الصيانة':'';
+    loadMaintenanceStore(); return;
+  }
+  if(_cf&&_cf.pg===pg.id&&_cf.lbl===lbl){uxClearCF();toast('تم إلغاء الفلتر','ok');return;}   // ضغطة ثانية = إلغاء
+  const hit=UX_KW.find(([k])=>lbl.includes(k));
+  uxClearCF();
+  if(!hit){toast('هذا المربع إجمالي عام — لا يوجد فلتر له','ok');return;}
+  _cf={pg:pg.id,lbl,kw:hit[1]};
+  uxApplyCF(false);
+});
+new MutationObserver(()=>{ if(_cf&&!_cfBusy){clearTimeout(window._cfT);window._cfT=setTimeout(()=>uxApplyCF(true),80);} }).observe(document.documentElement,{childList:true,subtree:true});
+
+// ── جمع محتوى الصفحة الحالية (مربعات + جداول) ──
+function _pgCollect(){
+  const pg=document.querySelector('.page.active'); if(!pg)return null;
+  const title=(pg.querySelector('.page-title')?.textContent||document.title).trim();
+  const cards=[...pg.querySelectorAll('.summary-card,.kpi-card')].map(c=>({
+    l:(c.querySelector('.sc-label,.kc-lbl')?.textContent||'').trim(),
+    v:(c.querySelector('.sc-val,.kc-val')?.textContent||'').trim(),
+    u:(c.querySelector('.sc-unit')?.textContent||'').trim()})).filter(c=>c.l&&c.v&&c.v!=='—');
+  const tables=[...pg.querySelectorAll('table')].filter(t=>!t.closest('form')&&t.tBodies[0]&&t.tBodies[0].rows.length).map(t=>{
+    const cap=(t.closest('.card')?.querySelector('.card-header h3,.form-section-title')?.textContent||'').trim();
+    const head=[...((t.tHead&&t.tHead.rows[0])?t.tHead.rows[0].cells:[])].map(c=>c.innerText.replace(/\s+/g,' ').trim());
+    const rows=[...t.tBodies[0].rows].filter(r=>r.style.display!=='none'&&!r.hasAttribute('data-cfh')).map(r=>[...r.cells].map(c=>c.innerText.replace(/\s+/g,' ').trim()));
+    const n=Math.max(head.length,...rows.map(r=>r.length),0);
+    const keep=[];for(let i=0;i<n;i++){ if((head[i]||'').length||rows.some(r=>(r[i]||'').length>3)) keep.push(i); }
+    return {cap,head:keep.map(i=>head[i]||''),rows:rows.map(r=>keep.map(i=>r[i]||''))};
+  }).filter(t=>t.rows.length);
+  return {title,cards,tables};
+}
+function printPagePDF(){
+  const d=_pgCollect(); if(!d||(!d.tables.length&&!d.cards.length)){toast('لا توجد بيانات في هذه الصفحة للطباعة','err');return;}
+  const esc=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const who=document.getElementById('u-name')?.textContent||'';
+  const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  const cardsH=d.cards.length?`<div class="cards">${d.cards.map(c=>`<div class="c"><div class="l">${esc(c.l)}</div><div class="v">${esc(c.v)}</div>${c.u?`<div class="u">${esc(c.u)}</div>`:''}</div>`).join('')}</div>`:'';
+  const tabH=d.tables.map(t=>`${t.cap?`<div class="st">${esc(t.cap)}</div>`:''}<table>${t.head.some(h=>h)?`<thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>`:''}<tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('');
+  const html=`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${esc(d.title)}</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Cairo',Arial,sans-serif;color:#111;padding:18px}
+.h{text-align:center;border-bottom:3px solid #1a1a2e;padding-bottom:10px;margin-bottom:14px}.h h1{font-size:20px;font-weight:900;color:#1a1a2e}.h p{font-size:11px;color:#555;margin-top:3px}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.c{flex:1;min-width:120px;border:1px solid #ccc;border-radius:8px;padding:8px;text-align:center}.l{font-size:10px;color:#666}.v{font-size:17px;font-weight:900;color:#1a1a2e}.u{font-size:9px;color:#888}
+.st{font-size:13px;font-weight:800;border-right:4px solid #f39c12;padding-right:8px;margin:12px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px}th{background:#1a1a2e;color:#fff;padding:6px;text-align:right}td{padding:5px 6px;border:1px solid #ddd}tr:nth-child(even) td{background:#f7f7f7}
+.f{margin-top:14px;text-align:center;font-size:10px;color:#999;border-top:1px solid #eee;padding-top:8px}
+@media print{body{padding:0}thead{display:table-header-group}tr{page-break-inside:avoid}}
+</style></head><body><div class="h"><h1>${esc(d.title)}</h1><p>منظومة الشدة المعدنية — ${esc(today)}${who?' — '+esc(who):''}</p></div>${cardsH}${tabH}<div class="f">منظومة الشدة المعدنية | ${esc(APP_VER)}</div>
+<script>if(document.fonts){document.fonts.ready.then(()=>setTimeout(()=>window.print(),350))}else{setTimeout(()=>window.print(),700)}<\/script></body></html>`;
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const w=window.open(url,'_blank');
+  if(!w)toast('اسمح بالنوافذ المنبثقة لتصدير PDF','err'); else toast('اختر "حفظ كـ PDF" من نافذة الطباعة ✅','ok');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function sharePageWA(){
+  const d=_pgCollect(); if(!d||(!d.tables.length&&!d.cards.length)){toast('لا توجد بيانات للمشاركة','err');return;}
+  let t=`🏗️ *${d.title}*\n📅 ${new Date().toLocaleDateString('ar-EG')}\n${'─'.repeat(24)}\n`;
+  d.cards.forEach(c=>{t+=`▪️ ${c.l}: *${c.v}*\n`;});
+  d.tables.forEach(tb=>{
+    if(tb.cap)t+=`\n*${tb.cap}*\n`;
+    tb.rows.slice(0,40).forEach(r=>{t+='• '+r.filter(Boolean).join(' | ')+'\n';});
+    if(tb.rows.length>40)t+=`… و${tb.rows.length-40} صف آخر (استخدم زر PDF للقائمة الكاملة)\n`;
+  });
+  t+=`${'─'.repeat(24)}\n_منظومة الشدة المعدنية_`;
+  window.open('https://wa.me/?text='+encodeURIComponent(t.slice(0,3800)),'_blank');
+}
+function uxFab(){
+  let f=document.getElementById('fab-tools');
+  if(!f){f=document.createElement('div');f.id='fab-tools';f.className='no-print';
+    f.innerHTML='<button onclick="printPagePDF()" title="طباعة / حفظ PDF">🖨️</button><button onclick="sharePageWA()" title="إرسال واتساب">💬</button>';
+    document.body.appendChild(f);}
+  f.style.display='flex';
+}
+(function(){
+  const __go=window.go;
+  window.go=function(){ uxClearCF(); const r=__go.apply(this,arguments); uxFab(); return r; };
+})();
+</script>
 </body>
 </html>
