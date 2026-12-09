@@ -5003,43 +5003,22 @@ async function showPreMvBalance(prefix){
   wrap.style.display='block';
   wrap.innerHTML='<div style="padding:14px;text-align:center;color:var(--text3)">⏳ جارٍ حساب الرصيد...</div>';
   try{
-    const rows=await GET(`/rest/v1/movements?select=movement_type,quantity,direction,contractor_id&site_id=eq.${siteId}&item_id=eq.${itemId}&limit=9999`)||[];
-    // رصيد المخزن الكلي للموقع (رئيسي + تحويلات واردة/صادرة)
-    let whBal=0;
+    const rows=await GETALL(`/rest/v1/movements?select=movement_type,quantity,direction,contractor_id,note&site_id=eq.${siteId}&item_id=eq.${itemId}`)||[];
+    // المنطق الموحّد: المخزن الفعلي = Σ wh ، الأرض = مقاولين + أعمال الموقع
+    let netWh=0, conAllBal=0, fdCon=0, fdWork=0, conBal=0;
     rows.forEach(r=>{
-      const q=r.quantity||0;
-      const mt=(r.movement_type||'').trim();
-      const dir=(r.direction||'رئيسي').trim();
-      if(dir==='داخلي') return; // المقاولين محسوبين منفصل
-      // رئيسي وتحويل كلاهم يأثر على رصيد الموقع
-      // استثني الحركات المقاولين من حساب المخزن
-      if(r.direction==='داخلي'||r.contractor_id) return;
-      if(mt==='وارد'||['افتتاحي','opening_balance'].includes(mt)||mt==='مرتجع'||mt==='تسوية') whBal+=q;
-      else if(mt==='صادر'||mt==='صرف موقع') whBal-=q;
+      const e=mvEffect(r);
+      netWh+=e.wh; fdCon+=e.fdCon; fdWork+=e.fdWork;
+      if(conId&&r.contractor_id===conId) conBal+=e.fdCon;   // دين مقاول محدد
     });
-    // رصيد المقاولين الكلي لهذا الموقع والصنف (ما خرج لهم ولم يرجع)
-    // حركة مقاول = direction='داخلي' OR contractor_id IS NOT NULL
-    const isConRow=r=>r.direction==='داخلي'||!!r.contractor_id;
-    const conAllOut=rows.filter(r=>isConRow(r)&&((r.movement_type||'').includes('صادر')||(r.movement_type||'').includes('خصم'))).reduce((a,r)=>a+(r.quantity||0),0);
-    const conAllIn=rows.filter(r=>isConRow(r)&&((r.movement_type||'').includes('وارد')||(r.movement_type||'').includes('مرتجع'))).reduce((a,r)=>a+(r.quantity||0),0);
-    const conAllBal=conAllOut-conAllIn; // إجمالي ما لدى المقاولين (دين عليهم)
-    // صافي المخزن الفعلي المتاح = whBal - conAllBal
-    const netWh=whBal-conAllBal;
-
-    // رصيد مقاول محدد (للحركة الداخلية)
-    let conBal=0;
-    if(conId){
-      const cOut=rows.filter(r=>isConRow(r)&&r.contractor_id===conId&&((r.movement_type||'').includes('صادر')||(r.movement_type||'').includes('خصم'))).reduce((a,r)=>a+(r.quantity||0),0);
-      const cIn=rows.filter(r=>isConRow(r)&&r.contractor_id===conId&&((r.movement_type||'').includes('وارد')||(r.movement_type||'').includes('مرتجع'))).reduce((a,r)=>a+(r.quantity||0),0);
-      conBal=cOut-cIn;
-    }
-
+    conAllBal=fdCon+fdWork;                 // إجمالي الأرض
+    const whBal=netWh+conAllBal;            // الرصيد الدفتري الكلي للموقع
     const siteName=SITES.find(s=>s.id===siteId)?.name||'الموقع';
     const itemName=ITEMS.find(i=>i.id===itemId)?.name||'الصنف';
     const conName=conId?(CONS.find(c=>c.id===conId)?.name||'المقاول'):'';
 
     // حفظ في الكاش
-    _balCache[prefix]={whBal,conAllBal,netWh,conBal,siteId,itemId,conId};
+    _balCache[prefix]={whBal,conAllBal,fdCon,fdWork,netWh,conBal,siteId,itemId,conId};
 
     const f=n=>n.toLocaleString('ar-EG');
     const c=n=>n>0?'var(--green2)':n<0?'var(--red2)':'var(--text3)';
@@ -5074,7 +5053,7 @@ async function showPreMvBalance(prefix){
           <div style="padding:12px 16px;border-left:1px solid rgba(255,255,255,.08);text-align:center">
             <div style="font-size:10px;color:var(--text3);margin-bottom:4px">🏗️ على الأرض</div>
             <div style="font-size:24px;font-weight:900;color:${conAllBal>0?'var(--amber)':'var(--text3)'}">${f(conAllBal)}</div>
-            <div style="font-size:10px;color:var(--text3);margin-top:3px">مقاولين + أعمال</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px">مقاولين ${f(fdCon)} • أعمال ${f(fdWork)}</div>
           </div>
           ${conId?`<div style="padding:12px 16px;text-align:center;background:rgba(240,165,0,.07)">
             <div style="font-size:10px;color:var(--text3);margin-bottom:4px">👤 دين ${conName}</div>
