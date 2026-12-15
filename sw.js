@@ -1,4 +1,4 @@
-// Service Worker — منظومة الشدة المعدنية v13.1
+// Service Worker — منظومة الشدة المعدنية v13.2
 const CACHE = 'scaffold-v13.1';
 const ASSETS = [
   './',
