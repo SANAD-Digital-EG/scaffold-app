@@ -1,8 +1,9 @@
-// Service Worker — منظومة الشدة المعدنية v13.0
-const CACHE = 'scaffold-v13.0';
+// Service Worker — منظومة الشدة المعدنية v13.1
+const CACHE = 'scaffold-v13.1';
 const ASSETS = [
   './',
   './index.html',
+  './fixed-assets-gieco.js',
   'https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap'
 ];
 
