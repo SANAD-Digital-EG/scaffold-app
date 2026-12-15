@@ -170,6 +170,7 @@
     $('gfa-ref-wrap').style.display = out ? 'none' : '';
     $('gfa-day-wrap').style.display = out ? '' : 'none';
     $('gfa-driver-title').textContent = out ? 'بيانات السائق والمستلم' : 'بيانات السائق والنقل';
+    $('gfa-form-code').value = out ? 'F-CAF-01-05' : 'F-CAF-01-04';
     $('gfa-save').textContent = out ? '💾 تسجيل إذن الصادر' : '💾 تسجيل إذن الوارد';
   }
 
